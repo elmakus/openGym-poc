@@ -22,7 +22,7 @@ const mint = uid => {
   return payload + '.' + crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
 };
 
-async function startServer(t, env = {}, seed = () => {}) {
+async function startServer(t, env = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-config-'));
   fs.writeFileSync(path.join(dataDir, 'secret'), SECRET, { mode: 0o600 });
   fs.writeFileSync(path.join(dataDir, 'db.json'), JSON.stringify({
@@ -33,7 +33,6 @@ async function startServer(t, env = {}, seed = () => {}) {
   fs.writeFileSync(path.join(dataDir, 'coach.json'), JSON.stringify({ enabled: true, provider: 'fixture' }));
   // MEDIA_UPLOADS=0: the answers below are compared whole, and they are about the login flags
   // and the Coach block. The public media block has its own tests in server-media.test.js.
-  seed(dataDir);
   const child = spawn(process.execPath, ['server.js'], {
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', INVITE_ONLY: '1', ALLOW_GUEST: '0', COACH_DISABLED: '', MEDIA_UPLOADS: '0', ...env }
@@ -108,29 +107,4 @@ test('retired outgoing integrations cannot be activated by old environment setti
   assert.equal(config.coach.provider, 'fixture');
   assert.equal((await fetch(`${h.api}/api/integrations`, { headers })).status, 404);
   assert.equal(fs.existsSync(path.join(h.dataDir, 'integrations')), false);
-});
-
-test('restored legacy integration data stays inert while workout history syncs', async t => {
-  const state = { _rev: 7, workouts: [{ id: 'w_old', d: '2026-11-01', name: 'Legacy', entries: [] }], routines: [] };
-  const connections = JSON.stringify({ v: 1, connections: [{ id: 'old', provider: 'webhook' }] });
-  const outbox = JSON.stringify({ jobs: [{ uid: UID, key: 'webhook:' + UID + ':old:workout.finished:w_old', nextAt: 0 }], failed: [], done: {} });
-  const h = await startServer(t, { INTEGRATIONS: 'webhook' }, dir => {
-    fs.writeFileSync(path.join(dir, 'state-' + UID + '.json'), JSON.stringify(state));
-    fs.mkdirSync(path.join(dir, 'integrations'));
-    fs.writeFileSync(path.join(dir, 'integrations', 'u-' + UID + '.json'), connections);
-    fs.writeFileSync(path.join(dir, 'integrations', 'outbox.json'), outbox);
-  });
-  const headers = { Cookie: 'gymsid=' + mint(UID), Origin: 'http://localhost:8080', 'Content-Type': 'application/json' };
-  const read = await fetch(h.api + '/api/data', { headers });
-  assert.equal(read.status, 200);
-  const old = await read.json();
-  assert.equal(old.rev, 7);
-  assert.deepEqual(old.state.workouts.map(w => w.id), ['w_old']);
-  const next = { ...old.state, workouts: [...old.state.workouts, { id: 'w_new', d: '2026-12-01', name: 'New', entries: [] }] };
-  const written = await fetch(h.api + '/api/data', { method: 'PUT', headers, body: JSON.stringify({ state: next, baseRev: 7 }) });
-  assert.equal(written.status, 200);
-  assert.equal((await written.json()).rev, 8);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(h.dataDir, 'state-' + UID + '.json'), 'utf8')).workouts.map(w => w.id), ['w_old', 'w_new']);
-  assert.equal(fs.readFileSync(path.join(h.dataDir, 'integrations', 'u-' + UID + '.json'), 'utf8'), connections);
-  assert.equal(fs.readFileSync(path.join(h.dataDir, 'integrations', 'outbox.json'), 'utf8'), outbox);
 });

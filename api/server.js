@@ -1326,31 +1326,6 @@ async function removeEmail(req, res, user, body) {
   json(res, 200, { ok: true, email: null });
 }
 
-// Archives from older versions may contain retired outgoing-integration data. It is
-// never opened for delivery, but an explicit account deletion must still remove its share.
-function removeRetiredIntegrationData(uid) {
-  const dir = path.join(DATA, 'integrations');
-  const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
-  try { fs.unlinkSync(path.join(dir, 'u-' + safeUid + '.json')); }
-  catch (e) { if (e.code !== 'ENOENT') console.error('retired connection cleanup', e.code || e.name); }
-
-  const file = path.join(dir, 'outbox.json');
-  try {
-    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (!doc || !Array.isArray(doc.jobs) || !Array.isArray(doc.failed) ||
-        !doc.done || typeof doc.done !== 'object' || Array.isArray(doc.done)) {
-      throw new Error('invalid retired outbox');
-    }
-    const jobs = doc.jobs.filter(j => j?.uid !== uid);
-    const failed = doc.failed.filter(j => j?.uid !== uid);
-    const done = Object.fromEntries(Object.entries(doc.done).filter(([k]) => !k.startsWith('webhook:' + uid + ':')));
-    if (jobs.length !== doc.jobs.length || failed.length !== doc.failed.length ||
-        Object.keys(done).length !== Object.keys(doc.done).length) {
-      atomicWrite(file, JSON.stringify({ ...doc, jobs, failed, done }), 0o600);
-    }
-  } catch (e) { if (e.code !== 'ENOENT') console.error('retired outbox cleanup', e.code || e.name); }
-}
-
 // Everything of an account, gone for good: the user record, their passkeys, push subscriptions,
 // device links and live presence, and outside db.json their training history, any Coach
 // credential and their photos and videos. The admin's delete and the account's own both end here.
@@ -1368,7 +1343,6 @@ function removeAccount(u) {
   try { coachConfig.clearProfileAuth(u.id); } catch { /* nothing stored */ }
   // Their photos and videos — the one place a profile's folder under uploads/ is removed.
   try { MEDIA.removeUser(u.id); } catch (e) { console.error('media: could not remove uploads of', u.id, e.message); }
-  removeRetiredIntegrationData(u.id);
   saveDb();
 }
 

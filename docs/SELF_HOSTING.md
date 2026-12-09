@@ -794,12 +794,7 @@ end up in every backup you are told to make — an archive like this gets copied
 cloud drives, and a refresh token keeps working wherever it lands. Nothing in `./coach-auth`
 needs backing up: if you lose it, sign the provider in again.
 
-An archive from an earlier version may contain `data/integrations/`. The POC does not activate
-those retired outgoing integrations. The normal full-data archive preserves existing files;
-no automatic data deletion is performed. Explicit account deletion also removes that profile's
-retired connections and queued/failed deliveries from valid restored data. If a legacy file is unreadable or cannot be
-rewritten, cleanup is logged and the file is left intact rather than risking another profile's
-data. An administrator must resolve such a legacy-data cleanup failure separately.
+This personal POC does not support outgoing Webhooks or migration of their former data.
 
 API keys for the HTTPS providers (Anthropic, OpenAI, Gemini, a compatible endpoint) are the
 other way round: they are in `./data/coach.json`, encrypted with `./data/secret`, so they *are*
