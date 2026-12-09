@@ -173,7 +173,6 @@ export const PT_BR_OVERRIDES = {
   'Asks for your body weight when a workout starts. Off starts the session straight away.': 'Pede seu peso ao iniciar um treino. Desligado, a sessão começa na hora.',
   'No weigh-ins yet. Log your weight to start the curve.': 'Nenhuma pesagem ainda. Registre seu peso para começar a curva.',
   'Music playing on this phone stops during a workout and does not resume by itself.': 'A música que estiver tocando neste celular para durante o treino e não volta sozinha.',
-  'The end of a rest rings through silent. Music turns down for it and keeps playing.': 'O fim do descanso toca mesmo no silencioso. A música abaixa por um instante e continua tocando.',
   'Export backup (JSON)': 'Exportar backup (JSON)',
   'Import backup': 'Importar backup',
   'Reset everything?': 'Redefinir tudo?',
@@ -1281,8 +1280,6 @@ export const PT_BR_OVERRIDES = {
   'Add a gym': 'Adicionar uma academia',
   'All the time': 'Permitir o tempo todo',
   'Allow location “All the time”?': 'Permitir a localização “Permitir o tempo todo”?',
-  'Allow location “Always”?': 'Permitir a localização “Sempre”?',
-  'Always': 'Sempre',
   'Finding you…': 'Procurando você…',
   'Gym reminder': 'Lembrete da academia',
   'Checking if you made it to the gym': 'Vendo se você chegou na academia',
@@ -1321,7 +1318,6 @@ export const PT_BR_OVERRIDES = {
   'Precise location is off for openGym. Turn it on in the phone’s settings, or your gym can’t be spotted.': 'A localização precisa está desligada para o openGym. Ative nas configurações do celular, senão a academia não pode ser detectada.',
   // --- gym map (1.4.4) ---
   'Find your gym…': 'Encontre sua academia…',
-  'Searches go to Apple Maps. Your gyms stay on this phone.': 'As buscas vão para o Apple Maps. Suas academias ficam neste celular.',
   'Searches go to OpenStreetMap. Your gyms stay on this phone.': 'As buscas vão para o OpenStreetMap. Suas academias ficam neste celular.',
   'Rename': 'Renomear',
   'No gyms yet.': 'Nenhuma academia ainda.',
@@ -1888,7 +1884,6 @@ export const PT_BR_OVERRIDES = {
   // v1.4.4: Siri & Shortcuts, Assistant and the long-press shortcuts (components/VoiceShortcuts.jsx).
   "Touch and hold the openGym icon. You can also drag a shortcut onto your home screen.": "Toque e segure o ícone do openGym. Você também pode arrastar um atalho para a tela inicial.",
   "Start a workout or log your weight from the app icon.": "Inicie um treino ou registre seu peso pelo ícone do aplicativo.",
-  "Start a workout or log your weight by voice.": "Inicie um treino ou registre seu peso por voz.",
   // --- equipment per gym (#808) ---
   "Using {0} equipment": "Usando o equipamento de {0}",
   "Copy from {0}?": "Copiar de {0}?",
