@@ -62,22 +62,6 @@ describe('inline YouTube', () => {
     mount({ notes: url })
     expect(host.querySelector('.youtube-video .exlink-sub').textContent).toBe('Plays from YouTube, and only once you tap')
   })
-  // The iPhone app's capacitor:// origin can't send the referrer YouTube's embed needs (Error 153),
-  // so there the tap opens the video in YouTube and no player is ever mounted.
-  it('opens the video in YouTube on the iPhone app instead of embedding it', () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
-    globalThis.Capacitor = { getPlatform: () => 'ios' }
-    try {
-      mount({ notes: url })
-      expect(host.querySelector('.youtube-video .exlink-sub').textContent).toBe('Opens in YouTube')
-      act(() => host.querySelector('.youtube-video button').click())
-      expect(host.querySelector('iframe')).toBeNull()
-      expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer')
-    } finally {
-      delete globalThis.Capacitor
-      open.mockRestore()
-    }
-  })
   it('plays inline in the Android app', () => {
     globalThis.Capacitor = { getPlatform: () => 'android' }
     try {

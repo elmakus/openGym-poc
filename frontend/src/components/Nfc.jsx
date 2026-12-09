@@ -8,7 +8,6 @@ import { t } from '../lib/i18n.js'
 import { todayISO, exerciseNameText } from '../lib/format.js'
 import { EXIDX } from '../lib/exercises.js'
 import { nav, navToWorkout } from '../lib/nav.js'
-import { platformNow } from '../lib/platform-now.js'
 import { tagUrl, parseTagUrl, routeTag, tagDebouncer } from '../lib/nfc-tags.js'
 import { nfcSupport, writeTag, cancelWrite, onTagLink } from '../lib/nfc.js'
 import { autoGymHere } from '../lib/gym-auto.js'
@@ -47,11 +46,10 @@ export function WriteSticker({ url, close }) {
   const [step, setStep] = useState('idle') // idle | waiting | done | error
   const [err, setErr] = useState('')
   const live = useRef(true)
-  const ios = platformNow() === 'ios'
   useEffect(() => () => { live.current = false; cancelWrite() }, [])
   const go = () => {
     setStep('waiting'); setErr('')
-    writeTag(url, { alert: t('Hold the top of your iPhone near the sticker.'), done: t('Sticker ready.') })
+    writeTag(url)
       .then(() => { quietAfterWrite(); if (live.current) setStep('done') })
       .catch(e => {
         if (!live.current) return
@@ -64,11 +62,11 @@ export function WriteSticker({ url, close }) {
     <Button variant="primary" onClick={close}>{t('Done')}</Button>
   </>
   return <>
-    {step === 'waiting' && !ios && <div className="row" style={{ gap: 8, margin: '14px 0 6px' }}><Icon name="nfc" /><span>{t('Hold the back of your phone to the sticker.')}</span></div>}
+    {step === 'waiting' && <div className="row" style={{ gap: 8, margin: '14px 0 6px' }}><Icon name="nfc" /><span>{t('Hold the back of your phone to the sticker.')}</span></div>}
     {step === 'error' && <div className="small" role="alert" style={{ color: 'var(--red)', margin: '12px 0 4px' }}>{err}</div>}
-    {step === 'waiting' && !ios
+    {step === 'waiting'
       ? <Button onClick={() => { cancelWrite(); setStep('idle') }}>{t('Cancel')}</Button>
-      : <Button variant="primary" icon="nfc" style={{ marginTop: 10 }} disabled={step === 'waiting'} onClick={go}>{step === 'error' ? t('Try again') : t('Write sticker')}</Button>}
+      : <Button variant="primary" icon="nfc" style={{ marginTop: 10 }} onClick={go}>{step === 'error' ? t('Try again') : t('Write sticker')}</Button>}
     <div className="small dim" style={{ marginTop: 10 }}>{t('Any blank NTAG sticker works. Writing replaces what was on it.')}</div>
   </>
 }

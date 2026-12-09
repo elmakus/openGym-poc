@@ -1,10 +1,8 @@
 // NFC stickers, the device side (what a sticker says and does: lib/nfc-tags.js).
 //
-// Phone app: NfcTagsPlugin (ios/App/App/NfcTagsPlugin.swift with Core NFC, android/.../
-// NfcTagsPlugin.java with the NfcAdapter's reader mode) writes a sticker. Reading needs nothing
-// running: Android starts the app for one of our links (the NDEF_DISCOVERED filter in the
-// manifest, delivered by the plugin's `open` event), iOS reads stickers in the background and
-// the link comes back as opengym://nfc?... through @capacitor/app's appUrlOpen.
+// Android: NfcTagsPlugin writes a sticker using the NfcAdapter's reader mode. Reading needs
+// nothing running: Android starts the app for one of our links (the NDEF_DISCOVERED filter in
+// the manifest, delivered by the plugin's `open` event).
 // Web: Web NFC (NDEFReader), which only Chrome on Android has. It writes, and reads while the page
 // is open and the site already has the NFC permission (asked when you first write a sticker).
 // Anywhere else nfcSupport() answers false and the NFC rows stay away.
@@ -17,7 +15,7 @@ import { platformNow } from './platform-now.js'
 // settles, so a promise resolved with the bare proxy would hang (the Coach hang, #42).
 let pluginP = null
 const nfcPlugin = () => pluginP || (pluginP = (async () => {
-  if (!MOBILE || !platformNow()) return null
+  if (!MOBILE || platformNow() !== 'android') return null
   const { registerPlugin } = await import('@capacitor/core')
   return { p: registerPlugin('NfcTags') }
 })().catch(() => null))
@@ -61,11 +59,11 @@ export const writeErrorCode = e => {
 let webAbort = null
 
 /**
- * Writes `url` as the sticker's one record. iOS shows its own sheet with `alert` and `done`;
- * Android and the web wait for the sticker with the page's own sheet up. Resolves when written,
- * rejects with an Error whose `code` is one of writeErrorCode's.
+ * Writes `url` as the sticker's one record. Android and the web wait for the sticker with
+ * the page's own sheet up. Resolves when written, rejects with an Error whose `code` is one
+ * of writeErrorCode's.
  */
-export async function writeTag(url, { alert = '', done = '' } = {}) {
+export async function writeTag(url) {
   const fail = e => { const err = new Error(String(e?.message || e)); err.code = writeErrorCode(e); throw err }
   if (webNfc()) {
     webAbort?.abort()
@@ -78,7 +76,7 @@ export async function writeTag(url, { alert = '', done = '' } = {}) {
   const w = await nfcPlugin()
   if (!w) fail('unsupported')
   try {
-    await w.p.write({ url, alert, done })
+    await w.p.write({ url })
     return true
   } catch (e) { fail(e) }
 }
@@ -108,7 +106,7 @@ export function onTagLink(cb) {
     import('@capacitor/app').then(({ App }) =>
       Promise.resolve(App.addListener('appUrlOpen', e => { if (e?.url) cb(String(e.url)) })).then(keep)).catch(() => {})
     nfcPlugin().then(w => {
-      if (!w || platformNow() !== 'android') return
+      if (!w) return
       return Promise.resolve(w.p.addListener('open', e => { if (e?.url) cb(String(e.url)) })).then(keep)
     }).catch(() => {})
   } else if (webNfc()) {
