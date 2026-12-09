@@ -2116,10 +2116,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'Inclinaison (%)',
   '{0}% incline': '{0} % d’inclinaison',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Exporter en fichier .fit',
-  'Could not create the file': 'Impossible de créer le fichier',
-  'Saved. Garmin Connect can take it from here.': 'Enregistré. Garmin Connect prend le relais.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} chacun',
   '{0} total': '{0} au total',
@@ -2418,7 +2414,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': 'Graphiques, totaux et chaque séance des derniers jours ou semaines.',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'Fréquence cardiaque de votre montre',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'Après une séance, chaque série reçoit la fréquence cardiaque enregistrée par votre montre. Garmin, Fitbit, Galaxy Watch et compagnie bienvenus.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'Après une séance, chaque série reçoit la fréquence cardiaque enregistrée par votre montre. Fitbit, Galaxy Watch et compagnie bienvenus.',
   'Weigh-ins from other apps': 'Pesées d’autres apps',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'Les pesées de votre balance connectée arrivent ici. Celle que vous saisissez vous-même gagne toujours.',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym ne lit que lorsqu’il est ouvert : fréquence cardiaque des séances du dernier jour, pesées des 30 derniers jours. Les séances plus anciennes restent telles quelles.',
@@ -2860,7 +2856,7 @@ export default {
   "Nothing yet": "Rien pour l’instant",
   "Added": "Ajouté",
   "This lives in the openGym phone app.": "Ça se passe dans l’app openGym du téléphone.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Ta montre ou ta balance écrit ici aussi ? Garmin, COROS, Fitbit, Withings, Oura et compagnie arrivent dans openGym par là.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Ta montre ou ta balance écrit ici aussi ? COROS, Fitbit, Withings, Oura et compagnie arrivent dans openGym par là.",
   "Now in Integrations": "Maintenant dans Intégrations",
   "Not on this phone": "Pas sur ce téléphone",
   "This phone has no health store openGym can use.": "Ce téléphone n’a pas d’espace santé utilisable par openGym.",
@@ -2896,7 +2892,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "Le pouls pendant tes séances, et tes pesées",
   "Integrations": "Intégrations",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

@@ -276,7 +276,7 @@ default, each independent of writing and of the other:
   samples between its start and end (+5 min) are read: `HC.readHeartRate({ from, to })` →
   `{ samples: [[ms, bpm]] }`. `lib/heart-rate.js` `hrFromSamples` splits them over the sets: a set
   ends at its tick (`at`) and lasts as long as its reps (3 s each, 15-120 s), seconds or minutes
-  take, never starting before the previous tick (the same estimate as the .fit export); its rest
+  take, never starting before the previous tick; its rest
   runs to the next set. A set gets `hr` / `restHr` (`{ avg, max }`, the Apple Watch fields) only
   when it has none yet, so the Apple Watch's live reading is never replaced. Sparse sources (median
   gap over 20 s, a band that saves once a minute) and workouts without ticks get only the session's

@@ -1329,10 +1329,6 @@ export const PT_BR_OVERRIDES = {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'Inclinação (%)',
   '{0}% incline': '{0}% de inclinação',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Exportar como arquivo .fit',
-  'Could not create the file': 'Não foi possível criar o arquivo',
-  'Saved. Garmin Connect can take it from here.': 'Salvo. Daqui em diante é com o Garmin Connect.',
   // --- dumbbell weight meaning (#474) ---
   'As entered': 'Como digitado',
   'The weight of the one you hold. One arm, so it counts once.': 'O peso do que você segura. Um braço só, então conta uma vez.',
@@ -1538,7 +1534,7 @@ export const PT_BR_OVERRIDES = {
   'Your training on paper: totals, charts, new bests and every set. Frame it, print it or send it to your coach.': 'Seu treino no papel: totais, gráficos, novos recordes e cada série. Coloque num quadro, imprima ou envie para o seu treinador.',
   'Save as PDF': 'Salvar como PDF',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'Depois do treino, cada série recebe a frequência cardíaca que seu relógio salvou. Garmin, Fitbit, Galaxy Watch e companhia são bem-vindos.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'Depois do treino, cada série recebe a frequência cardíaca que seu relógio salvou. Fitbit, Galaxy Watch e companhia são bem-vindos.',
   'Weigh-ins from other apps': 'Pesagens de outros aplicativos',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'As pesagens da sua balança inteligente chegam aqui. A que você digitar sempre ganha.',
   // --- gym reminder (#614) ---
@@ -1849,7 +1845,7 @@ export const PT_BR_OVERRIDES = {
   "Install the openGym app on your phone to use this.": "Instale o app openGym no celular para usar isso.",
   "openGym can no longer reach it.": "O openGym não consegue mais acessar.",
   "This lives in the openGym phone app.": "Isso fica no app openGym do celular.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Seu relógio ou balança também escreve aqui? Garmin, COROS, Fitbit, Withings, Oura e companhia chegam ao openGym assim.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Seu relógio ou balança também escreve aqui? COROS, Fitbit, Withings, Oura e companhia chegam ao openGym assim.",
   "Not on this phone": "Não neste celular",
   "This phone has no health store openGym can use.": "Este celular não tem um armazenamento de saúde que o openGym possa usar.",
   "Training apps": "Apps de treino",

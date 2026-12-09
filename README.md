@@ -134,7 +134,7 @@ if you want to try it before installing anything.
   what you logged, and answers questions about your training. You approve every change. It runs
   on your server, or on the phone alone, with your own provider key (Anthropic, OpenAI, Gemini or
   any OpenAI-compatible endpoint, Ollama included).
-- [Integrations](docs/INTEGRATIONS.md) in one place: Apple Health, Health Connect (Garmin, Fitbit,
+- [Integrations](docs/INTEGRATIONS.md) in one place: Apple Health, Health Connect (Fitbit,
   Withings and friends come in through them), imports and CSV export.
 
 The full list of what changed release by release is in the [changelog](CHANGELOG.md).

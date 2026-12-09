@@ -2171,10 +2171,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'الميل (%)',
   '{0}% incline': 'ميل {0}%',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'تصدير كملف .fit',
-  'Could not create the file': 'تعذّر إنشاء الملف',
-  'Saved. Garmin Connect can take it from here.': 'تم الحفظ. Garmin Connect يتولى الباقي.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} لكل واحد',
   '{0} total': '{0} إجمالًا',
@@ -2473,7 +2469,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': 'رسوم بيانية ومجاميع وكل تمرين في الأيام أو الأسابيع الأخيرة.',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'نبض القلب من ساعتك',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'بعد التمرين، تحصل كل مجموعة على نبض القلب الذي حفظته ساعتك. أهلًا بـ Garmin وFitbit وGalaxy Watch ورفاقها.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'بعد التمرين، تحصل كل مجموعة على نبض القلب الذي حفظته ساعتك. أهلًا بـ Fitbit وGalaxy Watch ورفاقها.',
   'Weigh-ins from other apps': 'قياسات الوزن من تطبيقات أخرى',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'تصل قياسات ميزانك الذكي إلى هنا. القياس الذي تكتبه بنفسك يفوز دائمًا.',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'يقرأ openGym فقط وهو مفتوح: نبض القلب لتمارين آخر يوم، وقياسات الوزن لآخر 30 يومًا. تبقى التمارين الأقدم كما هي.',
@@ -2915,7 +2911,7 @@ export default {
   "Nothing yet": "لا شيء بعد",
   "Added": "أُضيف",
   "This lives in the openGym phone app.": "هذا موجود في تطبيق openGym على الهاتف.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "ساعتك أو ميزانك يكتب هنا أيضًا؟ Garmin وCOROS وFitbit وWithings وOura وغيرها تصل إلى openGym بهذه الطريقة.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "ساعتك أو ميزانك يكتب هنا أيضًا؟ COROS وFitbit وWithings وOura وغيرها تصل إلى openGym بهذه الطريقة.",
   "Now in Integrations": "أصبح الآن في التكاملات",
   "Not on this phone": "غير متاح على هذا الهاتف",
   "This phone has no health store openGym can use.": "لا يوجد على هذا الهاتف مخزن صحة يمكن لـ openGym استخدامه.",
@@ -2951,7 +2947,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "نبض القلب أثناء تمارينك، وأوزانك",
   "Integrations": "التكاملات",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

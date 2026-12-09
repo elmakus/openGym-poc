@@ -2137,10 +2137,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'Lutning (%)',
   '{0}% incline': '{0} % lutning',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Exportera som .fit-fil',
-  'Could not create the file': 'Kunde inte skapa filen',
-  'Saved. Garmin Connect can take it from here.': 'Sparad. Garmin Connect kan ta det härifrån.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} styck',
   '{0} total': '{0} totalt',
@@ -2458,7 +2454,7 @@ export default {
 
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'Puls från din klocka',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'Efter ett pass får varje set pulsen som din klocka sparade. Garmin, Fitbit, Galaxy Watch och kompisar är välkomna.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'Efter ett pass får varje set pulsen som din klocka sparade. Fitbit, Galaxy Watch och kompisar är välkomna.',
   'Weigh-ins from other apps': 'Vägningar från andra appar',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'Din smarta vågs vägningar hamnar här. En som du skriver in själv vinner alltid.',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym läser bara medan appen är öppen: puls för pass från det senaste dygnet, vägningar från de senaste 30 dagarna. Äldre pass förblir som de är.',
@@ -2907,7 +2903,7 @@ export default {
   "Nothing yet": "Inget än",
   "Added": "Tillagd",
   "This lives in the openGym phone app.": "Det här bor i openGym-appen på mobilen.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Skriver din klocka eller våg också hit? Garmin, COROS, Fitbit, Withings, Oura och gänget når openGym den här vägen.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Skriver din klocka eller våg också hit? COROS, Fitbit, Withings, Oura och gänget når openGym den här vägen.",
   "Now in Integrations": "Nu under Integrationer",
   "Not on this phone": "Inte på den här mobilen",
   "This phone has no health store openGym can use.": "Den här mobilen har inget hälsolager som openGym kan använda.",
@@ -2943,7 +2939,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "Puls under dina pass och dina vägningar",
   "Integrations": "Integrationer",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

@@ -45,7 +45,6 @@ export const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]))
 // Apps people asked about that reach openGym through the phone's health store. `reads` is what
 // openGym gets from them that way: heart rate, weigh-ins or both. No fake Connect buttons.
 export const WORKS_WITH = [
-  { name: 'Garmin', glyph: 'watch', reads: 'hr' },
   { name: 'COROS', glyph: 'watch', reads: 'hr' },
   { name: 'Polar', glyph: 'watch', reads: 'hr' },
   { name: 'Fitbit', glyph: 'watch', reads: 'hr' },

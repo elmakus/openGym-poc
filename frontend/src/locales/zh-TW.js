@@ -2109,10 +2109,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': '坡度 (%)',
   '{0}% incline': '坡度 {0}%',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '匯出為 .fit 檔案',
-  'Could not create the file': '無法建立檔案',
-  'Saved. Garmin Connect can take it from here.': '已儲存。接下來交給 Garmin Connect 吧。',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '每支 {0}',
   '{0} total': '共 {0}',
@@ -2411,7 +2407,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': '最近幾天或幾週的圖表、總計和每次訓練。',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': '來自手錶的心率',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': '訓練結束後，每組都會得到手錶儲存的心率。Garmin、Fitbit、Galaxy Watch 等等都歡迎。',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': '訓練結束後，每組都會得到手錶儲存的心率。Fitbit、Galaxy Watch 等等都歡迎。',
   'Weigh-ins from other apps': '來自其他 App 的體重紀錄',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': '智慧體重計的紀錄會出現在這裡。你自己輸入的永遠優先。',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym 只在開啟時讀取：最近一天訓練的心率，最近 30 天的體重紀錄。更早的訓練維持不變。',
@@ -2853,7 +2849,7 @@ export default {
   "Nothing yet": "目前沒有",
   "Added": "已新增",
   "This lives in the openGym phone app.": "這個在手機上的 openGym App 裡。",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "你的手錶或體重計也寫到這裡？Garmin、COROS、Fitbit、Withings、Oura 等就是這樣進入 openGym 的。",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "你的手錶或體重計也寫到這裡？COROS、Fitbit、Withings、Oura 等就是這樣進入 openGym 的。",
   "Now in Integrations": "現在在「整合」裡",
   "Not on this phone": "這支手機不支援",
   "This phone has no health store openGym can use.": "這支手機沒有 openGym 能使用的健康資料中心。",
@@ -2889,7 +2885,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "訓練中的心率和你的體重紀錄",
   "Integrations": "整合",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

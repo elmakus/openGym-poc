@@ -2195,10 +2195,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'ঢাল (%)',
   '{0}% incline': '{0}% ঢাল',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '.fit ফাইল হিসেবে এক্সপোর্ট করুন',
-  'Could not create the file': 'ফাইলটি তৈরি করা যায়নি',
-  'Saved. Garmin Connect can take it from here.': 'সেভ হয়েছে। বাকিটা Garmin Connect সামলে নেবে।',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': 'প্রতিটি {0}',
   '{0} total': 'মোট {0}',
@@ -2497,7 +2493,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': 'গত কয়েক দিন বা সপ্তাহের চার্ট, মোট হিসাব আর প্রতিটি ওয়ার্কআউট।',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'আপনার ঘড়ি থেকে হার্ট রেট',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'ওয়ার্কআউটের পরে প্রতিটি সেট পায় আপনার ঘড়ির সেভ করা হার্ট রেট। Garmin, Fitbit, Galaxy Watch সবাইকে স্বাগতম।',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'ওয়ার্কআউটের পরে প্রতিটি সেট পায় আপনার ঘড়ির সেভ করা হার্ট রেট। Fitbit, Galaxy Watch সবাইকে স্বাগতম।',
   'Weigh-ins from other apps': 'অন্য অ্যাপ থেকে ওজন',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'আপনার স্মার্ট স্কেলের ওজন এখানে চলে আসে। নিজে লিখলে সেটাই সবসময় জেতে।',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym শুধু খোলা থাকলেই পড়ে: শেষ এক দিনের ওয়ার্কআউটের হার্ট রেট, শেষ ৩০ দিনের ওজন। পুরোনো ওয়ার্কআউট যেমন আছে তেমনই থাকে।',
@@ -2939,7 +2935,7 @@ export default {
   "Nothing yet": "এখনও কিছু নেই",
   "Added": "যোগ হয়েছে",
   "This lives in the openGym phone app.": "এটি ফোনের openGym অ্যাপে থাকে।",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "আপনার ঘড়ি বা ওজন মাপার যন্ত্রও এখানে লেখে? Garmin, COROS, Fitbit, Withings, Oura এবং অন্যরা এভাবেই openGym-এ পৌঁছায়।",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "আপনার ঘড়ি বা ওজন মাপার যন্ত্রও এখানে লেখে? COROS, Fitbit, Withings, Oura এবং অন্যরা এভাবেই openGym-এ পৌঁছায়।",
   "Now in Integrations": "এখন ইন্টিগ্রেশনে",
   "Not on this phone": "এই ফোনে নেই",
   "This phone has no health store openGym can use.": "এই ফোনে openGym ব্যবহার করতে পারে এমন কোনো হেলথ স্টোর নেই।",
@@ -2975,7 +2971,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "ওয়ার্কআউটের সময় হার্ট রেট এবং আপনার ওজন",
   "Integrations": "ইন্টিগ্রেশন",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

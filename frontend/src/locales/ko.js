@@ -2116,10 +2116,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': '경사 (%)',
   '{0}% incline': '경사 {0}%',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '.fit 파일로 내보내기',
-  'Could not create the file': '파일을 만들 수 없어요',
-  'Saved. Garmin Connect can take it from here.': '저장했어요. 이제 Garmin Connect에 맡기세요.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '개당 {0}',
   '{0} total': '합계 {0}',
@@ -2418,7 +2414,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': '최근 며칠 또는 몇 주의 차트, 합계, 모든 운동.',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': '워치의 심박수',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': '운동이 끝나면 각 세트에 워치가 저장한 심박수가 들어가요. Garmin, Fitbit, Galaxy Watch 다 환영해요.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': '운동이 끝나면 각 세트에 워치가 저장한 심박수가 들어가요. Fitbit, Galaxy Watch 다 환영해요.',
   'Weigh-ins from other apps': '다른 앱의 체중 기록',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': '스마트 체중계의 기록이 여기로 와요. 직접 입력한 기록이 항상 이겨요.',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym은 열려 있을 때만 읽어요: 최근 하루 동안의 운동 심박수와 최근 30일의 체중 기록. 그보다 오래된 운동은 그대로 둬요.',
@@ -2860,7 +2856,7 @@ export default {
   "Nothing yet": "아직 없음",
   "Added": "추가됨",
   "This lives in the openGym phone app.": "이건 휴대폰의 openGym 앱에 있어요.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "시계나 체중계도 여기에 기록하나요? Garmin, COROS, Fitbit, Withings, Oura 등은 이렇게 openGym에 들어와요.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "시계나 체중계도 여기에 기록하나요? COROS, Fitbit, Withings, Oura 등은 이렇게 openGym에 들어와요.",
   "Now in Integrations": "이제 연동에 있어요",
   "Not on this phone": "이 휴대폰에서는 안 돼요",
   "This phone has no health store openGym can use.": "이 휴대폰에는 openGym이 쓸 수 있는 건강 저장소가 없어요.",
@@ -2896,7 +2892,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "운동 중 심박수와 체중 기록",
   "Integrations": "연동",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

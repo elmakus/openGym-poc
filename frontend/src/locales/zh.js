@@ -2116,10 +2116,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': '坡度 (%)',
   '{0}% incline': '坡度 {0}%',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '导出为 .fit 文件',
-  'Could not create the file': '无法创建文件',
-  'Saved. Garmin Connect can take it from here.': '已保存。接下来交给 Garmin Connect 吧。',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '每只 {0}',
   '{0} total': '共 {0}',
@@ -2418,7 +2414,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': '最近几天或几周的图表、总计和每次训练。',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': '来自手表的心率',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': '训练结束后，每组都会得到手表保存的心率。Garmin、Fitbit、Galaxy Watch 等等都欢迎。',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': '训练结束后，每组都会得到手表保存的心率。Fitbit、Galaxy Watch 等等都欢迎。',
   'Weigh-ins from other apps': '来自其他应用的称重',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': '智能体重秤的称重会出现在这里。你自己输入的永远优先。',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym 只在打开时读取：最近一天训练的心率，最近 30 天的称重。更早的训练保持不变。',
@@ -2860,7 +2856,7 @@ export default {
   "Nothing yet": "暂无内容",
   "Added": "已添加",
   "This lives in the openGym phone app.": "这个在手机上的 openGym 应用里。",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "你的手表或体重秤也写到这里？Garmin、COROS、Fitbit、Withings、Oura 等就是这样进入 openGym 的。",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "你的手表或体重秤也写到这里？COROS、Fitbit、Withings、Oura 等就是这样进入 openGym 的。",
   "Now in Integrations": "现在在“集成”里",
   "Not on this phone": "这台手机不支持",
   "This phone has no health store openGym can use.": "这台手机没有 openGym 能用的健康数据中心。",
@@ -2896,7 +2892,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "训练中的心率和你的称重",
   "Integrations": "集成",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

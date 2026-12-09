@@ -2127,10 +2127,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'ความชัน (%)',
   '{0}% incline': 'ความชัน {0}%',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'ส่งออกเป็นไฟล์ .fit',
-  'Could not create the file': 'สร้างไฟล์ไม่ได้',
-  'Saved. Garmin Connect can take it from here.': 'บันทึกแล้ว ที่เหลือให้ Garmin Connect จัดการ',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} ต่อข้าง',
   '{0} total': 'รวม {0}',
@@ -2429,7 +2425,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': 'กราฟ ยอดรวม และการฝึกทุกครั้งในช่วงวันหรือสัปดาห์ที่ผ่านมา',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'อัตราการเต้นของหัวใจจากนาฬิกา',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'หลังฝึก แต่ละเซ็ตจะได้อัตราการเต้นของหัวใจที่นาฬิกาบันทึกไว้ ยินดีต้อนรับ Garmin, Fitbit, Galaxy Watch และเพื่อน ๆ',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'หลังฝึก แต่ละเซ็ตจะได้อัตราการเต้นของหัวใจที่นาฬิกาบันทึกไว้ ยินดีต้อนรับ Fitbit, Galaxy Watch และเพื่อน ๆ',
   'Weigh-ins from other apps': 'การชั่งน้ำหนักจากแอปอื่น',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'น้ำหนักจากเครื่องชั่งอัจฉริยะของคุณจะมาอยู่ที่นี่ ค่าที่คุณพิมพ์เองชนะเสมอ',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym อ่านเฉพาะตอนที่เปิดอยู่: อัตราการเต้นของหัวใจของการฝึกในวันล่าสุด และน้ำหนักใน 30 วันล่าสุด การฝึกที่เก่ากว่านั้นจะเหมือนเดิม',
@@ -2871,7 +2867,7 @@ export default {
   "Nothing yet": "ยังไม่มีอะไร",
   "Added": "เพิ่มแล้ว",
   "This lives in the openGym phone app.": "อันนี้อยู่ในแอป openGym บนมือถือ",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "นาฬิกาหรือเครื่องชั่งของคุณก็เขียนที่นี่ด้วยไหม Garmin, COROS, Fitbit, Withings, Oura และอื่น ๆ มาถึง openGym ทางนี้",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "นาฬิกาหรือเครื่องชั่งของคุณก็เขียนที่นี่ด้วยไหม COROS, Fitbit, Withings, Oura และอื่น ๆ มาถึง openGym ทางนี้",
   "Now in Integrations": "ย้ายไปอยู่ในการเชื่อมต่อแล้ว",
   "Not on this phone": "ไม่มีในมือถือเครื่องนี้",
   "This phone has no health store openGym can use.": "มือถือเครื่องนี้ไม่มีคลังสุขภาพที่ openGym ใช้ได้",
@@ -2907,7 +2903,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "อัตราการเต้นหัวใจระหว่างฝึกและน้ำหนักของคุณ",
   "Integrations": "การเชื่อมต่อ",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

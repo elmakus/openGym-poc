@@ -87,10 +87,10 @@ describe('the cards', () => {
     expect(card('mcp')).toBeNull()
     // Works with: names only, each a way to the explanation, none a Connect button.
     const chips = [...host.querySelectorAll('.intg-chip')].map(b => b.textContent)
-    expect(chips).toEqual(['Garmin', 'COROS', 'Polar', 'Fitbit', 'Samsung Health', 'Oura', 'Withings', 'Renpho'])
+    expect(chips).toEqual(['COROS', 'Polar', 'Fitbit', 'Samsung Health', 'Oura', 'Withings', 'Renpho'])
     act(() => host.querySelector('.intg-chip').click())
     await showSheet()
-    expect(sheetHost.textContent).toContain('Garmin saves to Apple Health on iPhone or Health Connect on Android.')
+    expect(sheetHost.textContent).toContain('COROS saves to Apple Health on iPhone or Health Connect on Android.')
     expect(sheetHost.textContent).toContain('Install the openGym app on your phone to use this.')
     // Screen readers hear the name and the state in one go.
     expect(card('apple-health').querySelector('.intg-open').getAttribute('aria-label')).toBe('Apple Health, Not available on this device')
@@ -149,7 +149,7 @@ describe('the Settings search', () => {
     expect(searchSettings('home assistant', ctx, tr)).toEqual([])
     expect(searchSettings('mcp', ctx, tr)).toEqual([])
     expect(searchSettings('model context protocol', ctx, tr)).toEqual([])
-    expect(searchSettings('garmin', ctx, tr).map(h => h.title)).toContain('Garmin')
+    expect(searchSettings('garmin', ctx, tr)).toEqual([])
     expect(searchSettings('webhook', { user: { id: 'u', admin: true }, mobile: false, integrations: ['webhook'] }, tr)).toEqual([])
     // On a phone the health store is its own page, found under Integrations.
     const phone = searchSettings('healthkit', { mobile: true, ios: true }, tr)

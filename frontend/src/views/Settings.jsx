@@ -1862,7 +1862,7 @@ function HealthPage({ S, toast, android }) {
   if (!MOBILE) return <Section><Row icon="info" iconTint="var(--grey)" title={t('This lives in the openGym phone app.')} /></Section>
   return <>
     <HealthConnectCard S={S} toast={toast} android={android} page />
-    <p className="sect-f">{t('Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.')}</p>
+    <p className="sect-f">{t('Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.')}</p>
   </>
 }
 
@@ -1961,7 +1961,7 @@ function HealthConnectCard({ S, toast, android, page = false }) {
       {h.on && h.error === 'permission' && <Row icon="warning" iconTint="var(--orange)"
         title={t('Permission withdrawn. Tap to allow again')} accessory="chevron" onClick={turnOn} />}
       <Row icon="heart" iconTint="var(--red)" title={t('Heart rate from your watch')}
-        subtitle={t('After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.')}>
+        subtitle={t('After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.')}>
         <Switch checked={!!h.readHr} disabled={busy} onChange={toggleRead('hr')} />
       </Row>
       <Row icon="scale" iconTint="var(--teal)" title={t('Weigh-ins from other apps')}

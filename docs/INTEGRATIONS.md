@@ -17,7 +17,7 @@ Apple Health and Health Connect keep their switches on their own page (Settings 
 Apple Health / Health Connect; Data & backup has a way there too). The imports and the CSV export
 are the same sheets Data & backup opens.
 
-## Works with: Garmin, COROS, Polar, Fitbit, Samsung Health, Oura, Withings, Renpho
+## Works with: COROS, Polar, Fitbit, Samsung Health, Oura, Withings, Renpho
 
 None of these has a direct line to openGym, and none needs one. Their own apps save to Apple Health
 on iPhone or Health Connect on Android, and openGym reads from there:

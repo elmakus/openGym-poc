@@ -2119,10 +2119,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'Emelkedő (%)',
   '{0}% incline': '{0}% emelkedő',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Exportálás .fit fájlként',
-  'Could not create the file': 'Nem sikerült létrehozni a fájlt',
-  'Saved. Garmin Connect can take it from here.': 'Elmentve. Innen a Garmin Connect viszi tovább.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} darabonként',
   '{0} total': '{0} összesen',
@@ -2421,7 +2417,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': 'Grafikonok, összesítők és minden edzés az elmúlt napokból vagy hetekből.',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'Pulzus az órádról',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'Edzés után minden sorozat megkapja a pulzust, amit az órád elmentett. Garmin, Fitbit, Galaxy Watch és társaik szívesen látottak.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'Edzés után minden sorozat megkapja a pulzust, amit az órád elmentett. Fitbit, Galaxy Watch és társaik szívesen látottak.',
   'Weigh-ins from other apps': 'Mérlegelések más appokból',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'Az okosmérleged mérései ide érkeznek. Amit te magad írsz be, az mindig nyer.',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'Az openGym csak nyitott állapotban olvas: az utolsó nap edzéseinek pulzusát és az utolsó 30 nap mérlegeléseit. A régebbi edzések maradnak, ahogy vannak.',
@@ -2863,7 +2859,7 @@ export default {
   "Nothing yet": "Még semmi",
   "Added": "Hozzáadva",
   "This lives in the openGym phone app.": "Ez a telefonos openGym appban lakik.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Az órád vagy a mérleged is ide ír? A Garmin, COROS, Fitbit, Withings, Oura és társaik így jutnak el az openGymig.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Az órád vagy a mérleged is ide ír? A COROS, Fitbit, Withings, Oura és társaik így jutnak el az openGymig.",
   "Now in Integrations": "Most az Integrációkban",
   "Not on this phone": "Ezen a telefonon nincs",
   "This phone has no health store openGym can use.": "Ezen a telefonon nincs olyan egészségtár, amit az openGym használhat.",
@@ -2899,7 +2895,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "Pulzus edzés közben és a méréseid",
   "Integrations": "Integrációk",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

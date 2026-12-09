@@ -2116,10 +2116,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'Eğim (%)',
   '{0}% incline': '%{0} eğim',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': '.fit dosyası olarak dışa aktar',
-  'Could not create the file': 'Dosya oluşturulamadı',
-  'Saved. Garmin Connect can take it from here.': 'Kaydedildi. Gerisini Garmin Connect halleder.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} tanesi',
   '{0} total': '{0} toplam',
@@ -2418,7 +2414,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': 'Son günlerin veya haftaların grafikleri, toplamları ve her antrenmanı.',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'Saatinizden nabız',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'Antrenmandan sonra her set, saatinizin kaydettiği nabzı alır. Garmin, Fitbit, Galaxy Watch ve diğerleri, hoş geldiniz.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'Antrenmandan sonra her set, saatinizin kaydettiği nabzı alır. Fitbit, Galaxy Watch ve diğerleri, hoş geldiniz.',
   'Weigh-ins from other apps': 'Diğer uygulamalardan tartılmalar',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'Akıllı tartınızın ölçümleri buraya gelir. Kendi yazdığınız her zaman kazanır.',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym yalnızca açıkken okur: son bir günün antrenmanları için nabız, son 30 günün tartılmaları. Daha eski antrenmanlar olduğu gibi kalır.',
@@ -2860,7 +2856,7 @@ export default {
   "Nothing yet": "Henüz bir şey yok",
   "Added": "Eklendi",
   "This lives in the openGym phone app.": "Bu, telefondaki openGym uygulamasında.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Saatin ya da tartın da buraya mı yazıyor? Garmin, COROS, Fitbit, Withings, Oura ve diğerleri openGym'e böyle ulaşır.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Saatin ya da tartın da buraya mı yazıyor? COROS, Fitbit, Withings, Oura ve diğerleri openGym'e böyle ulaşır.",
   "Now in Integrations": "Artık Entegrasyonlar'da",
   "Not on this phone": "Bu telefonda yok",
   "This phone has no health store openGym can use.": "Bu telefonda openGym'in kullanabileceği bir sağlık deposu yok.",
@@ -2896,7 +2892,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "Antrenman sırasında nabzın ve tartıların",
   "Integrations": "Entegrasyonlar",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",

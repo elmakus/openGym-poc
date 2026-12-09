@@ -2113,10 +2113,6 @@ export default {
   // --- cardio: treadmill incline ---
   'Incline (%)': 'Нахил (%)',
   '{0}% incline': 'нахил {0}%',
-  // --- workout detail: Garmin .fit export ---
-  'Export as .fit file': 'Експортувати як файл .fit',
-  'Could not create the file': 'Не вдалося створити файл',
-  'Saved. Garmin Connect can take it from here.': 'Збережено. Далі справа за Garmin Connect.',
   // --- dumbbell weight meaning (#474) ---
   '{0} each': '{0} кожна',
   '{0} total': '{0} разом',
@@ -2415,7 +2411,7 @@ export default {
   'Charts, totals and every workout of the last days or weeks.': 'Графіки, підсумки й кожне тренування за останні дні або тижні.',
   // --- reading back from Health Connect / Apple Health (v1.4.3) ---
   'Heart rate from your watch': 'Пульс із вашого годинника',
-  'After a workout, each set gets the heart rate your watch saved. Garmin, Fitbit, Galaxy Watch and friends welcome.': 'Після тренування кожен підхід отримує пульс, який зберіг ваш годинник. Garmin, Fitbit, Galaxy Watch і компанія, ласкаво просимо.',
+  'After a workout, each set gets the heart rate your watch saved. Fitbit, Galaxy Watch and friends welcome.': 'Після тренування кожен підхід отримує пульс, який зберіг ваш годинник. Fitbit, Galaxy Watch і компанія, ласкаво просимо.',
   'Weigh-ins from other apps': 'Зважування з інших застосунків',
   'Your smart scale’s weigh-ins land here. One you type in yourself always wins.': 'Зважування з ваших розумних ваг потрапляють сюди. Введене вручну завжди перемагає.',
   'openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.': 'openGym читає дані, лише поки відкритий: пульс тренувань за останню добу, зважування за останні 30 днів. Старіші тренування лишаються як є.',
@@ -2857,7 +2853,7 @@ export default {
   "Nothing yet": "Поки нічого",
   "Added": "Додано",
   "This lives in the openGym phone app.": "Це живе в застосунку openGym на телефоні.",
-  "Your watch or scale writes here too? Garmin, COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Годинник чи ваги теж пишуть сюди? Garmin, COROS, Fitbit, Withings, Oura та інші потрапляють в openGym саме так.",
+  "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Годинник чи ваги теж пишуть сюди? COROS, Fitbit, Withings, Oura та інші потрапляють в openGym саме так.",
   "Now in Integrations": "Тепер в «Інтеграціях»",
   "Not on this phone": "Не на цьому телефоні",
   "This phone has no health store openGym can use.": "На цьому телефоні немає сховища здоров’я, яким може користуватися openGym.",
@@ -2893,7 +2889,6 @@ export default {
   "Heart rate during your workouts, and your weigh-ins": "Пульс під час тренувань і твої зважування",
   "Integrations": "Інтеграції",
   "Hevy": "Hevy",
-  "Garmin": "Garmin",
   "COROS": "COROS",
   "Polar": "Polar",
   "Fitbit": "Fitbit",
