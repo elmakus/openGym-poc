@@ -2,7 +2,7 @@
 // The Android rest notification (#296) and the bar in the app are one rest. The locked-phone bug
 // it fixes: the WebView countdown never reaches zero, so the only alert that can fire is the one
 // armed when the rest starts — the end must not cancel it, Skip and Dismiss must. And whatever
-// moves the rest on one side (a pause, a resume, ±15 s) must leave the other in the same place.
+// moves the rest in the app (a pause, a resume, ±15 s) must update the native countdown.
 // The native side is mocked at lib/rest-alert.js; MOBILE is on, so useUI takes the app's path.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 

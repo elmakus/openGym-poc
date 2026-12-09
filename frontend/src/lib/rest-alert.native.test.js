@@ -1,6 +1,6 @@
 // The Capacitor side of the rest alert (#296). Both phone apps have a RestAlert plugin
 // (RestAlertPlugin.java, RestAlertPlugin.swift); anywhere else nothing may be registered, and the
-// listener this file adds at startup must not reject with nothing to catch it. On Android
+// plugin registration at startup must not reject with nothing to catch it. On Android
 // the plugin is a Capacitor proxy that answers `then` with a native call that never settles, so
 // it must never become the value of a promise (the Coach hang, #42): here that would hang every
 // rest alert call.

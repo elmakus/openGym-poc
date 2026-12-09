@@ -71,7 +71,7 @@ const bookRestEnd = (endsAt, totalSec, kind) => {
 const alertPrefs = S => ({ accent: accentValue(S), sound: !!S.sound, classic: restSoundOf(S) === 'classic', tone: restSoundOf(S), vibrate: S.vibrate !== false, alarmBuzz: S.vibrate !== false && !!S.vibrateOnSilent })
 const autoForecast = owner => { try { return autoHooks?.forecast?.(owner) || [] } catch { return [] } }
 // The count-in and the hold of a chain, booked with the phone the same way (no countdown card:
-// that one is the rest's, with the rest's buttons). Only the phone app, and not the tour.
+// that one is the rest's). Only the phone app, and not the tour.
 const bookAutoChain = (start, at, owner) => {
   if (!MOBILE || !owner || useStore.getState().tourSandbox) return
   const { S } = useStore.getState()
@@ -603,7 +603,7 @@ export const useUI = create((set, get) => ({
     if (tm && !tm.ready) return false
     return get().autoAfterRest(at)
   },
-  // The rest's Skip (the bar, the phone's notification, the Lock Screen): the rest ends, and the
+  // The rest's Skip (the bar, the Lock Screen): the rest ends, and the
   // next hold counts in when it starts by itself.
   skipRest(at = Date.now()) {
     const tm = get().timer
