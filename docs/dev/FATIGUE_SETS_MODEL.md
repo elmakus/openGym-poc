@@ -156,6 +156,6 @@ exactly as trained: heavy top sets plus light ramp volume.
   pt-BR fingerprint refreshed).
 - `cd api && npm test` — 471 pass / 2 fail, identical on clean tree
   (password-hash timing tests, unrelated).
-- `cd mcp && TZ=UTC npm test` — 63/63 (bare `npm test` fails on +07 machines
-  for the pre-existing demoSeed/TZ reason, untouched by this change).
+- Historical upstream validation, before the standalone MCP removal: 63/63 MCP tests passed
+  with UTC; the suite is no longer present in this POC.
 - Manual: Stats -> Fatigue map on a daily-split profile shows rotation.
