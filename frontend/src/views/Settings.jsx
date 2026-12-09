@@ -95,7 +95,7 @@ export function SettingsRoute() {
   const loc = useLocation()
   // The modules (lib/modules.js): a page of a module that is off goes back to the root too.
   const modules = useStore(s => s.S.modules), checkIn = useStore(s => s.S.checkIn)
-  const ctx = { user: useStore(s => s.user), mobile: MOBILE, ios: MOBILE && platformNow() !== 'android', android: MOBILE && platformNow() !== 'ios', mod: id => isOn({ modules, checkIn }, id) }
+  const ctx = { user: useStore(s => s.user), mobile: MOBILE, android: MOBILE && platformNow() === 'android', mod: id => isOn({ modules, checkIn }, id) }
   if (page && (!PAGES[page] || !pageVisible(PAGES[page].parent || page, ctx) || !pageVisible(page, ctx))) return <Navigate to="/settings" replace />
   return <Settings key={page || 'root'} page={page || null} find={loc.state?.find || null} via={loc.state?.via || null} entryKey={loc.key} />
 }
@@ -192,7 +192,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   // --- update check state ---
   const [updateInfo, setUpdateInfo] = useState(null) // { hasUpdate, latestVersion, apkUrl, hashUrl } | null
   const [android, setAndroid] = useState(() => MOBILE && platformNow() === 'android')
-  const [ios, setIos] = useState(() => MOBILE && platformNow() === 'ios')
   const [selfUpdate, setSelfUpdate] = useState(false)   // the sideloaded APK, which updates itself
   const [play, setPlay] = useState(false)   // the Google Play build: no donation links (Play payments policy)
   const [fdroid, setFdroid] = useState(false)   // the F-Droid build: F-Droid updates it
@@ -211,7 +210,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     if (!MOBILE) return
     isAndroid().then(async ok => {
       setAndroid(ok)
-      setIos(!ok)
       const channel = ok ? await getChannel() : null
       const own = channel === 'sideload'
       setSelfUpdate(own)
@@ -446,7 +444,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   const nfcOK = useNfcSupported()
   const canVibrate = vibrateSupported()
   const ctx = {
-    user, mobile: MOBILE, android, ios: MOBILE && ios, appIcons: MOBILE && !!platformNow(), demo: DEMO, wakeOK, hasMedia, pwOn, webauthn: webauthnOK(),
+    user, mobile: MOBILE, android, appIcons: MOBILE && platformNow() === 'android', demo: DEMO, wakeOK, hasMedia, pwOn, webauthn: webauthnOK(),
     sound: !!S.sound, playOnSilent: playOnSilentSupported(), canVibrate, vibrate: S.vibrate !== false,
     profiles: (S.equipProfiles || []).length > 0, nameLang: EXERCISE_NAME_LANGS.includes(baseLang(lang)),
     pushOK: !MOBILE && pushSupported(), reminderOn: !!S.reminder?.on, nudge: !!S.reminder?.nudge,
@@ -528,7 +526,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
 
   const pages = {
     modules: () => <ModulesPage />,
-    integrations: () => <IntegrationsPage android={android} ios={ios} />,
+    integrations: () => <IntegrationsPage android={android} />,
     // The phone's health store (#200, #544): its switches, moved here from Data & backup in 1.4.4.
     'health-connect': () => <HealthPage key="health-connect" S={S} toast={toast} android />,
     gym: () => <GymReminderPage />,
@@ -936,7 +934,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <AccentSwatches S={S} update={update} />
         </div>
         {/* The home-screen icon: the phone's own, not synced; in the phone app only. */}
-        {MOBILE && platformNow() && <AppIconRow />}
+        {MOBILE && platformNow() === 'android' && <AppIconRow />}
         {/* How the muscle map is drawn. The exercise drawings follow it until they are set below. */}
         <Row icon="figureStrength" iconTint="var(--teal)" title={t('Body diagram')}>
           <Segmented
@@ -969,9 +967,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {/* NFC stickers (components/Nfc.jsx): only where the phone or the browser can write one. */}
         {nfcOK && on('checkin') && <Row icon="nfc" iconTint="var(--blue)" title={t('Set up an NFC sticker')}
           subtitle={t('Tap it at the gym to start your workout or show your code.')} accessory="chevron" onClick={nfcStickerSheet} />}
-        {/* Siri & Shortcuts / Assistant (components/VoiceShortcuts.jsx): the phone app only. */}
-        {MOBILE && platformNow() && <Row icon="chat" iconTint="var(--purple)" title={voiceRowTitle()}
-          subtitle={platformNow() === 'android' ? t('Start a workout or log your weight from the app icon.') : t('Start a workout or log your weight by voice.')} accessory="chevron" onClick={voiceShortcutsSheet} />}
+        {/* Android Assistant and launcher shortcuts. */}
+        {MOBILE && platformNow() === 'android' && <Row icon="chat" iconTint="var(--purple)" title={voiceRowTitle()}
+          subtitle={t('Start a workout or log your weight from the app icon.')} accessory="chevron" onClick={voiceShortcutsSheet} />}
         {/* The Home summary is optional; hiding it leaves weight logging, history and Stats intact. */}
         {on('body') && <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
           subtitle={t('Show the body weight card on Home.')}>
@@ -1042,7 +1040,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           onClick={() => openSeasonal('christmas', 'advent')} />
       </Section>}
       {/* While a theme with its own icon shows, a way to it in Look & Home (it is there all year). */}
-      {MOBILE && platformNow() && seasonWithIcon(S) && <Section>
+      {MOBILE && platformNow() === 'android' && seasonWithIcon(S) && <Section>
         <Row icon={seasonWithIcon(S).icon} iconTint={seasonWithIcon(S).tint} title={t(seasonWithIcon(S).appIconTitle)} accessory="chevron"
           onClick={() => nav('/settings/look', { state: { find: 'App icon' } })} />
       </Section>}
@@ -1118,14 +1116,11 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             onClick={() => (useStore.getState().S.active ? toast(t('Finish your workout first, then the tour is all yours.')) : startTour(null, f))} />
         })}
       </Section>
-      {/* Support: the project's own donation pages, and on the iPhone a straight line to writing a
-          review. Plain links, no pop-up asking for anything (App Store 5.6.1). The Google Play build
+      {/* Support: the project's own donation pages. The Google Play build
           shows only its rating link: Play's payments policy wants Play billing for anything paid
           inside an app, donations to a project that isn't a registered charity included, so the
-          coffee links stay on the APK, the iPhone and the web (docs/APP_STORES.md). */}
+          coffee links stay on the APK and the web (docs/APP_STORES.md). */}
       <Section title={t('Support openGym')} footer={play ? undefined : t('openGym is free: no ads, no subscriptions, no tracking. A coffee keeps it that way.')}>
-        {MOBILE && ios && <Row icon="star" iconTint="var(--orange)" title={t('Rate openGym on the App Store')} accessory="chevron"
-          onClick={() => window.open('https://apps.apple.com/app/id6822275400?action=write-review', '_blank', 'noopener')} />}
         {play && <Row icon="star" iconTint="var(--orange)" title={t('Rate openGym on Google Play')} accessory="chevron"
           onClick={() => window.open('https://play.google.com/store/apps/details?id=ch.duartesantos.opengym', '_blank', 'noopener')} />}
         {!play && <>

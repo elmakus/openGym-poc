@@ -1,4 +1,4 @@
-// Who installs the updates: the sideloaded APK updates itself, Google Play and the App Store do it
+// Who installs the updates: the sideloaded APK updates itself, Google Play and F-Droid do it
 // for their builds. The updater must never show in a store build (Play does not allow it).
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -62,11 +62,13 @@ describe('install channel', () => {
     expect(await getChannel()).toBe('sideload')
   })
 
-  it('the iPhone app is the App Store\'s', async () => {
-    h.platform = 'ios'
-    const { getChannel, selfUpdates } = await import('./channel.js')
-    expect(await getChannel()).toBe('appstore')
+  it.each(['ios', 'web'])('has no native channel or capabilities on %s', async platform => {
+    h.platform = platform
+    const { getChannel, selfUpdates, nativeScanner, gymReminderBuilt } = await import('./channel.js')
+    expect(await getChannel()).toBe('web')
     expect(await selfUpdates()).toBe(false)
+    expect(await nativeScanner()).toBe(false)
+    expect(await gymReminderBuilt()).toBe(false)
   })
 
   it('the gym reminder is there unless the build left background location out', async () => {

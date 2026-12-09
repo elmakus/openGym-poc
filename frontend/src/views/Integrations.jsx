@@ -79,12 +79,12 @@ function Card({ card, onOpen, onAction }) {
   </div>
 }
 
-export default function IntegrationsPage({ android = false, ios = false }) {
+export default function IntegrationsPage({ android = false }) {
   const nav = useNavigate()
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
   const health = useHealth()
-  const platform = MOBILE ? (ios ? 'ios' : android ? 'android' : health?.platform || platformNow()) : null
+  const platform = MOBILE ? (android ? 'android' : health?.platform || platformNow()) : null
   const S = useStore(s => s.S)
   const ctx = {
     mobile: MOBILE, platform, demo: DEMO, health,

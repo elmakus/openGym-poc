@@ -22,7 +22,6 @@ const pluginProxy = () => new Proxy({}, {
 vi.mock('@capacitor/core', () => ({
   Capacitor: { getPlatform: () => h.platform },
   registerPlugin: () => pluginProxy(),
-  SystemBars: { setStyle: async arg => { h.calls.push(['ios.setStyle', arg]) } },
 }))
 
 beforeEach(() => {
@@ -41,16 +40,8 @@ describe('system bars follow the theme on Android', () => {
     expect(h.calls).toEqual([['setStyle', { light: true }], ['setStyle', { light: false }]])
   })
 
-  it('on iOS, Capacitor\'s SystemBars sets the status bar style', async () => {
-    h.platform = 'ios'
-    const { setSystemBarsLight } = await import('./system-bars.js')
-    await setSystemBarsLight(true)
-    await setSystemBarsLight(false)
-    expect(h.calls).toEqual([['ios.setStyle', { style: 'LIGHT' }], ['ios.setStyle', { style: 'DARK' }]])
-  })
-
-  it('stays quiet in a browser shell', async () => {
-    h.platform = 'web'
+  it.each(['web', 'ios'])('stays quiet on %s', async platform => {
+    h.platform = platform
     const { setSystemBarsLight } = await import('./system-bars.js')
     await setSystemBarsLight(true)
     expect(h.calls).toEqual([])

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// Settings → Look & Home → App icon: the row in the phone app on iOS and Android (nothing to change
-// on the web), and while Halloween shows, a shortcut to it from Seasonal themes on both phones.
+// Settings → Look & Home → App icon: the row in the Android app (nothing to change on the web),
+// and while Halloween shows, a shortcut to it from Seasonal themes.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -67,7 +67,7 @@ beforeEach(() => {
   mocks.MOBILE = true
   mocks.user = null
   mocks.nav = vi.fn()
-  globalThis.Capacitor = { getPlatform: () => 'ios' }
+  globalThis.Capacitor = { getPlatform: () => 'android' }
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -84,10 +84,15 @@ const picker = () => !!host.querySelector('.app-icon-stub')
 const shortcut = () => rowOf('Try the Halloween app icon')
 
 describe('App icon row in Look & Home', () => {
-  it.each(['ios', 'android'])('is there in the phone app (%s)', async platform => {
-    globalThis.Capacitor = { getPlatform: () => platform }
+  it('is there in the Android app', async () => {
     await mount('look')
     expect(picker()).toBe(true)
+  })
+
+  it('is not there on a retired native platform', async () => {
+    globalThis.Capacitor = { getPlatform: () => 'ios' }
+    await mount('look')
+    expect(picker()).toBe(false)
   })
 
   it('is not there on the web', async () => {
@@ -99,8 +104,7 @@ describe('App icon row in Look & Home', () => {
 })
 
 describe('Seasonal themes: the Halloween icon shortcut', () => {
-  it.each(['ios', 'android'])('shows on the phone while Halloween is on and opens the picker (%s)', async platform => {
-    globalThis.Capacitor = { getPlatform: () => platform }
+  it('shows on Android while Halloween is on and opens the picker', async () => {
     await mount('themes')
     expect(shortcut()).toBeTruthy()
     await act(async () => { shortcut().click() })

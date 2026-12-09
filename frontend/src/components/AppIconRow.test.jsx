@@ -67,18 +67,15 @@ describe('App icon row', () => {
     expect(m.toast).toHaveBeenCalledWith('New icon on its way. It shows up once you leave the app.')
   })
 
-  it('on iOS the system alert is all the confirmation there is', async () => {
+  it('offers no icon on a retired native platform', async () => {
     globalThis.Capacitor = { getPlatform: () => 'ios' }
     await mount()
-    await tap('Pink')
-    expect(m.calls).toEqual([{ name: 'pink' }])
-    expect(chosen()).toEqual(['Pink'])
-    expect(m.toast).not.toHaveBeenCalled()
+    expect(host.innerHTML).toBe('')
+    expect(m.calls).toEqual([])
   })
 
-  it.each(['android', 'ios'])('offers the seasonal icons last, Halloween then Christmas, all year (%s)', async platform => {
-    globalThis.Capacitor = { getPlatform: () => platform }
-    m.later = platform === 'android'
+  it('offers the seasonal icons last, Halloween then Christmas, all year', async () => {
+    m.later = true
     await mount()
     expect(buttons().slice(-2).map(b => b.getAttribute('aria-label'))).toEqual(['Halloween', 'Christmas'])
     await tap('Halloween')
