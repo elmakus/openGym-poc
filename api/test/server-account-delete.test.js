@@ -116,6 +116,24 @@ test('account deletion cleans only its retired integration data from an old arch
   assert.equal(h.db().users[0].id, ADMIN);
 });
 
+test('a corrupt retired outbox is not overwritten when an account is deleted', async t => {
+  const h = await startServer(t);
+  const dir = path.join(h.dataDir, 'integrations');
+  fs.mkdirSync(dir);
+  const other = path.join(dir, 'u-' + ADMIN + '.json');
+  const conn = JSON.stringify({ v: 1, connections: [{ id: 'other' }] });
+  fs.writeFileSync(other, conn);
+  const outbox = path.join(dir, 'outbox.json');
+  const corrupt = '{"jobs":[';
+  fs.writeFileSync(outbox, corrupt);
+
+  const res = await h.del(USER, { name: 'Mallory', current: GOOD });
+  assert.equal(res.status, 200);
+  assert.deepEqual(h.db().users.map(u => u.id), [ADMIN]);
+  assert.equal(fs.readFileSync(outbox, 'utf8'), corrupt);
+  assert.equal(fs.readFileSync(other, 'utf8'), conn);
+});
+
 test('needs the account name typed back', async t => {
   const h = await startServer(t);
   // Checked before the proof: a wrong name costs no password check, even with the right one.

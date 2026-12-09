@@ -280,8 +280,9 @@ The [documentation index](docs/README.md) sorts every guide by who it's for. The
 | Contribute code | [Contributing](CONTRIBUTING.md) |
 | Report a security problem | [Security](SECURITY.md) |
 
-## Roadmap
+## Upstream roadmap
 
+This is the upstream plan, not a feature list or release commitment for this proof of concept.
 A release roughly every one to two weeks, each one whatever has passed testing by then. The full
 plan is in [ROADMAP.md](ROADMAP.md), and the issues sit in the
 [GitHub milestones](https://github.com/DuarteSantos8/openGym/milestones).
