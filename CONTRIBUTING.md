@@ -12,8 +12,6 @@ frontend/  React + Vite app (src/views, src/components, src/store, src/lib). Bui
 api/       Backend: server.js on plain node:http, three dependencies (@simplewebauthn/server,
            web-push, undici). coach/ is the optional AI coach; openapi.yaml documents every route.
 web/       Multi-stage Dockerfile (builds the frontend, serves it with nginx) and the nginx template.
-mcp/       Optional read-only MCP server for LLM clients (Claude Desktop, Cursor, ...). Not in the
-           Docker build; it only runs when a client spawns it. See mcp/README.md.
 website/   The static project site at opengym.ch.
 kubernetes/ Example manifests (docs/SELF_HOSTING_KUBERNETES.md).
 docs/      User and operator guides (index: docs/README.md); docs/dev/ has feature design notes.
@@ -33,7 +31,6 @@ docker compose up -d --build      # api + web on :8080
 cd frontend && npm install && npm run dev   # hot reload, proxies /api to :3000
 cd frontend && npm test                     # training logic, locales, components
 cd api && npm test
-cd mcp && npm test
 ```
 
 ## Guidelines
@@ -85,7 +82,7 @@ it in review.
 </picture>
 </p>
 
-A pull request runs the three test suites and builds and boots both api image targets. Changes to
+A pull request runs the two test suites and builds and boots both api image targets. Changes to
 the iPhone or Apple Watch app (`frontend/ios`) can run the `iOS` workflow too (build, UI tests and the
 WatchCore tests on a macOS runner); ask in the pull request if a maintainer should start it. Signed
 APKs, TestFlight and App Store builds are made by the maintainer at release time, so if your change

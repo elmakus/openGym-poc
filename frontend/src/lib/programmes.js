@@ -11,7 +11,7 @@
 // THE SCHEDULE IS APPLIED, NOT RESOLVED. A programme holds a schedule of its own: weekdays
 // (`days`) or a loop (`sequence`, lib/rotation.js), taken from your plan when you make it. Starting
 // it writes that schedule into S.week or S.rotation, keeping the plan you had in `saved`; ending it
-// puts that plan back. So Home's Today, Plan, the reminders, the MCP and an older app that has
+// puts that plan back. So Home's Today, Plan, the reminders and an older app that has
 // never heard of programmes all follow the programme's days without a line of their own: they
 // read the same S.week and S.queue as always. One schedule for every week of the block; what the
 // weeks change is the intensity.

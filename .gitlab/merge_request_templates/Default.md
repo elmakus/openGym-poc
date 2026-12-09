@@ -6,7 +6,7 @@
 
 ### Checklist
 
-- [ ] `npm test` passes in `frontend/` (and in `mcp/` if you touched it)
+- [ ] `npm test` passes in `frontend/`
 - [ ] `npm run build` succeeds
 - [ ] User-facing strings are in every locale pack — `node scripts/check-locales.mjs`
 - [ ] No new runtime dependency, or the MR explains why one is unavoidable

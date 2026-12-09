@@ -1,7 +1,7 @@
 // Cardio speed in km/h or mph (Discord "miles per hour").
 //
 // Speed is stored in km/h, always: in a routine, in a logged set, in a shared plan file and in
-// what the Coach and the MCP bridge read. Only what is shown and what is typed follow the
+// what the Coach reads. Only what is shown and what is typed follow the
 // profile's speed unit. Switching the unit therefore rewrites nothing, two devices on different
 // settings never disagree about a number, and a plan shared between a km/h and an mph profile
 // needs no conversion. The weight unit works the other way round (lib/units.js walks every

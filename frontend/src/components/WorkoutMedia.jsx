@@ -7,7 +7,7 @@
 // last), the same sync uploads it and counts it as owed until the server has it, and thumbnails
 // and the viewer show from the local store exactly as CustomMedia does — posters only in the
 // grid, a main file only once it is opened (or made local by the sync), nothing ever loaded from
-// a server URL. They are the owner's own: no Coach payload, MCP tool, plan file or "Copy as text"
+// a server URL. They are the owner's own: no Coach payload, plan file or "Copy as text"
 // reads `media`; only the zip backup carries the files.
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'

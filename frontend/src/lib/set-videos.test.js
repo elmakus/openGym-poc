@@ -4,7 +4,7 @@
 // kept and sent, and that nothing of it reaches a share card, Wrapped, a PDF or a CSV.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
-  setVideosOf, setVideoOf, workoutSetVideos, setVideoCount, filmsLocally, filmSecCap, filmTarget,
+  setVideosOf, setVideoOf, workoutSetVideos, filmsLocally, filmSecCap, filmTarget,
   attachSetVideo, detachSetVideo, removeSavedSetVideo, formVideosFor, defaultComparePair, toggleCompare,
   SET_VIDEO_MAX, WORKOUT_SET_VIDEOS_MAX, PHONE_VIDEO_SEC
 } from './set-videos.js'
@@ -112,11 +112,10 @@ describe('saved workouts', () => {
     expect('media' in copied[2]).toBe(false)
     expect(setVideoOf(copied[1]).hash).toBe(A)
   })
-  it('is listed with the workout, counted, and taken off with a stamp', () => {
+  it('is listed with the workout and taken off with a stamp', () => {
     const w = saved('w1', '2026-10-20', 1000, [{ w: 100, r: 5, done: true, media: [video(A)] }, { w: 100, r: 5, done: true }])
     const S = { workouts: [w] }
     expect(workoutSetVideos(w)).toEqual([{ entry: 0, set: 0, exId: '0043', m: normalizeMediaRef(video(A)) }])
-    expect(setVideoCount(w)).toBe(1)
     expect(removeSavedSetVideo(S, { id: 'w1' }, B, 50)).toBe(false)
     expect(removeSavedSetVideo(S, { id: 'w1' }, A, 50)).toBe(true)
     expect('media' in S.workouts[0].entries[0].sets[0]).toBe(false)

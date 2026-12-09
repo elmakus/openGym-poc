@@ -13,7 +13,6 @@ you switch it on.
 | **Spreadsheet (CSV)** | everywhere | Every set, weigh-in and measurement as a CSV openGym can read back. |
 | **Webhooks** | needs your own server | A signed message to Home Assistant, n8n, ntfy, Node-RED and friends when you finish a workout, set a record or weigh in. |
 | **AI Coach** | phone app, or a server with the Coach on | A link to the Coach's own setup ([AI coach](AI_COACH.md)). |
-| **MCP server** | needs your own server | A link to setting up the MCP server ([mcp/README.md](../mcp/README.md)). |
 
 Apple Health and Health Connect keep their switches on their own page (Settings → Integrations →
 Apple Health / Health Connect; Data & backup has a way there too). The imports and the CSV export
@@ -36,7 +35,7 @@ store. What openGym writes goes to the health store, not back into the watch's o
 
 A webhook is a URL your other tool gives you. openGym's server sends it an HTTPS `POST` with a
 small JSON body when something happens, from whichever device you logged it on (the phone, the web
-app, the watch, the MCP server). The phone app without a server has no way to send them, so the
+app or the watch). The phone app without a server has no way to send them, so the
 card says *Needs your server* there.
 
 ### Setting one up
@@ -267,7 +266,7 @@ Not in this round, and what the framework leaves room for:
   `GET /api/integrations/oauth/callback` route, `refresh` for expired tokens, and its own
   `STRAVA_CLIENT_ID` / `STRAVA_CLIENT_SECRET`. Every self-hoster registers their own Strava app;
   openGym ships no shared client secret.
-- **Scoped API tokens** and **remote MCP** need token scopes first, and come after.
+- **Scoped API tokens** need token scopes first, and come after.
 
 The frontend cards are in `frontend/src/lib/integrations.js` (which card shows where, pure and
 tested) and `frontend/src/views/Integrations.jsx`.

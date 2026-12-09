@@ -27,7 +27,7 @@ cannot be switched off.
 | **Health** | The Apple Health and Health Connect pages and cards, the Works with list, live heart rate during a workout, recovery tips on Home. Syncing with the health app pauses (see below). |
 | **Motivation** | The streak card on Home and in Stats, monthly challenges and the trophy shelf, the week and month recap, Your year (its Home card, its Stats rows and its December notification), Share as image, the streak on the watch. With it off, Weekly sets on Home gets a small card of its own. |
 | **AI Coach** | The Coach button on Plan, Ask the Coach in a workout, the Coach screens, its Settings row and Integrations card, scheduled reviews. |
-| **Integrations** | The Webhooks and MCP server cards and search hits. Webhooks pause (see below). Imports and the CSV export are core and stay. |
+| **Integrations** | The Webhooks card and search hits. Webhooks pause (see below). Imports and the CSV export are core and stay. |
 | **Seasonal themes** | Halloween, Christmas and the advent calendar, their colours and decorations, the Seasonal themes page. |
 
 A module that is off is gone everywhere it shows: Home, Stats and its index, Settings pages and
@@ -67,12 +67,12 @@ A module that is connected to something asks once before it goes off and says wh
 The modules are a setting of your profile and sync between your devices like other settings, one
 module at a time: Body off on the phone and Seasonal themes off on the laptop both hold.
 
-## The Coach and the MCP server
+## The Coach
 
 Modules are about what the app shows. The data is the same either way, so the AI Coach (when its
-module is on) and the MCP server keep reading everything they read before, body weight included
+module is on) keeps reading everything it read before, body weight included
 when Body is off. That is a deliberate choice: hiding a part of the screen should not change the
-advice you get or what your own assistant can answer.
+advice you get.
 
 ## For developers
 

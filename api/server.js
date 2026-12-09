@@ -108,7 +108,7 @@ fs.mkdirSync(DATA, { recursive: true });
  *
  * A blanket `chmod 0700` on DATA looks stronger and is worse: ./data is a host bind mount and
  * this container runs as root, so it lands on the host as root-owned 0700 and anything else
- * the owner runs against their own data directory — a backup script, the MCP server in #19,
+ * the owner runs against their own data directory — a backup script,
  * their own `jq` — gets EACCES on files that are theirs. Locking the four files that actually
  * hold secrets keeps the Coach runtime out of them without taking the directory hostage.
  *
@@ -1168,8 +1168,7 @@ const nameTaken = (name, exceptId) => {
    looked up as an address first, then as a name, so a profile name that happens to contain an
    "@" still signs in. Wrong passwords count against the account the identifier resolves to, so
    switching between name and address does not reset the pause. The full address is never
-   written to the audit log or the console (maskEmail), is not part of /api/me, the Coach, the
-   MCP bridge or anything shared, and only its owner (GET /api/account/password) and an admin
+   written to the audit log or the console (maskEmail), is not part of /api/me, the Coach or anything shared, and only its owner (GET /api/account/password) and an admin
    (the user list) ever see it. */
 const emailHolder = e => db.users.find(u => hasPassword(u) && u.email === e) || null;
 const emailTaken = (e, exceptId) => db.users.some(u => u.id !== exceptId && (u.email === e || (holdsName(u) && nameKey(u.name) === e)));
@@ -2477,7 +2476,7 @@ const routes = {
   ...passkeyRoutes,
 
   // `rev` is the server's own count of writes to this profile (also stored inside the document as
-  // `_rev`, so every other reader of the file — reminder tick, admin, Coach, MCP — is unaffected).
+  // `_rev`, so every other reader of the file — reminder tick, admin, Coach — is unaffected).
   // A client pushes it back as `baseRev`, and a write over a document it never saw is refused.
   // `_unstamped` is the server's note of what it stamped for an older app's last push
   // (sync-stamps.js ownRecord), `_prior` what each field held before (notePrior): read back only

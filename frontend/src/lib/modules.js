@@ -12,7 +12,7 @@
 //     notifications, widget fields) and pauses what it would send (health sync, the watch, the
 //     webhooks, scheduled Coach reviews). It never deletes anything: switched back on, it is all
 //     there, and the paused syncs catch up.
-//   - The Coach and the MCP server read the data whatever the modules say: hiding is about the
+//   - The Coach reads the data whatever the modules say: hiding is about the
 //     screen, the data is the same (docs/MODULES.md).
 //   - S.modules syncs per key (lib/sync-merge.js PER_KEY and api/sync-stamps.js), so switching
 //     Body off on the phone and Seasonal off on the laptop keeps both.
@@ -43,7 +43,7 @@ export const MODULES = [
   { id: 'coach', group: 'extras', icon: 'sparkles', tint: 'var(--green)', title: 'AI Coach',
     desc: 'Reviews your training and suggests changes. You still say yes or no.' },
   { id: 'integrations', group: 'extras', icon: 'webhook', tint: 'var(--indigo)', title: 'Integrations',
-    desc: 'Webhooks for Home Assistant and friends, and the MCP server.' },
+    desc: 'Tell Home Assistant, n8n or ntfy when you finish a workout.' },
   { id: 'seasonal', group: 'extras', icon: 'pumpkin', tint: 'var(--orange)', title: 'Seasonal themes',
     desc: 'Halloween, Christmas and the advent calendar. Spooky, festive, optional.' },
 ]

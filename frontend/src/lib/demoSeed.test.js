@@ -108,15 +108,12 @@ describe('demo seed — effort', () => {
   })
 })
 
-// The demo history is a published fixture: mcp/test/tools.test.js pins exact values against it,
-// and every existing viewer's demo profile is these numbers. Anything drawn from a generator the
-// training loop shares slides the whole sequence along and rewrites that history — which is how
-// the measurement block first broke the mcp suite. So the training stream gets pinned here too,
-// on the frontend side of the boundary, where the seed actually lives.
+// The demo history is a published fixture. Every viewer sees these numbers. Drawing from the
+// same generator as the training loop slides the sequence along and rewrites that history.
 describe('demo seed — the training stream is a fixture', () => {
-  const TODAY = '2026-07-27'                 // Monday, matching the mcp suite's pinned clock
+  const TODAY = '2026-07-27'                 // Monday
   // Not copied off a run: 18412.5 is the sum of w×r over the twenty completed sets of the newest
-  // session, and 78.3 is BW_TO, the end of the body-weight trend. Same two values mcp asserts.
+  // session, and 78.3 is BW_TO, the end of the body-weight trend.
   const NEWEST = { d: '2026-07-24', name: 'Leg Day', vol: 18412.5 }
   const LATEST_BW = { d: TODAY, w: 78.3 }
   let D = null
@@ -132,7 +129,7 @@ describe('demo seed — the training stream is a fixture', () => {
     expect(D.bodyweight.at(-1)).toMatchObject(LATEST_BW)
   })
 
-  it('closes on the session the mcp suite reads as newest', () => {
+  it('closes on the expected newest session', () => {
     const w = D.workouts.at(-1)
     expect({ d: w.d, name: w.name, vol: w.vol }).toEqual(NEWEST)
     const sets = w.entries.flatMap(e => e.sets)

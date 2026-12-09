@@ -85,13 +85,14 @@ const type = (input, v) => act(() => {
 describe('the cards', () => {
   it('a guest in a browser: the health stores live in the phone app, webhooks need a server, nothing fake to connect', async () => {
     await mount()
-    expect([...host.querySelectorAll('.sect-t')].map(e => e.textContent)).toEqual(['Health & devices', 'Works with', 'Training apps', 'Automation', 'AI & API'])
+    expect([...host.querySelectorAll('.sect-t')].map(e => e.textContent)).toEqual(['Health & devices', 'Works with', 'Training apps', 'Automation'])
     expect(pill('apple-health')).toBe('Not available on this device')
     expect(pill('health-connect')).toBe('Not available on this device')
     expect(action('apple-health')).toBeNull()
     expect(pill('webhook')).toBe('Needs your server')
     expect(action('webhook')).toBeNull()
     expect(card('coach')).toBeNull()
+    expect(card('mcp')).toBeNull()
     // Works with: names only, each a way to the explanation, none a Connect button.
     const chips = [...host.querySelectorAll('.intg-chip')].map(b => b.textContent)
     expect(chips).toEqual(['Garmin', 'COROS', 'Polar', 'Fitbit', 'Samsung Health', 'Oura', 'Withings', 'Renpho'])
@@ -245,6 +246,7 @@ describe('the Settings search', () => {
     const tr = s => s
     expect(searchSettings('integrations', ctx, tr)[0]).toMatchObject({ page: 'integrations', isPage: true })
     expect(searchSettings('home assistant', ctx, tr).map(h => h.title)).toContain('Webhooks')
+    expect(searchSettings('mcp', ctx, tr)).toEqual([])
     expect(searchSettings('garmin', ctx, tr).map(h => h.title)).toContain('Garmin')
     expect(searchSettings('webhook', { user: { id: 'u' }, mobile: false, integrations: [] }, tr).map(h => h.title)).not.toContain('Webhooks')
     // On a phone the health store is its own page, found under Integrations.

@@ -1,7 +1,7 @@
 // A weight unit per exercise (#657): lb dumbbells next to kg barbell plates in the same gym.
 //
 // Storage does not move. Every weight in state stays in the profile's unit (S.unit), so the
-// workouts, the stats, the records, the sync, the API, the MCP server, the Coach and the CSV
+// workouts, the stats, the records, the sync, the API, the Coach and the CSV
 // export read exactly the numbers they always read. An exercise can be pinned to the other unit
 // (S.exUnit[id] = { unit, _ts }, a stamped map like S.dbLoad), and then it is shown and typed in
 // that unit: its rows, steppers, plates, bars, dumbbell and stack lists, increments, warm-ups,

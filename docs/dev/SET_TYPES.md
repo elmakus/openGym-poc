@@ -171,9 +171,7 @@ weight-based to begin with.
 ## Persistence
 
 No backend or schema change was needed. `api/server.js` writes `state-<uid>.json` verbatim with
-no set-shape validation beyond "is an object". The MCP server (`mcp/src`) re-imports the same
-`workoutVolume`/`onerm.js`/`muscles.js` helpers from `frontend/src/lib` rather than duplicating
-them, so its reported volume/1RM figures pick up the fix automatically too.
+no set-shape validation beyond "is an object".
 
 ## i18n
 
@@ -200,7 +198,7 @@ failure. It is not a `type`, because a drop-set or a rest-pause set can be taken
 - Everything that reads `w`/`r` is unchanged: volume, records, 1RM and progression treat it as the
   work set it is.
 - Shown as an "F": on the set number in the workout (cards, list, compact), on the focus card, in
-  `setLabel` (history, text export, the set menu, MCP labels) and on the finish summary.
+  `setLabel` (history, text export, the set menu) and on the finish summary.
 - Planned with `cfg.lastToFailure: true` ("Last set to failure" in `ExConfig`): `applyFailurePlan`
   in `history.js`, run inside `applyIntensifierPlan`, marks the last work row (both halves of a
   timed per-side pair) of a freshly built exercise. Choosing Greyskull in the sheet turns it on.

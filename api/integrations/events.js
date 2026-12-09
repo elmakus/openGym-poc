@@ -1,6 +1,6 @@
 /* What happened in a profile, read off two versions of its document: the one on disk before a
  * PUT /api/data and the one it stored. The server has no other moment where it sees a workout
- * finish (the app, the watch, the MCP log_workout tool all end in that PUT), so this is the one
+ * finish (the app and the watch both end in that PUT), so this is the one
  * place events come from, whichever device logged them.
  *
  *   workout.finished  a workout id the old document did not have

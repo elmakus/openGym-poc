@@ -13,7 +13,7 @@
 // A sequence with neither (every loop made before #536) is SIMPLE and runs exactly as it always
 // did: one pass of all its routines, rotated after the session that closed it.
 //
-// `S.rotation` is a DEFINITION, never a live queue: what the calendar, the reminders and the MCP
+// `S.rotation` is a DEFINITION, never a live queue: what the calendar and the reminders
 // resolve is always `S.queue`. `scheduleModeOf` is Home/Plan's own display choice: a live queue
 // always wins regardless of `S.scheduleMode` (an external writer never has to know the flag
 // exists), and the flag itself exists only to hold Rotation selected — weekday grid hidden, both

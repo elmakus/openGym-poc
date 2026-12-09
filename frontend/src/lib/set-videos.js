@@ -19,8 +19,7 @@
 //    (GET /api/config media.sets). Then the ref carries `local: true`: the sync never sends it,
 //    other devices never ask for it, and they show "On the phone that filmed it" instead.
 //
-// They are the owner's own: no Coach payload, MCP tool (get_workout says how many, nothing
-// more), share card, Wrapped, PDF, plan file or CSV reads `media`. The tests pin that.
+// They are the owner's own: no Coach payload, share card, Wrapped, PDF, plan file or CSV reads `media`. The tests pin that.
 import { normalizeMediaRef } from './media-refs.js'
 import { sameWorkout } from './workout-date.js'
 import { stampWorkout } from './sync-merge.js'
@@ -70,9 +69,6 @@ export function workoutSetVideos(w) {
   })
   return out
 }
-
-/** How many set videos a workout has: the one number the MCP server is told. */
-export const setVideoCount = w => workoutSetVideos(w).length
 
 /**
  * Whether a video filmed now is kept on this phone only (`local: true` on its ref). Never for a

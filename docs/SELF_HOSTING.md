@@ -389,7 +389,7 @@ to anyone; it is only a second name that points at the account, and the password
   so switching between the two does not get around the pause.
 - Only the owner (in Settings) and admins (the user list and the user's page in the admin
   dashboard) ever see the address. It is not written to the activity log (entries show it masked,
-  `a…@e…`) or the container log, is not part of what the Coach, the MCP server or plan sharing
+  `a…@e…`) or the container log, is not part of what the Coach or plan sharing
   see, and is not in `/api/me`. It is stored in `db.json` as `email` on the user, lower-cased.
 - With `PASSWORD_LOGIN` off, the row and the field are hidden and the address is not used; it
   stays in `db.json` for when the flag comes back.
@@ -712,7 +712,7 @@ phone only** on (or for a server from before v1.4.4, whose `/api/config` does no
 `media.sets`) never reaches the server at all.
 The file is uploaded to this server and stored under
 `./data/uploads/<profile id>/`, named by its SHA-256. Only its owner can download it again — no
-admin route, no Coach, no MCP tool (it is told how many sets were filmed, nothing more), no
+admin route, no Coach, no
 share card, PDF or shared plan reads it. It is on by default, with these limits, all
 set in `.env`:
 

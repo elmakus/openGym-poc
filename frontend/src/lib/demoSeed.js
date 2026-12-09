@@ -65,7 +65,7 @@ export function buildDemoState() {
   // Measurements draw from their own stream. They are logged on a different cadence than the
   // training they sit next to, so taking them from `rnd` would slide every later draw along —
   // the weigh-in jitter, the missed-session roll, the rep drop-offs, the session start times —
-  // and silently rewrite the demo history that mcp/test/tools.test.js pins exact values against.
+  // and silently rewrite the demo history that the demo seed tests pin exact values against.
   // Anything added here later wants its own generator too, not a share of this one.
   const mrnd = rng(20260724)
   const [push, pull, legs] = starterRoutines()

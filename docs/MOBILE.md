@@ -212,7 +212,7 @@ uses the same file input, ingest, folder and sync as the photos above; what is p
 - **Deleting:** a removed set, a deleted workout or Remove on the video takes the reference away;
   the file goes with the local clean-up (after its one-hour grace) and the server's GC, like any
   removed photo. A copied set does not take the video along.
-- **Privacy:** never in a Coach request, an MCP answer (only a count), a share card, Wrapped, a
+- **Privacy:** never in a Coach request, a share card, Wrapped, a
   PDF, a CSV or a plan file. The zip backup carries the files, as it does every photo.
 
 Worth checking on a real device after changes here, since no test runs a WebView: a short
