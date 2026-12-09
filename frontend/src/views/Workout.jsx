@@ -10,7 +10,7 @@ import { EXIDX, exOr, betterWeight, isAssisted } from '../lib/exercises.js'
 import { bestsFor, lastRowFor, oddValues } from '../lib/typo-check.js'
 import { usesBar } from '../lib/bar.js'
 import { loadKindFor, baseWeightFor, inventoryFor, rowLoad, sameLoad, plateDelta, dropGrid } from '../lib/plates.js'
-import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, freestyleConfig, pickedExerciseConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, EFFORT, effortOf, stepEffort, capEffort, cascadeWeight, liveReramp, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf, sessionVolume } from '../lib/history.js'
+import { effectiveRoutines, effectiveRoutineIds, lastEntryFor, bestWeightFor, bestWeightForEntry, freestyleConfig, pickedExerciseConfig, setsDoneActive, setUnitsTotal, supersetUnits, unitOf, setLabel, modeOf, isBw, isPerSide, repStep, effortOf, cascadeWeight, liveReramp, insertWarmupRow, barFloor, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, copyRowAt, copySpanAt, insertRowAt, pairAdjacent, unpairSuperset, cleanupSg, applyIntensifierPlan, pinnedNoteFor, exNoteFor, setsRepsOf, sessionVolume } from '../lib/history.js'
 import { cleanNum, fmtNum, fmtPlate, fmtVol, exerciseNameText, fmtDate, fmtDaysAgo, todayISO, exCount, DAYN } from '../lib/format.js'
 import { speedUnitOf, toSpeed, fromSpeed } from '../lib/speed.js'
 import { clampIncline, hasIncline, inclineFits, inclineFrom, INCLINE_STEP } from '../lib/incline.js'
@@ -34,9 +34,8 @@ import { durationSheet } from '../components/DurationWheel.jsx'
 import { REST_MAX, fmtRest, restWheelValue } from '../lib/duration.js'
 import { youtubeSearchUrl } from '../lib/youtube.js'
 import { openExternal } from '../components/CustomMedia.jsx'
-import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, effortPickerSheet, exerciseHistorySheet, addRoutineToSessionSheet, finishWorkoutSheet, finishWorkoutNow, swapActiveWorkoutToBackup, setNoteSheet } from '../sheets.jsx'
+import { startFlow, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, exerciseHistorySheet, addRoutineToSessionSheet, finishWorkoutSheet, finishWorkoutNow, swapActiveWorkoutToBackup, setNoteSheet } from '../sheets.jsx'
 import { afterScrollRestore, scrollRestorePending } from '../components/Modals.jsx'
-import { effortColor } from '../lib/effort.js'
 import Elapsed from '../components/Elapsed.jsx'
 import LiveHeartRate from '../components/LiveHeartRate.jsx'
 import Icon from '../components/Icon.jsx'
@@ -356,21 +355,12 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
   const col2 = cardio ? { f: 'speed', step: 0.5, dec: true, hd: speedUnit === 'mph' ? t('Speed (mph)') : t('Speed (km/h)'),
     view: v => toSpeed(v, speedUnit), store: v => fromSpeed(v, speedUnit) }
     : timed ? loadCol : repCol
-  // Effort (RIR or RPE, whichever the profile logs) only makes sense for weighted rep sets,
-  // not cardio/timed holds, and is opt-in since it adds a third stepper to every row. `opt`
-  // because an unlogged effort is not the same as 0 — RIR 0 says the set went to failure.
-  const kind = effortOf(S)
-  const eff = EFFORT[kind]
-  // The effort column carries the scale key (`eff`) and its field name; unlike weight/reps it
-  // is not a stepper — it opens a colour-coded picker (see effortCell). `f` is s.rir or s.rpe.
   // Cardio's third column is the treadmill's incline (lib/incline.js), on the exercises that have
   // one and on any whose rows already carry a grade. `opt` again: a cleared field is no incline,
   // and `store` keeps whatever is typed on the half percent between 0 and 40.
   const inclineCol = cardio && (inclineFits(ex) || entry.sets.some(hasIncline))
     ? { f: 'incline', step: INCLINE_STEP, dec: true, opt: true, hd: t('Incline (%)'), store: clampIncline } : null
-  const col3 = cardio ? inclineCol : mode === 'reps' && eff ? { f: eff.f, eff: kind, hd: t(eff.hd) } : null
-  // The effort column walks its own scale — see stepEffort. Weight and reps step up from 0
-  // with no ceiling, as they always did.
+  const col3 = inclineCol
   const bump = (s, i, col, dir) => {
     // Read the current value directly from the store rather than from the render-time snapshot.
     // In a superset both ExerciseBlock instances share the same store subscription, so when one
@@ -565,10 +555,6 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
           // as RIR 0 wherever effort is read, unless a rating was logged on the set. A timed
           // per-side pair is one set, so both halves get it.
           !warm && mode !== 'cardio' && { icon: 'gauge', label: t('Taken to failure'), sub: t('Nothing left in the tank'), on: isFailureSet(s), onClick: () => toggleFailureAt(i) },
-          // Cardio's effort lives here, not in a column (the third one is the incline): RPE only,
-          // whatever the profile logs, since reps in reserve mean nothing on a treadmill. Stored as
-          // `rpe` on the set, which the fatigue model already reads (recovery.js via rirOf).
-          !warm && cardio && { icon: 'gauge', label: t('How hard it felt'), sub: s.rpe != null ? t(EFFORT.rpe.hd) + ' ' + fmtNum(s.rpe) : t('Not rated yet'), onClick: () => effortPickerSheet('rpe', s.rpe ?? null, nv => onField(i, 'rpe', nv), { cardio: true }) },
           !warm && mode === 'reps' && !isRestPauseSet(s) && { icon: 'arrowDown', label: t('Drop set'), sub: t('+ Drop'), onClick: () => addDropRow(i) },
           !warm && mode === 'reps' && !isDropSet(s) && { icon: 'bolt', label: t('Rest-pause burst'), sub: t('+ Burst'), onClick: () => addBurstRow(i) },
           onCopySetAt && { icon: 'copy', label: t('Copy this set'), onClick: () => onCopySetAt(i) },
@@ -595,44 +581,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       ],
     })
   }
-  // The effort cell is a single button, not a stepper: it shows the rating in the profile's
-  // scale, tinted by how close to failure it was, and opens the picker on tap — to set a
-  // rating or change one. rirOf-via-effortColor keeps the colour identical whether the value
-  // is logged as RIR or RPE. With the +/- buttons switched off (Workout controls) a logged
-  // rating is just the tinted value, which still opens the picker.
-  const effortCell = (s, i, col) => {
-    const v = s[col.f] ?? null
-    const rir = col.eff === 'rpe' ? (v == null ? null : 10 - v) : v
-    const color = effortColor(rir)
-    // Logging an effort concludes the set (issue #64): once you rate how a set felt, it is done —
-    // so picking a value also ticks the set and starts the rest timer, sparing the redundant
-    // second confirmation. Clearing a rating (null) never un-ticks: ending a set stays a manual
-    // undo via the checkmark. Reads `done` live from the store, since a superset re-render can
-    // stale the closure's `s`, and only ticks a set that is not already done.
-    const pickEffort = nv => {
-      onField(i, col.f, nv)
-      if (nv == null) return
-      const fresh = useStore.getState().S.active?.entries[entryIdx]?.sets[i]
-      if (fresh && !fresh.done) onToggle(i)
-    }
-    const open = () => effortPickerSheet(col.eff, v, pickEffort)
-    if (v == null) return (
-      <button className="effcell is-empty" aria-label={col.hd} onClick={open}>{col.hd}</button>
-    )
-    const step = dir => onField(i, col.f, stepEffort(col.eff, v, dir))
-    return (
-      <div className={'stp effcell-stp' + (wc.steppers ? '' : ' plain')}
-        style={color ? { color, borderColor: color, background: `color-mix(in srgb, ${color} 20%, var(--surface-2))` } : undefined}>
-        {wc.steppers && <button aria-label={t('Decrease')} onClick={() => step(-1)}><Icon name="minus" /></button>}
-        <button className="val" aria-label={col.hd} onClick={open}>{fmtNum(v)}</button>
-        {wc.steppers && <button aria-label={t('Increase')} onClick={() => step(1)}><Icon name="plus" /></button>}
-      </div>
-    )
-  }
-  // Per-side versions of the weight/reps stepper and the effort picker. Same markup and stepping
-  // rules as the row-level `cell`/`effortCell`, but bound to one side of a unilateral row and
-  // routed through setSide so the aggregate stays correct. Reads the live side value from the
-  // store for the same stale-closure reason `bump` does.
+  // Per-side weight and reps steppers. Read live values to avoid stale closures.
   const sideBump = (i, side, col, dir) => {
     const fresh = liveRow(i)?.sides?.[side]
     const cur = fresh ? fresh[col.f] : 0
@@ -650,35 +599,13 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       {wc.steppers && <button aria-label={t('Increase')} onClick={() => sideBump(i, side, col, 1)}><Icon name="plus" /></button>}
     </div>
   )
-  const sideEffortCell = (sd, i, side, col) => {
-    const v = sd[col.f] ?? null
-    const rir = col.eff === 'rpe' ? (v == null ? null : 10 - v) : v
-    const color = effortColor(rir)
-    const open = () => effortPickerSheet(col.eff, v, nv => {
-      setSide(i, side, col.f, nv)
-      const fresh = useStore.getState().S.active?.entries[entryIdx]?.sets[i]?.sides?.[side]
-      if (nv != null && fresh && !fresh.done) onToggleSide(i, side)
-    })
-    if (v == null) return <button className="effcell is-empty" aria-label={col.hd} onClick={open}>{col.hd}</button>
-    const step = dir => setSide(i, side, col.f, stepEffort(col.eff, v, dir))
-    return (
-      <div className={'stp effcell-stp' + (wc.steppers ? '' : ' plain')}
-        style={color ? { color, borderColor: color, background: `color-mix(in srgb, ${color} 20%, var(--surface-2))` } : undefined}>
-        {wc.steppers && <button aria-label={t('Decrease')} onClick={() => step(-1)}><Icon name="minus" /></button>}
-        <button className="val" aria-label={col.hd} onClick={open}>{fmtNum(v)}</button>
-        {wc.steppers && <button aria-label={t('Increase')} onClick={() => step(1)}><Icon name="plus" /></button>}
-      </div>
-    )
-  }
-  // One side's row: the L or R badge, then the same weight/reps/effort controls as a straight
-  // row but bound to that side, and the side's own done tick.
-  const sideRow = (s, i, side, col1, col2, col3) => {
+  // Each side has its own weight, reps and done tick.
+  const sideRow = (s, i, side, col1, col2) => {
     const sd = (s.sides && s.sides[side]) || { w: 0, r: 0, done: false }
-    return <div className={'setrow side' + (sd.done ? ' done' : '') + (col3 ? ' eff3' : '')}>
+    return <div className={'setrow side' + (sd.done ? ' done' : '')}>
       <span className="sidetag" aria-hidden="true">{side === 'L' ? t('L') : t('R')}</span>
       {sideCell(sd, i, side, col1, 'w')}
       {col2 && sideCell(sd, i, side, col2, 'r')}
-      {col3 && sideEffortCell(sd, i, side, col3)}
       <Check checked={sd.done} label={t('Set {0} ({1}) done', setNumOf(s, i), side === 'L' ? t('Left') : t('Right'))} onChange={() => onToggleSide(i, side)} />
     </div>
   }
@@ -730,7 +657,7 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
       {sideTagOf(s) && <span className="tag acc nocap sidepill" data-l={t('Left')} data-r={t('Right')}><span>{sideTagOf(s)}</span></span>}
       {cell(s, i, col1, 'w')}
       {col2 && cell(s, i, col2, 'r')}
-      {col3 && (col3.eff ? effortCell(s, i, col3) : cell(s, i, col3, 'r inc'))}
+      {col3 && cell(s, i, col3, 'r inc')}
       {/* A timed set is started, not typed: the timer counts the hold down and checks the
           set off itself. The checkbox stays for anyone who timed it on their own watch. */}
       {timed && !editing && <button className="setgo" aria-label={t('Start set')} disabled={s.done || !!working}
@@ -852,9 +779,9 @@ function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSi
             <div ref={el => onSetRowRef?.(i, el)} className={'setrow-side' + (s.done ? ' done' : '')}>
               <button type="button" className="n" aria-label={trendSay(i, failSay(s, t('Set {0}', phaseNum)))} aria-describedby={optsId} title={t('More')} onClick={() => openSetMenu(s, i)}>{phaseNum}{failMark(s)}{trendMark(i)}</button>
               <div className="side-rows">
-                {sideRow(s, i, 'L', col1, col2, col3)}
+                {sideRow(s, i, 'L', col1, col2)}
                 {sideExtras(s, i, 'L')}
-                {sideRow(s, i, 'R', col1, col2, col3)}
+                {sideRow(s, i, 'R', col1, col2)}
                 {sideExtras(s, i, 'R')}
               </div>
             </div>

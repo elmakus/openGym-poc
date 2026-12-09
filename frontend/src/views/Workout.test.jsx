@@ -34,7 +34,6 @@ const mocks = vi.hoisted(() => {
     swapActiveWorkoutExercise: vi.fn(),
     swapActiveWorkoutToBackup: vi.fn(),
     menuSheet: vi.fn(),
-    effortPickerSheet: vi.fn(),
     exerciseHistorySheet: vi.fn(),
     renameWorkoutSheet: vi.fn(),
     durationSheet: vi.fn(),
@@ -108,7 +107,6 @@ vi.mock('../sheets.jsx', () => ({
   setNoteSheet: mocks.setNoteSheet,
   sessionNoteSheet: vi.fn(),
   renameWorkoutSheet: mocks.renameWorkoutSheet,
-  effortPickerSheet: mocks.effortPickerSheet,
   exerciseHistorySheet: mocks.exerciseHistorySheet,
   addRoutineToSessionSheet: vi.fn(),
 }))
@@ -1355,127 +1353,15 @@ describe('saving progression settings unchanged', () => {
   })
 })
 
-describe('effort cell (colour-coded RIR/RPE quick picker)', () => {
-  // A rep exercise whose sets can carry an effort rating. `rir` per set is optional — an
-  // unrated set simply omits the key, which is what the empty cell has to represent.
-  const effExercise = (rirs) => ({
-    id: 'plain-bench',
-    target: { mode: 'reps', reps: 5, weight: 60, bodyweight: false },
-    sets: rirs.map(rir => ({ w: 60, r: 5, done: false, ...(rir == null ? {} : { rir }) })),
-  })
-  // A cell is one of two shapes: an empty `.effcell` button (label, opens picker) or, once a
-  // rating is logged, a `.effcell-stp` −/value/+ group. `.effcell-list` returns the outer
-  // element of each (carrying the colour on the logged one); `effCells` normalises them to the
-  // value-bearing, picker-opening element so the existing assertions read the same either way:
-  // for the empty button that is the button itself, for the stepper it is the `.val` button.
-  const effCellList = () => [...container.querySelectorAll('.effcell,.effcell-stp')]
-  const effCells = () => effCellList().map(el =>
-    el.classList.contains('effcell-stp') ? el.querySelector('.val') : el)
-
-  async function mountEffort(rirs, scale = 'rir') {
-    mocks.S = workout([effExercise(rirs)])
-    mocks.S.effort = scale
-    installDom()
-    await act(async () => { root.render(React.createElement(Workout)) })
-  }
-
-  it('shows the effort column only when the profile logs a scale', async () => {
-    await mount([exercise('plain-bench', [false])])   // effort: 'none' from workout()
-    expect(effCells()).toHaveLength(0)
-    await unmount()
-    await mountEffort([null])
-    expect(effCells()).toHaveLength(1)
-  })
-
-  it('labels an unrated cell with the scale name, not a value or a colour', async () => {
-    await mountEffort([null], 'rir')
-    const cell = effCells()[0]
-    expect(cell.textContent).toBe('RIR')
-    expect(cell.className).toContain('is-empty')
-    // no rating means no inline colour on the button
-    expect(cell.getAttribute('style') || '').not.toMatch(/color/)
-  })
-
-  it('uses the profile scale for the empty label — RPE profile reads "RPE"', async () => {
-    await mountEffort([null], 'rpe')
-    expect(effCells()[0].textContent).toBe('RPE')
-  })
-
-  it('shows a logged rating as its number, tinted by the band it falls in', async () => {
-    await mountEffort([0, 2, null])
-    const cells = effCells()
-    const outer = effCellList()
-    expect(cells[0].textContent).toBe('0')
-    expect(outer[0].className).toContain('effcell-stp')   // logged: the stepper, not the label
-    // 0 RIR = to failure = purple; 2 RIR = yellow (the colours effortColor assigns) — the
-    // colour rides the outer stepper (border + tinted background), not the inner value button
-    expect(outer[0].getAttribute('style')).toContain('--purple')
-    expect(cells[1].textContent).toBe('2')
-    expect(outer[1].getAttribute('style')).toContain('--yellow')
-    expect(cells[2].textContent).toBe('RIR')      // the unrated one stays a label
-    expect(outer[2].className).toContain('is-empty')
-  })
-
-  it('displays a logged value on the profile scale — RIR 2 reads as RPE 8', async () => {
-    // the set is stored on whatever scale the profile logs; an RPE profile stores s.rpe
-    mocks.S = workout([{
-      id: 'plain-bench',
-      target: { mode: 'reps', reps: 5, weight: 60, bodyweight: false },
-      sets: [{ w: 60, r: 5, done: false, rpe: 8 }],
-    }])
-    mocks.S.effort = 'rpe'
-    installDom()
-    await act(async () => { root.render(React.createElement(Workout)) })
-    expect(effCells()[0].textContent).toBe('8')
-    // RPE 8 == RIR 2 == yellow: the colour is the effort, independent of the scale shown
-    expect(effCellList()[0].getAttribute('style')).toContain('--yellow')
-  })
-
-  it('opens the picker for the set on tap, passing scale, current value and a writer', async () => {
-    await mountEffort([2])
-    await act(async () => {
-      effCells()[0].dispatchEvent(new dom.Event('click', { bubbles: true }))
-    })
-    expect(mocks.effortPickerSheet).toHaveBeenCalledOnce()
-    const [scale, value, onPick] = mocks.effortPickerSheet.mock.calls[0]
-    expect(scale).toBe('rir')
-    expect(value).toBe(2)
-    // the writer stores the chosen value back on the set, and null clears the key
-    onPick(1)
-    expect(mocks.S.active.entries[0].sets[0].rir).toBe(1)
-    onPick(null)
-    expect('rir' in mocks.S.active.entries[0].sets[0]).toBe(false)
-  })
-
-  // The mock store is a plain snapshot with no subscription, so a click updates mocks.S but
-  // does not re-render on its own; each step is checked from its own mount rather than chained.
-  const clickStep = async label => {
-    await act(async () => {
-      effCellList()[0].querySelector(`button[aria-label="${label}"]`)
-        .dispatchEvent(new dom.Event('click', { bubbles: true }))
-    })
-  }
-
-  it('steps a logged rating up 0.5 on the scale with the + button, not through the picker', async () => {
-    await mountEffort([2])
-    expect(effCellList()[0].querySelectorAll('button[aria-label="Increase"],button[aria-label="Decrease"]')).toHaveLength(2)
-    await clickStep('Increase')
-    expect(mocks.S.active.entries[0].sets[0].rir).toBe(2.5)
-    expect(mocks.effortPickerSheet).not.toHaveBeenCalled()
-  })
-
-  it('steps a logged rating down 0.5 with the − button', async () => {
-    await mountEffort([2])
-    await clickStep('Decrease')
-    expect(mocks.S.active.entries[0].sets[0].rir).toBe(1.5)
-  })
-
-  it('clears the rating when stepped down off the floor', async () => {
-    // RIR 0 is the bottom of the scale — one more − is a mistap-undo, dropping the key rather
-    // than sticking at 0 (which reads as "went to failure")
-    await mountEffort([0])
-    await clickStep('Decrease')
-    expect('rir' in mocks.S.active.entries[0].sets[0]).toBe(false)
+describe('retired effort input', () => {
+  it.each(['rir', 'rpe'])('does not expose the %s picker for a legacy preference or overwrite saved ratings', async scale => {
+    await mount([exercise('plain-bench', [false], {
+      sets: [{ w: 60, r: 5, done: false, rir: 2 }],
+    })], 0, { effort: scale })
+    expect(container.querySelector('.effcell,.effcell-stp')).toBeNull()
+    expect(mocks.S.active.entries[0].sets[0].rir).toBe(2)
+    await act(async () => { container.querySelector('[role="checkbox"]').dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    expect(mocks.S.active.entries[0].sets[0]).toMatchObject({ done: true, rir: 2 })
   })
 })
 
@@ -2562,37 +2448,15 @@ describe('workout controls: the more menu and the set menu', () => {
     expect(mocks.S.active.entries[0].sets.length).toBe(1)
   })
 
-  // Cardio effort (Discord thehypetrainhobo): the third column stays the incline, so the rating
-  // sits in the set menu, RPE only, and lands on the row as `rpe` for the fatigue model.
-  it('rates a cardio row in RPE from its set menu, whatever the profile logs', async () => {
+  it('does not offer a cardio rating and preserves existing data', async () => {
     await mount([exercise('plain-treadmill', [false], {
       target: { mode: 'cardio', min: 30, speed: 5 },
-      sets: [{ min: 30, speed: 5, done: true }],
+      sets: [{ min: 30, speed: 5, rpe: 6, done: true }],
     })], 0, { effort: 'rir' })
-    const openSet = async () => { await act(async () => { container.querySelector('button[aria-label="Set 1"]').dispatchEvent(new dom.Event('click', { bubbles: true })) }) }
-    await openSet()
-    expect(item('Taken to failure')).toBeUndefined()
-    expect(item('How hard it felt').sub).toBe('Not rated yet')
-    mocks.effortPickerSheet.mockClear()
-    await act(async () => { item('How hard it felt').onClick() })
-    const [scale, value, onPick, opts] = mocks.effortPickerSheet.mock.calls.at(-1)
-    expect([scale, value, opts]).toEqual(['rpe', null, { cardio: true }])
-    await act(async () => { onPick(6) })
-    expect(mocks.S.active.entries[0].sets[0]).toMatchObject({ rpe: 6, done: true })
-    expect('rir' in mocks.S.active.entries[0].sets[0]).toBe(false)
-    await rerender()
-    await openSet()
-    expect(item('How hard it felt').sub).toBe('RPE 6')
-    // Cleared, the key goes again.
-    await act(async () => { item('How hard it felt').onClick() })
-    await act(async () => { mocks.effortPickerSheet.mock.calls.at(-1)[2](null) })
-    expect('rpe' in mocks.S.active.entries[0].sets[0]).toBe(false)
-  })
-
-  it('offers no effort row on a lift, where the column already does it', async () => {
-    await mount([exercise('plain-bench', [false])])
     await act(async () => { container.querySelector('button[aria-label="Set 1"]').dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    expect(item('Taken to failure')).toBeUndefined()
     expect(item('How hard it felt')).toBeUndefined()
+    expect(mocks.S.active.entries[0].sets[0].rpe).toBe(6)
   })
 
   // #609: one set's rest, from its menu, this session only.
@@ -2712,87 +2576,19 @@ describe('workout controls: the more menu and the set menu', () => {
   })
 })
 
-// Rating a set's effort concludes it (issue #64): picking an RIR/RPE value ticks the set and
-// starts the rest timer, so you don't confirm a finished set twice.
-describe('effort rating auto-ends the set', () => {
-  // Open the effort picker for set `index` and return the onPick callback the cell handed it.
-  async function openEffortPicker(index = 0) {
-    const cell = container.querySelectorAll('.setrow .effcell.is-empty, .setrow .effcell-stp .val')[index]
-    expect(cell).toBeTruthy()
-    await act(async () => { cell.dispatchEvent(new dom.Event('click', { bubbles: true })) })
-    const call = mocks.effortPickerSheet.mock.calls.at(-1)
-    expect(call?.[2]).toEqual(expect.any(Function))
-    return call[2]
-  }
-
-  it('ticks the set and starts the rest timer when a rating is picked', async () => {
-    await mount([exercise('plain-bench', [false, false])], 0, { effort: 'rir' })
-    const onPick = await openEffortPicker(0)
-
-    await act(async () => { onPick(2) })
-
-    expect(mocks.S.active.entries[0].sets[0].rir).toBe(2)
-    expect(mocks.S.active.entries[0].sets[0].done).toBe(true)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
-  })
-
-  it('does not re-toggle a set that is already done — a rating change leaves it done', async () => {
-    await mount([exercise('plain-bench', [true, false])], 0, { effort: 'rir' })
-    const onPick = await openEffortPicker(0)
-
-    await act(async () => { onPick(1) })
-
-    expect(mocks.S.active.entries[0].sets[0].rir).toBe(1)
-    expect(mocks.S.active.entries[0].sets[0].done).toBe(true)   // stays done, not toggled off
-    // No rest timer for a re-rate of already-finished work (would have been the "recheck" path).
-    expect(mocks.startRest).not.toHaveBeenCalled()
-  })
-
-  it('clearing a rating never un-ticks the set — ending a set stays a manual undo', async () => {
-    await mount([exercise('plain-bench', [false]), exercise('next', [false])], 0, { effort: 'rir' })
-    const onPick = await openEffortPicker(0)
-
-    await act(async () => { onPick(3) })          // rate → done
-    expect(mocks.S.active.entries[0].sets[0].done).toBe(true)
-
-    await act(async () => { onPick(null) })        // clear the number
-    expect(mocks.S.active.entries[0].sets[0].rir).toBeUndefined()
-    expect(mocks.S.active.entries[0].sets[0].done).toBe(true)   // still done
-  })
-})
-
-describe('per-side effort completion', () => {
-  it.each(['rir', 'rpe'])('completes only the rated side for %s and keeps undo explicit', async scale => {
-    const side = () => ({ w: 20, r: 8, done: false })
+describe('per-side completion without effort input', () => {
+  it('ticks each side normally and leaves historical effort unchanged', async () => {
     await mount([exercise('plain-bench', [false], {
       target: { mode: 'reps', side: true, reps: 16, weight: 20, bodyweight: false },
-      sets: [
-        { w: 20, r: 16, done: false, sides: { L: side(), R: side() } },
-        { w: 20, r: 16, done: false, sides: { L: side(), R: side() } },
-      ],
-    })], 0, { effort: scale })
-    const cells = container.querySelectorAll('.side-rows .effcell.is-empty')
-    await act(async () => { cells[0].dispatchEvent(new dom.Event('click', { bubbles: true })) })
-    const leftPick = mocks.effortPickerSheet.mock.calls.at(-1)[2]
-    await act(async () => { leftPick(scale === 'rir' ? 2 : 8) })
-    let set = mocks.S.active.entries[0].sets[0]
-    expect(set.sides.L.done).toBe(true)
-    expect(set.sides.R.done).toBe(false)
-    expect(set.done).toBe(false)
-    expect(mocks.startRest).not.toHaveBeenCalled()
-    await act(async () => { leftPick(3); leftPick(null) })
-    expect(mocks.S.active.entries[0].sets[0].sides.L.done).toBe(true)
-    expect(mocks.S.active.entries[0].sets[0].sides.L[scale]).toBeUndefined()
-    await act(async () => { cells[1].dispatchEvent(new dom.Event('click', { bubbles: true })) })
-    const rightPick = mocks.effortPickerSheet.mock.calls.at(-1)[2]
-    await act(async () => { rightPick(scale === 'rir' ? 0 : 10) })
-    set = mocks.S.active.entries[0].sets[0]
-    expect(set.done).toBe(true)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
-    const calls = mocks.startRest.mock.calls.length
-    await act(async () => { rightPick(1) })
-    expect(set.sides.R.done).toBe(true)
-    expect(mocks.startRest).toHaveBeenCalledTimes(calls)
+      sets: [{ w: 20, r: 16, done: false, sides: { L: { w: 20, r: 8, rir: 2, done: false }, R: { w: 20, r: 8, done: false } } }],
+    })], 0, { effort: 'rir' })
+    expect(container.querySelector('.effcell,.effcell-stp')).toBeNull()
+    const tick = label => act(async () => { container.querySelector('[aria-label="' + label + '"]').dispatchEvent(new dom.Event('click', { bubbles: true })) })
+    await tick('Set 1 (Left) done')
+    expect(mocks.S.active.entries[0].sets[0].sides.L).toMatchObject({ done: true, rir: 2 })
+    expect(mocks.S.active.entries[0].sets[0].done).toBe(false)
+    await tick('Set 1 (Right) done')
+    expect(mocks.S.active.entries[0].sets[0].done).toBe(true)
   })
 })
 
