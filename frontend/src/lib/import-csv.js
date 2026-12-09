@@ -187,7 +187,7 @@ function buildIndex() {
     const w = wordsOf(e.n)
     const k = w.slice().sort().join(' ')
     if (!INDEX.exact.has(k)) INDEX.exact.set(k, e.id)
-    INDEX.all.push({ id: e.id, set: new Set(w), n: w.length, k })
+    INDEX.all.push({ id: e.id, set: new Set(w), n: w.length })
   })
   return INDEX
 }

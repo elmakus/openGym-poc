@@ -1,6 +1,6 @@
 #!/bin/sh
 # Renders every *.mmd here to a light and a dark PNG. GitHub's mobile app shows ```mermaid
-# blocks as plain code, so the README embeds these images instead; edit the .mmd, then run this.
+# blocks as plain code. To render a diagram as an image, edit the .mmd, then run this.
 #   sh docs/diagrams/render.sh      (needs Node; mermaid-cli downloads its own Chrome)
 set -e
 cd "$(dirname "$0")"

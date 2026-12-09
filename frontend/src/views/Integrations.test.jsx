@@ -145,6 +145,19 @@ describe('the cards', () => {
     await showSheet()
     expect(sheetHost.textContent).toContain('INTEGRATIONS=webhook')
   })
+
+  it('offers webhooks without a standalone MCP card or Settings search hit', async () => {
+    mocks.user = { id: 'u1' }
+    mocks.config = { integrations: { providers: ['webhook'] } }
+    await mount()
+    expect(action('webhook')?.textContent).toBe('Connect')
+    expect(card('mcp')).toBeNull()
+
+    const ctx = { user: mocks.user, mobile: false, integrations: ['webhook'] }
+    expect(searchSettings('webhook', ctx, s => s)).toContainEqual(expect.objectContaining({ title: 'Webhooks' }))
+    expect(searchSettings('mcp', ctx, s => s)).toEqual([])
+    expect(searchSettings('claude desktop', ctx, s => s)).toEqual([])
+  })
 })
 
 describe('webhooks', () => {
@@ -247,6 +260,7 @@ describe('the Settings search', () => {
     expect(searchSettings('integrations', ctx, tr)[0]).toMatchObject({ page: 'integrations', isPage: true })
     expect(searchSettings('home assistant', ctx, tr).map(h => h.title)).toContain('Webhooks')
     expect(searchSettings('mcp', ctx, tr)).toEqual([])
+    expect(searchSettings('model context protocol', ctx, tr)).toEqual([])
     expect(searchSettings('garmin', ctx, tr).map(h => h.title)).toContain('Garmin')
     expect(searchSettings('webhook', { user: { id: 'u' }, mobile: false, integrations: [] }, tr).map(h => h.title)).not.toContain('Webhooks')
     // On a phone the health store is its own page, found under Integrations.

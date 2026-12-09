@@ -219,12 +219,7 @@ yourself and connecting to your server: [docs/MOBILE.md](docs/MOBILE.md).
 
 ## How it works
 
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
-  <img src="docs/diagrams/architecture.png" alt="Architecture: the phone talks HTTPS to nginx (web), which serves the app and proxies /api to the Node api; the api stores JSON in ./data. The exercise media ship inside the web image; the AI coach is optional." width="520">
-</picture>
-</p>
+See the [architecture diagram](docs/ARCHITECTURE.md#the-big-picture).
 
 - **`frontend/`** is React 19 and Vite (React Router, Zustand), built to static files inside Docker.
 - **`api/`** is plain `node:http` with three dependencies: `@simplewebauthn/server` for passkeys,

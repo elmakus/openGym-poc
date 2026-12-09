@@ -75,12 +75,7 @@ it in review.
 
 ## What CI does with your pull request
 
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/ci-dark.png">
-  <img src="docs/diagrams/ci.png" alt="CI path: pull request on GitHub, GitHub Actions tests and image builds, review and merge into main, mirror workflow pushes to GitLab, GitLab CI builds the signed APK, images and SBOMs, GHCR images on release." width="280">
-</picture>
-</p>
+See the [CI and release diagram](docs/ARCHITECTURE.md#ci-and-releases).
 
 A pull request runs the two test suites and builds and boots both api image targets. Changes to
 the iPhone or Apple Watch app (`frontend/ios`) can run the `iOS` workflow too (build, UI tests and the
