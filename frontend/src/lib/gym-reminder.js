@@ -1,8 +1,7 @@
 // Gym reminder (#614): a nudge when you walk into your gym, so you never forget to hit Start.
 //
 // Phone app only. The gyms are places on a map with a radius; the phone itself watches them
-// (iOS: CLLocationManager region monitoring, ios/App/App/GymReminderPlugin.swift; Android: the
-// platform's proximity alerts, no Google Play Services, android/.../GymReminderPlugin.java) and
+// (Android proximity alerts, no Google Play Services, GymReminderPlugin.java) and
 // posts the notification on its own, with the app closed. Nothing here ever reaches the server:
 // the places live only in the native side's own storage (kept out of device backups too), never
 // in the synced state `S`, never in a backup file; the page keeps just an on/off flag.
@@ -22,15 +21,13 @@ export const RADIUS = Object.freeze({ min: 50, max: 500, def: 100, step: 10 })
 // The editor's three sizes (1.4.4). A gym saved with another radius keeps it and shows it as a
 // fourth choice; a new gym starts at Medium.
 export const RADIUS_PRESETS = Object.freeze({ small: 75, medium: 120, large: 200 })
-// iOS watches at most 20 regions per app; Android has no such cap, but one rule for both.
+// Keep the existing bounded number of saved gyms.
 export const MAX_GYMS = 20
 export const DEFAULT_WINDOW = Object.freeze({ from: '06:00', to: '22:00' })
 export const DEFAULTS = Object.freeze({ on: false, gyms: [], window: null })
 // A running session older than this is one that was never finished, not one in progress: it does
 // not keep the reminder quiet forever.
 export const ACTIVE_FRESH_MS = 12 * 3600 * 1000
-// The id the notification carries (iOS: its identifier, so a tap is told apart from the others).
-export const NOTIFICATION_ID = 3000
 
 export const clampRadius = r => {
   const n = Math.round(Number(r))
@@ -119,7 +116,7 @@ export function statusOf(S, now = new Date()) {
 
 /**
  * Why a gym entered at `now` would NOT notify, or null when it should. The native plugins apply
- * exactly this (GymReminderRules.swift, GymReminderRules.java), in this order:
+ * exactly this (GymReminderRules.java), in this order:
  *   off       the reminder is switched off (or no gym)
  *   fired     it already went off today (max once a day, whichever gym)
  *   trained   a workout is logged for today
@@ -193,8 +190,8 @@ const gymPlugin = () => pluginP || (pluginP = (async () => {
   if (!MOBILE) return null
   const { registerPlugin, Capacitor } = await import('@capacitor/core')
   const p = Capacitor.getPlatform()
-  if (p !== 'ios' && p !== 'android') return null
-  return { GymReminder: registerPlugin('GymReminder'), platform: p }
+  if (p !== 'android') return null
+  return { GymReminder: registerPlugin('GymReminder') }
 })().catch(() => null))
 
 /**
@@ -238,9 +235,9 @@ let lastServer = null
 /**
  * Tells the native side which server this phone is paired with (and the headers a request to it
  * carries), so that on arrival it can ask whether today was trained on another device that has
- * not synced here yet (GET /api/nudge-check, bounded to 3 s, see GymReminder.java and
- * GymReminderPlugin.swift). A phone without a server sends '' and the phone decides alone. The
- * native side keeps it encrypted (Android Keystore, iOS Keychain), never in the page's storage.
+ * not synced here yet (GET /api/nudge-check, bounded to 3 s, see GymReminder.java).
+ * A phone without a server sends '' and decides alone. The native side keeps it encrypted
+ * (Android Keystore), never in the page's storage.
  */
 async function pushGymServer(p) {
   const auth = remoteAuth()
@@ -278,7 +275,7 @@ export async function askForegroundLocation() {
   if (!p) return null
   try { return await p.GymReminder.requestForeground() } catch { return null }
 }
-/** "Always" (iOS) / "Allow all the time" (Android 10+): asked only after the in-app explainer. */
+/** "Allow all the time" (Android 10+): asked only after the in-app explainer. */
 export async function askBackgroundLocation() {
   const p = await gymPlugin()
   if (!p) return null
@@ -302,8 +299,7 @@ export async function openAppSettings() {
 
 /**
  * Calls `cb` when the gym notification was tapped. Android: the plugin's own `open` event (kept
- * until a listener is there, so a tap that launched the app still arrives). iOS: the notification
- * goes through Capacitor's local-notifications handler, which reports the tap with our id.
+ * until a listener is there, so a tap that launched the app still arrives).
  * Returns a function that stops listening.
  */
 export function onGymReminderOpen(cb) {
@@ -313,14 +309,7 @@ export function onGymReminderOpen(cb) {
   const keep = h => { if (gone) h?.remove?.(); else handles.push(h) }
   gymPlugin().then(p => {
     if (!p) return
-    if (p.platform === 'android') {
-      return Promise.resolve(p.GymReminder.addListener('open', () => cb())).then(keep)
-    }
-    return import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
-      Promise.resolve(LocalNotifications.addListener('localNotificationActionPerformed', e => {
-        const n = e?.notification
-        if (e?.actionId !== 'dismiss' && (n?.id === NOTIFICATION_ID || n?.extra?.gymReminder)) cb()
-      })).then(keep))
+    return Promise.resolve(p.GymReminder.addListener('open', () => cb())).then(keep)
   }).catch(() => {})
   return () => { gone = true; handles.splice(0).forEach(h => { try { h?.remove?.() } catch { /* gone already */ } }) }
 }

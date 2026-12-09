@@ -15,8 +15,8 @@ const mocks = vi.hoisted(() => ({
   perm: { location: 'prompt', background: 'prompt', notifications: 'granted' },
   saved: [], asked: [], confirm: true, nav: vi.fn(), toast: vi.fn(), location: { state: null },
   here: { lat: 47.3769, lng: 8.5417, accuracy: 12 },
-  finds: [], hits: [], findError: false, picks: [], resolved: undefined, reverse: [], address: 'Gym St 1, 8000 Zürich',
-  source: 'osm', platform: 'android', map: null,
+  finds: [], hits: [], findError: false, reverse: [], address: 'Gym St 1, 8000 Zürich',
+  map: null,
 }))
 // The places side, controlled per test (lib/gym-places.js has its own tests for the search's
 // manners and the iPhone's MapKit calls).
@@ -24,13 +24,10 @@ vi.mock('../lib/gym-places.js', async () => {
   const real = await vi.importActual('../lib/gym-places.js')
   return {
     ...real,
-    searchSource: async () => mocks.source,
     findPlaces: async (q, o) => { mocks.finds.push([q, o]); if (mocks.findError) throw new Error('down'); return mocks.hits },
-    placeOfPick: async h => { mocks.picks.push(h); return mocks.resolved === undefined ? h : mocks.resolved },
     addressAt: async p => { mocks.reverse.push(p); return mocks.address },
   }
 })
-vi.mock('../lib/platform-now.js', () => ({ platformNow: () => mocks.platform }))
 vi.mock('../lib/gym-reminder.js', async () => {
   const real = await vi.importActual('../lib/gym-reminder.js')
   return {
@@ -109,8 +106,8 @@ beforeEach(() => {
   mocks.config = { on: false, gyms: [], window: null }
   mocks.perm = { location: 'prompt', background: 'prompt', notifications: 'granted' }
   mocks.saved = []; mocks.asked = []; mocks.confirmOpts = []; mocks.confirm = true; mocks.location = { state: null }
-  mocks.finds = []; mocks.hits = []; mocks.findError = false; mocks.picks = []; mocks.resolved = undefined; mocks.reverse = []
-  mocks.address = 'Gym St 1, 8000 Zürich'; mocks.source = 'osm'; mocks.platform = 'android'; mocks.map = null
+  mocks.finds = []; mocks.hits = []; mocks.findError = false; mocks.reverse = []
+  mocks.address = 'Gym St 1, 8000 Zürich'; mocks.map = null
   mocks.here = { lat: 47.3769, lng: 8.5417, accuracy: 12 }
   mocks.nav.mockClear(); mocks.toast.mockClear()
   window.history.replaceState({ idx: 0 }, '')
@@ -242,12 +239,6 @@ describe('adding a gym: search first', () => {
     expect(hits()).toHaveLength(0)
   })
 
-  it('on the iPhone the line names Apple Maps', async () => {
-    mocks.source = 'apple'
-    await render(<GymFindPage />)
-    expect(host.textContent).toContain('Searches go to Apple Maps. Your gyms stay on this phone.')
-  })
-
   it('asks once you pause typing, with the newest text only; one letter asks nobody', async () => {
     mocks.hits = two()
     await render(<GymFindPage />)
@@ -305,20 +296,14 @@ describe('adding a gym: search first', () => {
     await type(field(), 'iron')
     await wait(TYPE_PAUSE_MS + 50)
     await click(hits()[0])
-    expect(mocks.picks[0].id).toBe('1')
     expect(mocks.nav).toHaveBeenCalledWith('/settings/gym-edit', { state: { from: 'find', draft: { name: 'Iron Temple', address: 'Gym St 1, 8000 Zürich', lat: 47.38, lng: 8.54 } } })
   })
 
-  it('an Apple row gets its place when picked; none: a toast, no editor', async () => {
-    mocks.hits = [{ id: 'a:0', ref: '0', name: 'Iron Temple', address: 'Zürich', lat: null, lng: null, fitness: true, kind: 'gym', apple: true, distance: null }]
-    mocks.resolved = { ...mocks.hits[0], address: 'Gym St 1, 8000 Zürich', lat: 47.1, lng: 8.2 }
+  it('a result without coordinates does not open the editor', async () => {
+    mocks.hits = [{ id: 'bad', name: 'Gym', lat: null, lng: null }]
     await render(<GymFindPage />)
-    await type(field(), 'iron')
+    await type(field(), 'gym')
     await wait(TYPE_PAUSE_MS + 50)
-    expect(hits()[0].querySelector('.lrow-s').textContent).toBe('Gym · Zürich')
-    await click(hits()[0])
-    expect(mocks.nav.mock.calls.at(-1)[1].state.draft).toEqual({ name: 'Iron Temple', address: 'Gym St 1, 8000 Zürich', lat: 47.1, lng: 8.2 })
-    mocks.nav.mockClear(); mocks.resolved = null
     await click(hits()[0])
     expect(mocks.nav).not.toHaveBeenCalled()
     expect(mocks.toast).toHaveBeenCalled()
@@ -427,18 +412,12 @@ describe('one gym: confirm or change it', () => {
     expect(mocks.saved.at(-1).gyms.map(g => g.id)).toEqual(['b'])
   })
 
-  it('Open in Google Maps on Android, Apple Maps on the iPhone', async () => {
+  it('Open in Google Maps', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     fromSearch({ name: 'Iron Temple', lat: 47.3769, lng: 8.5417 })
     await render(<GymEditPage />)
     await click(rowByText('Open in Google Maps'))
     expect(open).toHaveBeenLastCalledWith('https://www.google.com/maps/search/?api=1&query=47.376900%2C8.541700', '_blank', 'noopener')
-    act(() => root.unmount()); host.remove()
-    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
-    mocks.platform = 'ios'
-    await render(<GymEditPage />)
-    await click(rowByText('Open in Apple Maps'))
-    expect(open).toHaveBeenLastCalledWith('https://maps.apple.com/?ll=47.376900%2C8.541700&q=Iron%20Temple', '_blank', 'noopener')
     open.mockRestore()
   })
 
