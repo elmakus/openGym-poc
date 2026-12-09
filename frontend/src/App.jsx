@@ -20,10 +20,8 @@ import { installEdgeSwipeBack, BACK_PREVIEW_EVENT } from './lib/edge-swipe-back.
 import { pageMotion } from './lib/page-motion.js'
 import { startPhoneWorkout, patchSetHr } from './lib/phone-workout.js'
 import { stampWorkout } from './lib/sync-merge.js'
-import { startWidgetSync } from './lib/widgets.js'
 import { startWidgetLinks } from './lib/widget-links.js'
-import { startVoice, todayRoutineIds } from './lib/voice.js'
-import { startLiveActivitySync } from './lib/live-activity.js'
+import { todayRoutineIds } from './lib/voice.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
@@ -431,29 +429,11 @@ export default function App() {
     }).then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
     return () => { gone = true; stop?.() }
   }, [])
-  // iPhone app: the Home Screen and Lock Screen widgets (lib/widgets.js) and
-  // the workout's Live Activity (lib/live-activity.js, iPhone). Nothing at all on the web.
-  useEffect(() => {
-    if (!MOBILE) return
-    const stops = [], gone = { v: false }
-    const keep = fn => { if (gone.v) fn(); else stops.push(fn) }
-    startWidgetSync({ useStore }).then(keep).catch(() => {})
-    startLiveActivitySync({ useStore, useUI }).then(keep).catch(() => {})
-    return () => { gone.v = true; stops.forEach(fn => fn()) }
-  }, [])
-  // Phone app: a tap on a widget opens the screen it is about (lib/widget-links.js).
+  // Android launcher shortcuts open the corresponding screen (lib/widget-links.js).
   useEffect(() => {
     if (!MOBILE) return
     let stop = null, gone = false
     startWidgetLinks({ getS: () => useStore.getState().S, nav, navToWorkout, startFlow, bwSheet, todayIds: todayRoutineIds })
-      .then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
-    return () => { gone = true; stop?.() }
-  }, [])
-  // iPhone app: weigh-ins Siri logged while the app was closed (lib/voice.js), brought in once.
-  useEffect(() => {
-    if (!MOBILE) return
-    let stop = null, gone = false
-    startVoice({ useStore, toast: msg => useUI.getState().toast(msg) })
       .then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
     return () => { gone = true; stop?.() }
   }, [])
