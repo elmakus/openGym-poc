@@ -129,7 +129,7 @@ describe.each([['self-hosted (web push)', false], ['mobile (native)', true]])('S
     expect(toneRow()).toBeFalsy()
   })
 
-  // The iPhone UI test (ios/App/AppUITests) finds these switches by name; so does VoiceOver.
+  // VoiceOver finds these switches by name.
   it('names its switch, so it can be found without reading the row around it', async () => {
     await mount()
     expect(nudgeRow().querySelector('[role=switch]').getAttribute('aria-label')).toBe('Nudge me when I skip a planned workout')

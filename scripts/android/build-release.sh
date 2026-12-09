@@ -7,7 +7,7 @@
 # Each from its own phone build (owner, v1.4.2). The APKs have no packs and update themselves,
 # each to its own kind (lib/update.js pickApk, told by VITE_APK_VARIANT); both are the same app
 # with the same key, so installing one over another keeps the data. The Play bundle carries
-# 180 px built in, like the App Store app, and every sharper quality whose folder exists as an on-demand Play asset pack
+# 180 px built in, and every sharper quality whose folder exists as an on-demand Play asset pack
 # (scripts/android/make-asset-packs.mjs), which Google Play delivers when someone picks it. These
 # animations go into the packages and nowhere else (Gym visual licence, Part B), which is why this
 # runs here and not in CI; the pack modules are taken out of the project again at the end. Same

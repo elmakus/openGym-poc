@@ -4,7 +4,7 @@
 // What every printout gets from here:
 //  - the openGym logo top left, the title, a line of facts, and who it is for and when;
 //  - page numbers and opengym.ch in the bottom margin (CSS @page margin boxes: Chrome, Android's
-//    WebView, desktop Chrome/Edge; the iOS app draws the same line natively, PrintPlugin.swift).
+//    WebView, desktop Chrome/Edge).
 //    Desktop Firefox (checked with 158) and Safari drop margin boxes, so there the line is left
 //    out on purpose: nothing else changes, and their own "Headers and footers" print option (on
 //    by default in Firefox) adds "Page 1 of 3". Our own running footer would have to be a fixed
@@ -170,7 +170,7 @@ export function paperFor(locale) {
 }
 
 /** What the phone's print sheet needs besides the page: the paper it starts on and the footer
- * the iOS plugin draws (lib/mobile.js printHtml). */
+ * the page asks for (lib/mobile.js printHtml). */
 export function printOptions() {
   let locale = ''
   try { locale = navigator.language || '' } catch (e) { /* */ }

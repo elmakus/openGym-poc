@@ -1,7 +1,7 @@
 // The voice behind Spoken cues (Settings → Timer alerts, lib/spoken-cues.js).
 //
-// On the phones it is the phone's own voice (lib/rest-alert.js speakNative: Android TextToSpeech,
-// iPhone AVSpeechSynthesizer), because only the native side can ask the music to turn down for a
+// On Android it is the phone's own voice (lib/rest-alert.js speakNative: Android TextToSpeech),
+// because only the native side can ask the music to turn down for a
 // moment and come back up, the way the end tone does, and because Android's WebView has no
 // speechSynthesis at all. In a browser, and in a phone app from before this existed, it is the
 // Web Speech API, which every current browser has (the music keeps its volume there: a page

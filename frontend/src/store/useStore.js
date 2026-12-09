@@ -1432,8 +1432,7 @@ export const useStore = create((set, get) => {
     // touched carries the time of it, for a conflict to keep the version edited last.
     // The copy as it is now, on disk: the file mirror on a phone (written at once, not after the
     // usual wait), localStorage everywhere (persist writes it on every change). What hands a change
-    // over from somewhere that keeps its own copy until told (the watch's and the Live Activity's
-    // queues) waits for this before it lets go of it.
+    // over from somewhere that keeps its own copy until told waits for this before letting go of it.
     saveNow() {
       return MOBILE ? nativePersist(true) : Promise.resolve()
     },

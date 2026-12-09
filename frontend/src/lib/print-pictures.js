@@ -13,7 +13,7 @@
 // A custom exercise's own photo (or a video's poster frame) is the person's, and prints too.
 //
 // Every picture goes into the page as a data: URL. The page is self-contained on purpose: the
-// phone's print views load it with no base URL (ios PrintPlugin.swift, android PrintPlugin.java),
+// phone's print views load it with no base URL (android PrintPlugin.java),
 // so a relative path would never load there. Loading happens before the print starts, with a
 // deadline: whatever is not decoded by then is left out and that exercise prints as text.
 import { EXIDX, imgSrc, figureOf, isCustomEx } from './exercises.js'

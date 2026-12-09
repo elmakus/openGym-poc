@@ -1,5 +1,5 @@
-// The words of the monthly challenges (lib/challenges.js), for the Home card, Stats and the
-// widgets alike. Kept apart from the engine so that one stays free of i18n.
+// The words of the monthly challenges (lib/challenges.js), for Home and Stats.
+// Kept apart from the engine so that one stays free of i18n.
 import { t, tn, dateLocale } from './i18n.js'
 import { fmtNum } from './format.js'
 import { LB_KG } from './units.js'

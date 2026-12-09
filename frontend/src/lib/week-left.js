@@ -1,5 +1,5 @@
-// Workouts left this week (#753, thanks @unabomberlive): "2 of 4 left this week" on Home and in
-// the widget snapshot, so the week's plan reads as a countdown and not only as a tally.
+// Workouts left this week (#753, thanks @unabomberlive): "2 of 4 left this week" on Home,
+// so the week's plan reads as a countdown and not only as a tally.
 //
 //  - Fixed week (and a planner's coach week): the streak card's own fraction (queue.js
 //    weekTally), planned minus done, so the two lines never disagree.
