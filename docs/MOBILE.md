@@ -340,8 +340,7 @@ iPhone runs one using `HKWorkoutSession` and `HKLiveWorkoutBuilder`:
 - **Below iOS 26** the plugin answers `{ supported: false }` and nothing runs.
 
 Worth checking on a real iPhone on iOS 26 with AirPods Pro 3: buds in from the start; put in
-mid-workout; taken out and put back; the screen locked across rests; with the watch app in use (one
-workout in Apple Health, the watch's).
+mid-workout; taken out and put back; the screen locked across rests; one workout in Apple Health.
 
 ### Animation quality and the animation packs (store apps)
 

@@ -105,7 +105,7 @@ describe('install channel', () => {
     }
     expect(gradle).toContain("exclude module: 'capacitor-mlkit-barcode-scanning'")
     expect(gradle).not.toContain('google-services')
-    // The Wear OS link imports Play services: kept out of src/main.
+    // The retired Wear OS link must not be present.
     const main = new URL('src/main/java/ch/duartesantos/opengym/', app)
     expect(existsSync(new URL('WatchBridgePlugin.java', main))).toBe(false)
     expect(existsSync(new URL('WatchListenerService.java', main))).toBe(false)

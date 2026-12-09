@@ -2327,7 +2327,6 @@ export default {
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Den här appen kan inte bekräfta med en passkey. Skapa koden i en webbläsare som är inloggad på den här profilen, eller lägg till ett lösenord där först.',
 
-  // --- Settings → Apple Watch ---
   'Weight': 'Vikt',
   'Not allowed': 'Inte tillåtet',
   'Apple Health': 'Apple Hälsa',
@@ -3541,7 +3540,6 @@ export default {
   "Clear filters": "Rensa filter",
   "Overview": "Översikt",
   "Lifts": "Lyft",
-  // Settings → Zepp OS watch
   "Server address": "Serveradress",
   "Couldn’t reach your server. Try again in a moment.": "Kunde inte nå din server. Försök igen om en stund.",
   // --- the F-Droid build ---

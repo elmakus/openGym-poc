@@ -223,7 +223,7 @@ See the [architecture diagram](docs/ARCHITECTURE.md#the-big-picture).
   one origin, which passkeys require.
 
 The [architecture overview](docs/ARCHITECTURE.md) has the longer version, with diagrams of the
-frontend, sync, the exercise media and the watch.
+frontend, sync and the exercise media.
 
 The training logic (progression rules, 1RM, how a logged session is read back) lives in pure
 functions under `frontend/src/lib/` with tests beside them. The HTTP API is documented as an

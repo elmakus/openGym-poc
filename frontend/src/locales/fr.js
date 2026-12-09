@@ -2292,7 +2292,6 @@ export default {
   'Skip completed exercises': 'Sauter les exercices terminés',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Cette app ne peut pas confirmer avec une passkey. Crée le code dans un navigateur connecté à ce profil, ou ajoute d’abord un mot de passe là-bas.',
-  // --- Settings → Apple Watch ---
   'Weight': 'Poids',
   'Not allowed': 'Non autorisé',
   'Apple Health': 'Apple Santé',
@@ -3494,7 +3493,6 @@ export default {
   "Clear filters": "Effacer les filtres",
   "Overview": "Aperçu",
   "Lifts": "Exercices",
-  // Settings → Zepp OS watch
   "Server address": "Adresse du serveur",
   "Couldn’t reach your server. Try again in a moment.": "Impossible de joindre ton serveur. Réessaie dans un instant.",
   // --- the F-Droid build ---

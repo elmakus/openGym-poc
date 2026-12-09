@@ -2295,7 +2295,6 @@ export default {
   'Skip completed exercises': 'Kész gyakorlatok átugrása',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Ez az app nem tud jelszókulccsal megerősíteni. Készítsd el a kódot egy böngészőben, ahol ebbe a profilba vagy bejelentkezve, vagy előbb adj meg ott egy jelszót.',
-  // --- Settings → Apple Watch ---
   'Weight': 'Súly',
   'Not allowed': 'Nem engedélyezett',
   'Apple Health': 'Apple Egészség',
@@ -3497,7 +3496,6 @@ export default {
   "Clear filters": "Szűrők törlése",
   "Overview": "Áttekintés",
   "Lifts": "Gyakorlatok",
-  // Settings → Zepp OS watch
   "Server address": "Szervercím",
   "Couldn’t reach your server. Try again in a moment.": "Nem érem el a szervered. Próbáld újra egy perc múlva.",
   // --- the F-Droid build ---

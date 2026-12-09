@@ -2,7 +2,7 @@
 //   'sideload' the APK from GitHub or opengym.ch: it checks GitHub and installs updates itself
 //   'play'     Google Play, which updates it (and does not allow an app to update itself)
 //   'fdroid'   F-Droid, which builds it from source and updates it. Nothing from Google Play
-//              services in it: no Wear OS link, and the check-in scanner is the browser's
+//              services in it: the check-in scanner is the browser's
 //   'appstore' the iPhone app, updated by the App Store
 //   'web'      the browser, updated with its server
 // Android says which build it is (ChannelPlugin.java, the build flavour). An APK from before the

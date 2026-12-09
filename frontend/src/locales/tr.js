@@ -2292,7 +2292,6 @@ export default {
   'Skip completed exercises': 'Tamamlanan egzersizleri atla',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Bu uygulama geçiş anahtarıyla onaylayamaz. Kodu bu profille oturum açmış bir tarayıcıda oluştur ya da önce orada bir parola ekle.',
-  // --- Settings → Apple Watch ---
   'Weight': 'Ağırlık',
   'Not allowed': 'İzin yok',
   'Apple Health': 'Apple Sağlık',
@@ -3494,7 +3493,6 @@ export default {
   "Clear filters": "Filtreleri temizle",
   "Overview": "Genel bakış",
   "Lifts": "Kaldırışlar",
-  // Settings → Zepp OS watch
   "Server address": "Sunucu adresi",
   "Couldn’t reach your server. Try again in a moment.": "Sunucuna ulaşılamadı. Birazdan tekrar dene.",
   // --- the F-Droid build ---

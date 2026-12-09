@@ -61,8 +61,8 @@ p = plistlib.load(open(sys.argv[1], 'rb'))
 e = dict(p['Entitlements'])
 e['get-task-allow'] = False
 assert e['application-identifier'].endswith('.ch.opengym.app'), e['application-identifier']
-# The profile carries every capability the App ID has (HealthKit for the watch and the Health
-# step); a build whose app doesn't ask for Health yet must not claim it.
+# The profile carries every capability the App ID has (including HealthKit).
+# A build whose app doesn't ask for Health yet must not claim it.
 info = plistlib.load(open(sys.argv[3], 'rb'))
 if 'NSHealthShareUsageDescription' not in info:
     for k in [k for k in e if k.startswith('com.apple.developer.healthkit')]: del e[k]

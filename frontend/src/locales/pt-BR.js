@@ -1466,7 +1466,6 @@ export const PT_BR_OVERRIDES = {
   'Skip completed exercises': 'Pular exercícios concluídos',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': 'Este aplicativo não consegue confirmar com uma chave de acesso. Crie o código em um navegador conectado a este perfil, ou adicione uma senha lá primeiro.',
-  // --- Settings → Apple Watch ---
   'Weight': 'Peso',
   'Not allowed': 'Não permitido',
   'Write to Apple Health': 'Salvar no Apple Saúde',
@@ -2334,7 +2333,6 @@ export const PT_BR_OVERRIDES = {
   "Clear filters": "Limpar filtros",
   "Overview": "Visão geral",
   "Lifts": "Exercícios",
-  // Settings → Zepp OS watch
   "Couldn’t reach your server. Try again in a moment.": "Não foi possível acessar seu servidor. Tente de novo daqui a pouco.",
   // --- the F-Droid build ---
   // --- Settings → Modules (1.4.4) ---

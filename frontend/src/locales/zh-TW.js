@@ -2285,7 +2285,6 @@ export default {
   'Skip completed exercises': '跳過已完成的動作',
   // --- #551 device link from the phone ---
   'This app can’t confirm with a passkey. Make the code in a browser signed in to this profile, or add a password there first.': '此 App 無法以通行密鑰確認。請在已登入此個人檔案的瀏覽器中產生代碼，或先在那裡設定密碼。',
-  // --- Settings → Apple Watch ---
   'Weight': '重量',
   'Not allowed': '未允許',
   'Apple Health': 'Apple 健康',
@@ -3487,7 +3486,6 @@ export default {
   "Clear filters": "清除篩選",
   "Overview": "總覽",
   "Lifts": "重量動作",
-  // Settings → Zepp OS watch
   "Server address": "伺服器位址",
   "Couldn’t reach your server. Try again in a moment.": "連不上你的伺服器，請稍後再試。",
   // --- the F-Droid build ---

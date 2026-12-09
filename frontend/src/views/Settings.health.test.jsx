@@ -149,7 +149,7 @@ describe('Settings — Health Connect', () => {
   })
 })
 
-// The iPhone app: the same card for Apple Health, the switch the Apple Watch app goes by too.
+// The iPhone app: the same card for Apple Health.
 describe('Settings — Apple Health', () => {
   beforeEach(() => { mocks.android = false; mocks.status = { status: 'available', granted: false, platform: 'ios' } })
   const appleSwitch = () => row('Write to Apple Health')?.querySelector('[role="switch"]')

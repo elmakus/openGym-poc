@@ -1824,7 +1824,7 @@ function RegisterInline({ close, setUser, pushState, pullState, toast }) {
 // its own file (lib/health-sync.js) and not in S, so it never switches on anywhere else. The card
 // stays out of the way on a phone without Health Connect, and only points to installing it on
 // Android 13 and lower, where it is an app of its own. The iPhone app's card is the same switch for
-// Apple Health, which the Apple Watch app also goes by (heart rate per set).
+// Apple Health.
 const HEALTH_COPY = {
   android: () => ({
     section: t('Health Connect'), write: t('Write to Health Connect'), open: t('Open Health Connect'),
@@ -1869,7 +1869,7 @@ function HealthConnectCard({ S, toast, android, page = false }) {
   const [st, setSt] = useState(null)
   const [h, setH] = useState(null)
   const [busy, setBusy] = useState(false)
-  // iOS 26+: AirPods that measure the heart rate fill each set's when no Apple Watch does (#818).
+  // iOS 26+: AirPods that measure heart rate fill each set's reading (#818).
   const [airpods, setAirpods] = useState(false)
   useEffect(() => {
     let gone = false
