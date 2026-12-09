@@ -14,7 +14,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="stylesheet" href="/styles.css?v=29">
+<link rel="stylesheet" href="/styles.css?v=30">
 <style>
   .rt { max-width: 34rem; margin: 0 auto; padding: 9vh 16px 56px; }
   .rt-head { text-align: center; }
@@ -73,9 +73,6 @@
   var $ = function (id) { return document.getElementById(id) }
   var payload = location.hash.replace(/^#/, '')
   var ok = /^\d{1,4}\.[a-z]\.[A-Za-z0-9_-]+$/.test(payload) && payload.length <= 16000
-
-  // The App Store on an iPhone, the Android download elsewhere: the home page's download section.
-  if (/iPhone|iPad/i.test(navigator.userAgent)) $('get').href = 'https://apps.apple.com/app/id6822275400'
 
   function fail(msg) {
     $('name').textContent = 'Hmm, this link is off'

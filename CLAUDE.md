@@ -152,7 +152,7 @@ which passkeys require). `web/nginx.conf.template` is rendered from env vars at 
 The stills and animations are licensed from Gym visual, not AGPL. Only 180 px files may be in the
 repository, CI, the web image, the demo or a self-hosted server (`scripts/catalogue/check-media.mjs`
 enforces it). Larger sizes exist only inside the APK and store packages, built on the release
-machine, or as Apple-hosted / Play asset packs. Never commit, upload or serve anything larger, and
+machine, or as Play asset packs. Never commit, upload or serve anything larger, and
 never feed the media to an AI tool.
 
 ## Guidelines from CONTRIBUTING.md worth knowing before changing code
