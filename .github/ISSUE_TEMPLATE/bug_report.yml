@@ -33,7 +33,7 @@ body:
     id: setup
     attributes:
       label: How are you running openGym?
-      description: Pick all that apply, e.g. the iPhone app connected to your own server.
+      description: Pick all that apply, e.g. the Android app connected to your own server.
       multiple: true
       options:
         - Android app (APK from GitHub or opengym.ch)
@@ -53,7 +53,7 @@ body:
     attributes:
       label: openGym version
       description: In the app under Settings → About. For the server, the image tag you run.
-      placeholder: e.g. 1.4.2 (App Store), server 1.4.2
+      placeholder: e.g. 1.4.4 (Android), server 1.4.2
     validations:
       required: false
 
@@ -61,7 +61,7 @@ body:
     id: environment
     attributes:
       label: Device, OS & browser
-      placeholder: e.g. iPhone 15 on iOS 26.1, Pixel 8 on Android 16, Chrome 141 on Windows
+      placeholder: e.g. Safari on iPhone, Pixel 8 on Android 16, Chrome 141 on Windows
     validations:
       required: true
 

@@ -1,4 +1,4 @@
-// A tap on a Home Screen or Lock Screen widget opens the app with a link of its own:
+// Android shortcuts and shared links open the app with a link of their own:
 //
 //   opengym://home          Home
 //   opengym://stats         Stats (the streak, the records, the volume)
@@ -6,10 +6,9 @@
 //   opengym://start?r=a,b   starts the next planned workout (those routines), or goes back to
 //                           the one already running
 //   opengym://weigh-in?w=78.2[&u=kg]   the weigh-in sheet with that weight in (Assistant, lib/voice.js)
-//   opengym://start?today=1 today's plan as the app has it (Siri, Assistant, the long-press shortcut)
+//   opengym://start?today=1 today's plan as the app has it (Assistant, the long-press shortcut)
 //
-// iOS: the widget's widgetURL / Link (ios/App/App/WidgetViews.swift), the scheme registered in
-// Info.plist. Voice shortcuts also use these links. Capacitor's App plugin hands them to the page
+// Voice shortcuts also use these links. Capacitor's App plugin hands them to the page
 // as appUrlOpen, or as the launch URL when the tap started the app.
 //
 // Any app could open such a link too. None of them does more than a tap in the app would: a

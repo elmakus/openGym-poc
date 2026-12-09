@@ -3,8 +3,7 @@
 // the second time (after the owner tried build 45 on an iPhone) to work like Apple Maps: adding a
 // gym is a search first (type, the results come as you type, tap one), and only then a small map
 // to fine-tune it, where you drag the map under a pin that stays in the middle. Everything else is
-// plain Settings rows. On the iPhone the search is Apple's (lib/gym-places.js findPlaces), on
-// Android OpenStreetMap's; the map is OpenStreetMap on both (components/GymMap.jsx).
+// plain Settings rows. Search and map use OpenStreetMap data.
 // What is kept and how the phone watches it: lib/gym-reminder.js.
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'

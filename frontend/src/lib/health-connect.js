@@ -168,7 +168,7 @@ export function recordKey(rec) {
  * device or on another one whose removal synced in (S.deleted, lib/sync-merge.js stampDeletions;
  * a negative stamp is an add-back), and everything a "Reset everything" wiped (S.resetIds).
  * Only these are taken out of Health: a copy that merely lacks a workout (signed out, a guest
- * copy, a state not loaded yet) never empties Apple Health or Health Connect.
+ * copy, a state not loaded yet) never empties Health Connect.
  */
 export function goneIds(S) {
   const out = new Set()

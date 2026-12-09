@@ -19,8 +19,7 @@ import { stateJson } from './state-json.js'
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
 
 // Some features only make sense on Android. The in-app updater downloads an .apk and hands it
-// to the system package installer — there is no equivalent on iOS (App Store only) or on the
-// web build. On anything but a native Android shell this must stay off.
+// to the system package installer. On anything but a native Android shell this must stay off.
 //
 // @capacitor/core is imported dynamically (like every other Capacitor dependency here) so it
 // never lands in the web bundle. Capacitor.getPlatform() returns 'android' | 'ios' | 'web'.
@@ -282,15 +281,8 @@ export async function shareExportBlob(blob, filename) {
 }
 
 // Hand a self-contained HTML document (lib/plan-share.js planPrintHTML) to the OS print flow.
-// Android routes it through the system PrintManager — "Save as PDF", "Save to Drive", a real
-// printer; iOS through the print sheet — "Save to Files" (as PDF), share, print. Either way the
-// platform renders the PDF, so no PDF library rides in the bundle. The local `Print` plugin is
-// registered natively (android MainActivity, ios PrintPlugin.m); on the web build this file's
-// callers gate on MOBILE and never reach here.
-// `paper` ('a4' | 'letter') is the size the sheet starts on (lib/print-doc.js paperFor); Android
-// uses it, iOS takes the printer's or the region's own default. `footer` is the bottom line the
-// iOS plugin draws itself, since WebKit has no @page margin boxes: { left, page } with {0}/{1}
-// in `page` for the page number and the page count.
+// Android PrintManager renders the PDF or prints it. The native Print plugin is registered
+// by MainActivity; web callers do not enter this path. The paper size is a4 or letter.
 export async function printHtml(html, name, { paper = 'a4', footer } = {}) {
   const { registerPlugin } = await import('@capacitor/core')
   const Print = registerPlugin('Print')

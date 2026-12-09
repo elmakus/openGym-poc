@@ -119,5 +119,5 @@ login issues are an origin mismatch.
 Before your first pull request is merged, you sign the [Contributor License Agreement](CLA.md) once,
 by commenting the sentence the CLA check asks for on your pull request. It covers all your past and
 future contributions. You keep the copyright in your work; openGym may use and relicense it, which
-is what keeps the app possible in the App Store and Google Play long term. Every version released
+is what keeps the app possible in Google Play long term. Every version released
 under the [GNU AGPL v3.0](LICENSE) stays available under it.
