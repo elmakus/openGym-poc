@@ -2,7 +2,7 @@
 //
 // There is no backend: nothing to sign in to, everything lives on the phone. Unlike guest
 // mode in a browser, this is the user's only copy of their training log, so it can't depend
-// on WebView localStorage alone (iOS evicts that under storage pressure). Every persist()
+// on WebView localStorage alone. Every persist()
 // therefore also lands in a JSON file in the app's private data directory, and boot()
 // restores from it. The workout reminder uses native local notifications scheduled per future
 // calendar date — no server involved, unlike Web Push in the self-hosted version.
