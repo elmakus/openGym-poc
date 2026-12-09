@@ -337,12 +337,12 @@ describe('Workout set completion flow', () => {
       sets: [{ w: 20, r: 10, done: false, sides: { L: { w: 20, r: 5, done: false }, R: { w: 20, r: 5, done: false } } }, { w: 20, r: 10, done: false, sides: { L: { w: 20, r: 5, done: false }, R: { w: 20, r: 5, done: false } } }],
     })
     await mount([lunge({ sideRestSec: 20 })], 0, { active: { workoutView: 'cards' } })
-    await toggleSet(0)
+    await click(container.querySelector('button[aria-label="Set 1 (Left) done"]'))
     expect(mocks.startRest).toHaveBeenLastCalledWith(20, 0, { kind: 'switch', forSet: 0 })
     await unmount()
     mocks.startRest.mockClear()
     await mount([lunge({})], 0, { active: { workoutView: 'cards' } })
-    await toggleSet(0)
+    await click(container.querySelector('button[aria-label="Set 1 (Left) done"]'))
     expect(mocks.startRest).not.toHaveBeenCalled()
   })
 
@@ -353,13 +353,13 @@ describe('Workout set completion flow', () => {
       sets: [half({ phase: 'warmup', ...row }), half()],
     })
     await mount([lunge({ restSec: 45 })], 0, { active: { workoutView: 'cards' } })
-    await toggleSet(0)
+    await click(container.querySelector('button[aria-label="Set 1 (Left) done"]'))
     expect(mocks.startRest).toHaveBeenLastCalledWith(45, 0, { kind: 'switch', forSet: 0 })
     await unmount()
     mocks.startRest.mockClear()
     // "No timer" on the set: no pause between its sides either
     await mount([lunge({ restSec: 0 })], 0, { active: { workoutView: 'cards' } })
-    await toggleSet(0)
+    await click(container.querySelector('button[aria-label="Set 1 (Left) done"]'))
     expect(mocks.startRest).not.toHaveBeenCalled()
   })
 

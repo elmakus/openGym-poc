@@ -6,7 +6,7 @@ import { isWarmupRow } from './workout-model.js'
 const hasWork = (entries, idx) => !!entries[idx]?.sets?.some(set => !set.done)
 
 /**
- * The unit Prev (`dir` -1) or Next (+1) lands on from unit `from` in Cards and Focus, or -1 at
+ * The unit Prev (`dir` -1) or Next (+1) lands on from unit `from` in Cards, or -1 at
  * either end. With "Skip completed exercises" (#523, `skipDone`) it jumps over units whose every
  * set is done; when everything that way is done it takes the next one after all, so the buttons
  * and the swipe still step through a finished session.
@@ -198,7 +198,7 @@ export function supersetFlowStep(entries, unit, fromIdx) {
 }
 
 /**
- * Where Cards and Focus move on their own once the rest after a timed exercise's last set has run
+ * Where Cards move on their own once the rest after a timed exercise's last set has run
  * out (#532): a plank or an L-sit has nothing to adjust before the next exercise, so the screen
  * goes there without a tap. Only when every exercise of the unit the rest was for is timed
  * (`isTimed(idx)`) and finished, and that unit is still the one on screen; then the next unit with

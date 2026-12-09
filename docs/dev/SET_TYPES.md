@@ -197,7 +197,7 @@ failure. It is not a `type`, because a drop-set or a rest-pause set can be taken
   calls `rirOf` first) all agree. A logged RIR/RPE wins.
 - Everything that reads `w`/`r` is unchanged: volume, records, 1RM and progression treat it as the
   work set it is.
-- Shown as an "F": on the set number in the workout (cards, list, compact), on the focus card, in
+- Shown as an "F": on the set number in the workout (cards, list, compact), in
   `setLabel` (history, text export, the set menu) and on the finish summary.
 - Planned with `cfg.lastToFailure: true` ("Last set to failure" in `ExConfig`): `applyFailurePlan`
   in `history.js`, run inside `applyIntensifierPlan`, marks the last work row (both halves of a
