@@ -196,7 +196,6 @@ export default {
   'rest day, but no one’s stopping you': 'Pausentag, aber niemand hält dich auf',
   "Today's plan": 'Heutiger Plan',
   'Other routines': 'Andere Routinen',
-  'Freestyle workout (pick as you go)': 'Freies Training (Übungen unterwegs wählen)',
   'Build a plan first': 'Erst einen Plan erstellen',
   'Duration (min)': 'Dauer (min)',
   'Last time': 'Letztes Mal',
@@ -228,7 +227,6 @@ export default {
   'Superset {0} / {1}': 'Supersatz {0} / {1}',
   'Exercise {0} / {1}': 'Übung {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Supersatz · direkt nacheinander, Pause erst danach',
-  'Freestyle workout. Add your first exercise and off you go.': 'Freies Training. Füge deine erste Übung hinzu und los geht’s.',
   'Finish workout early · {0} exercises': 'Training vorzeitig beenden · {0} Übungen',
   'Rest’s over. Next set!': 'Pause vorbei. Nächster Satz!',
   // --- home ---
@@ -1506,10 +1504,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': '{0} ist nicht erreichbar. Prüf die Adresse und ob dieses Handy den Server erreichen kann.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'Das Ende einer Pause oder einer Haltezeit vibriert wie ein Wecker, auch im Lautlos-Modus.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Heute wiederholen',
-  'Nothing to repeat. Its exercises no longer exist.': 'Nichts zu wiederholen. Seine Übungen gibt es nicht mehr.',
-  '{0} exercise no longer exists and was left out.': '{0} Übung gibt es nicht mehr und wurde ausgelassen.',
-  '{0} exercises no longer exist and were left out.': '{0} Übungen gibt es nicht mehr und wurden ausgelassen.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Verbindungsstatus anzeigen',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Aus: Die Leiste oben ist ausgeblendet. Ein Punkt auf Start warnt trotzdem, wenn die Synchronisierung hängt.',

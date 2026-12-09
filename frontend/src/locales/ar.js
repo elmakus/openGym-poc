@@ -191,7 +191,6 @@ export default {
   'rest day, but no one’s stopping you': 'يوم راحة، لكن لا أحد يمنعك',
   'Today\'s plan': 'خطة اليوم',
   'Other routines': 'روتينات أخرى',
-  'Freestyle workout (pick as you go)': 'تمرين حر (اختر التمارين أثناء التدريب)',
   'Build a plan first': 'أنشئ خطة أولًا',
   'Duration (min)': 'المدة (دقيقة)',
   'Last time': 'المرة السابقة',
@@ -223,7 +222,6 @@ export default {
   'Superset {0} / {1}': 'سوبر سِت {0} / {1}',
   'Exercise {0} / {1}': 'التمرين {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'سوبر سِت · نفّذ التمارين تلو الأخرى، واسترح عند الانتهاء',
-  'Freestyle workout. Add your first exercise and off you go.': 'تمرين حر. أضف أول تمرين وانطلق.',
   'Finish workout early · {0} exercises': 'إنهاء التمرين مبكرًا · {0} تمارين',
   'Rest’s over. Next set!': 'انتهت الراحة. المجموعة التالية!',
   'Hi {0}': 'مرحبًا {0}',
@@ -1544,10 +1542,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'تعذّر الوصول إلى {0}. تحقّق من العنوان ومن أن هذا الهاتف يستطيع الوصول إليه.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'تهتز نهاية الراحة أو التثبيت مثل المنبّه، حتى في الوضع الصامت.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'كرّره اليوم',
-  'Nothing to repeat. Its exercises no longer exist.': 'لا شيء لتكراره. لم تعد تمارينه موجودة.',
-  '{0} exercise no longer exists and was left out.': 'لم يعد {0} تمرين موجودًا وتم تركه.',
-  '{0} exercises no longer exist and were left out.': 'لم تعد {0} تمارين موجودة وتم تركها.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'إظهار حالة الاتصال',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'عند الإيقاف: يُخفى الشريط في الأعلى. تبقى نقطة على الرئيسية تنبّهك عندما تتعثر المزامنة.',

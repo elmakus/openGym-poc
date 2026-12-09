@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': 'dinlenme günü, ama kimse seni durduramaz',
   "Today's plan": 'Bugünün planı',
   'Other routines': 'Diğer rutinler',
-  'Freestyle workout (pick as you go)': 'Serbest antrenman (giderken seç)',
   'Build a plan first': 'Önce bir plan oluştur',
   'Duration (min)': 'Süre (dk)',
   'Last time': 'Geçen sefer',
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': 'Süperset {0} / {1}',
   'Exercise {0} / {1}': 'Egzersiz {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Süperset · art arda yap, sonunda dinlen',
-  'Freestyle workout. Add your first exercise and off you go.': 'Serbest antrenman. İlk egzersizini ekle ve başla.',
   'Finish workout early · {0} exercises': 'Erken bitir · {0} egzersiz',
   'Rest’s over. Next set!': 'Dinlenme bitti. Sıradaki set!',
   'Hi {0}': 'Selam {0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': '{0} adresine ulaşılamadı. Adresi ve bu telefonun ona erişebildiğini kontrol et.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'Dinlenmenin ya da tutuşun sonu, sessiz modda bile alarm gibi titreşir.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Bugün tekrarla',
-  'Nothing to repeat. Its exercises no longer exist.': 'Tekrarlanacak bir şey yok. Egzersizleri artık mevcut değil.',
-  '{0} exercise no longer exists and was left out.': '{0} egzersiz artık yok ve dışarıda bırakıldı.',
-  '{0} exercises no longer exist and were left out.': '{0} egzersiz artık yok ve dışarıda bırakıldı.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Bağlantı durumunu göster',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Kapalı: üstteki şerit gizlenir. Eşitleme takılırsa Ana sayfadaki bir nokta yine uyarır.',

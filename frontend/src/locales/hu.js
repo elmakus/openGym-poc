@@ -186,7 +186,6 @@ export default {
   'rest day, but no one’s stopping you': 'pihenőnap, de senki sem állít meg',
   'Today\'s plan': 'Mai terv',
   'Other routines': 'Más rutinok',
-  'Freestyle workout (pick as you go)': 'Szabad edzés (útközben válassz)',
   'Build a plan first': 'Előbb hozz létre egy tervet',
   'Duration (min)': 'Időtartam (perc)',
   'Last time': 'Legutóbb',
@@ -218,7 +217,6 @@ export default {
   'Superset {0} / {1}': 'Szuperszett {0} / {1}',
   'Exercise {0} / {1}': 'Gyakorlat {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Szuperszett · végezd egymás után, pihenj csak utána',
-  'Freestyle workout. Add your first exercise and off you go.': 'Szabad edzés. Add hozzá az első gyakorlatot, és mehet.',
   'Finish workout early · {0} exercises': 'Edzés korai befejezése · {0} gyakorlat',
   'Rest’s over. Next set!': 'Vége a pihenőnek. Jöhet a következő sorozat!',
   // --- home ---
@@ -1491,10 +1489,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'A(z) {0} nem érhető el. Ellenőrizd a címet, és hogy ez a telefon eléri-e.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'A pihenő vagy a tartás vége ébresztőként rezeg, néma módban is.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Ismétlés ma',
-  'Nothing to repeat. Its exercises no longer exist.': 'Nincs mit megismételni. A gyakorlatai már nem léteznek.',
-  '{0} exercise no longer exists and was left out.': '{0} gyakorlat már nem létezik, kimaradt.',
-  '{0} exercises no longer exist and were left out.': '{0} gyakorlat már nem létezik, kimaradtak.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Kapcsolat állapotának mutatása',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Kikapcsolva: a felső sáv rejtve marad. Ha a szinkronizálás elakad, egy pont a Kezdőlapon továbbra is jelez.',

@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': 'jour de repos, mais personne ne t’arrête',
   "Today's plan": "Plan du jour",
   'Other routines': 'Autres routines',
-  'Freestyle workout (pick as you go)': 'Séance libre (choisis au fil de la séance)',
   'Build a plan first': "Crée d'abord un plan",
   'Duration (min)': 'Durée (min)',
   'Last time': 'La dernière fois',
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': 'Superset {0} / {1}',
   'Exercise {0} / {1}': 'Exercice {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Superset · enchaîne-les, repos à la fin',
-  'Freestyle workout. Add your first exercise and off you go.': 'Séance libre. Ajoute ton premier exercice et c’est parti.',
   'Finish workout early · {0} exercises': 'Terminer plus tôt · {0} exercices',
   'Rest’s over. Next set!': 'Repos terminé. Série suivante !',
   'Hi {0}': 'Salut {0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Impossible de joindre {0}. Vérifie l’adresse et que ce téléphone peut y accéder.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'La fin d’un repos ou d’un maintien vibre comme une alarme, même en mode silencieux.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Refaire aujourd’hui',
-  'Nothing to repeat. Its exercises no longer exist.': 'Rien à refaire. Ses exercices n’existent plus.',
-  '{0} exercise no longer exists and was left out.': '{0} exercice n’existe plus et a été laissé de côté.',
-  '{0} exercises no longer exist and were left out.': '{0} exercices n’existent plus et ont été laissés de côté.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Afficher l’état de la connexion',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Désactivé : la barre du haut est masquée. Un point sur Accueil prévient quand même si la synchronisation est bloquée.',

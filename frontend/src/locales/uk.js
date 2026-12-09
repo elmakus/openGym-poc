@@ -170,7 +170,6 @@ export default {
   'rest day, but no one’s stopping you': 'день відпочинку, але ніхто тебе не зупиняє',
   "Today's plan": 'План на сьогодні',
   'Other routines': 'Інші програми',
-  'Freestyle workout (pick as you go)': 'Довільне тренування (вибирай на ходу)',
   'Build a plan first': 'Спочатку створи план',
   'Duration (min)': 'Час (хв)',
   'Last time': 'Минулого разу',
@@ -202,7 +201,6 @@ export default {
   'Superset {0} / {1}': 'Суперсет {0} / {1}',
   'Exercise {0} / {1}': 'Вправа {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Суперсет · виконуй підряд, відпочинок наприкінці',
-  'Freestyle workout. Add your first exercise and off you go.': 'Довільне тренування. Додай першу вправу, і вперед.',
   'Finish workout early · {0} exercises': 'Завершити раніше · вправ: {0}',
   'Rest’s over. Next set!': 'Відпочинок скінчився. Наступний підхід!',
   'Hi {0}': 'Привіт, {0}',
@@ -1483,10 +1481,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Не вдалося зв’язатися з {0}. Перевір адресу і чи може цей телефон до нього дістатися.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'Кінець відпочинку чи утримання вібрує як будильник, навіть у беззвучному режимі.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Повторити сьогодні',
-  'Nothing to repeat. Its exercises no longer exist.': 'Нічого повторювати. Його вправ більше немає.',
-  '{0} exercise no longer exists and was left out.': '{0} вправи більше немає, її пропущено.',
-  '{0} exercises no longer exist and were left out.': { one: '{0} вправи більше немає, її пропущено.', few: 'Вправ, яких більше немає, пропущено: {0}.', many: 'Вправ, яких більше немає, пропущено: {0}.' },
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Показувати стан з’єднання',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Вимк.: смугу вгорі приховано. Крапка на «Головній» однаково попередить, якщо синхронізація застрягла.',

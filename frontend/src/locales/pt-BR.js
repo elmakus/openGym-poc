@@ -114,12 +114,10 @@ export const PT_BR_OVERRIDES = {
   'Keep going: tap “+ Add exercise” below': 'Bora continuar: toque em “+ Adicionar exercício” abaixo',
   'Nothing logged yet': 'Ainda não há nada registrado',
   'You haven’t checked off any sets. Finish the workout anyway?': 'Você não marcou nenhuma série. Deseja finalizar o treino mesmo assim?',
-  'Freestyle workout (pick as you go)': 'Treino livre (escolha durante o treino)',
   'Build a plan first': 'Crie um plano primeiro',
   'Cardio logged': 'Cardio registrado',
   'The sets you logged in this session will be lost.': 'As séries registradas nesta sessão serão perdidas.',
   'Superset · do these back-to-back, rest when done': 'Superset · faça estes exercícios em sequência e descanse ao terminar',
-  'Freestyle workout. Add your first exercise and off you go.': 'Treino livre. Adicione seu primeiro exercício e bora.',
   'Set up your weekly routine to get going, or grab a ready-made starter plan.': 'Configure sua rotina semanal para começar, ou pegue um plano inicial já pronto.',
   'Choose starter plan': 'Escolha um plano inicial',
   'Fit to my equipment': 'Adaptar ao meu equipamento',
@@ -902,9 +900,6 @@ export const PT_BR_OVERRIDES = {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Não foi possível alcançar {0}. Verifique o endereço e se este celular consegue acessá-lo.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'O fim de um descanso ou de uma isometria vibra como um alarme, mesmo no silencioso.',
   // --- repeat a saved workout today (#58) ---
-  'Nothing to repeat. Its exercises no longer exist.': 'Nada para repetir. Os exercícios dele não existem mais.',
-  '{0} exercise no longer exists and was left out.': '{0} exercício não existe mais e ficou de fora.',
-  '{0} exercises no longer exist and were left out.': '{0} exercícios não existem mais e ficaram de fora.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Mostrar o status da conexão',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Desligado: a barra no topo fica oculta. Um ponto no Início continua avisando quando a sincronização fica parada.',

@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': '休息日，但没人拦着你',
   "Today's plan": '今日计划',
   'Other routines': '其他训练日',
-  'Freestyle workout (pick as you go)': '自由训练（边练边选）',
   'Build a plan first': '先创建一个计划',
   'Duration (min)': '时长（分钟）',
   'Last time': '上次',
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': '超级组 {0} / {1}',
   'Exercise {0} / {1}': '动作 {0} / {1}',
   'Superset · do these back-to-back, rest when done': '超级组 · 连续完成，全部做完再休息',
-  'Freestyle workout. Add your first exercise and off you go.': '自由训练。添加第一个动作，开练吧。',
   'Finish workout early · {0} exercises': '提前结束 · {0} 个动作',
   'Rest’s over. Next set!': '休息结束，下一组！',
   'Hi {0}': '你好，{0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': '无法连接到 {0}。请检查地址，以及这部手机能否访问它。',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': '休息或保持结束时会像闹钟一样振动，即使在静音模式下。',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': '今天再练一次',
-  'Nothing to repeat. Its exercises no longer exist.': '没有可重复的内容。其中的动作已不存在。',
-  '{0} exercise no longer exists and was left out.': '有 {0} 个动作已不存在，已略过。',
-  '{0} exercises no longer exist and were left out.': '有 {0} 个动作已不存在，已略过。',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': '显示连接状态',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': '关闭：隐藏顶部的提示栏。同步卡住时，“首页”上的小圆点仍会提醒你。',

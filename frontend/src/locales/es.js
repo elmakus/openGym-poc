@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': 'día de descanso, pero nadie te lo impide',
   "Today's plan": 'Plan de hoy',
   'Other routines': 'Otras rutinas',
-  'Freestyle workout (pick as you go)': 'Entrenamiento libre (elige sobre la marcha)',
   'Build a plan first': 'Crea primero un plan',
   'Duration (min)': 'Duración (min)',
   'Last time': 'La última vez',
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': 'Superserie {0} / {1}',
   'Exercise {0} / {1}': 'Ejercicio {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Superserie · hazlos seguidos, descansa al final',
-  'Freestyle workout. Add your first exercise and off you go.': 'Entrenamiento libre. Añade tu primer ejercicio y a darle.',
   'Finish workout early · {0} exercises': 'Terminar antes · {0} ejercicios',
   'Rest’s over. Next set!': 'Se acabó el descanso. ¡Siguiente serie!',
   'Hi {0}': 'Hola {0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'No se pudo llegar a {0}. Comprueba la dirección y que este teléfono pueda alcanzarlo.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'El final de un descanso o de un aguante vibra como una alarma, incluso en silencio.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Repetir hoy',
-  'Nothing to repeat. Its exercises no longer exist.': 'Nada que repetir. Sus ejercicios ya no existen.',
-  '{0} exercise no longer exists and was left out.': '{0} ejercicio ya no existe y se ha omitido.',
-  '{0} exercises no longer exist and were left out.': '{0} ejercicios ya no existen y se han omitido.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Mostrar el estado de la conexión',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Desactivado: la barra de arriba se oculta. Un punto en Inicio sigue avisando cuando la sincronización se atasca.',

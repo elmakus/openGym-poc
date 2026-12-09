@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': 'dia de descanso, mas ninguém te impede',
   "Today's plan": 'Plano de hoje',
   'Other routines': 'Outras rotinas',
-  'Freestyle workout (pick as you go)': 'Treino livre (escolhe à medida que treinas)',
   'Build a plan first': 'Cria primeiro um plano',
   'Duration (min)': 'Duração (min)',
   'Last time': 'Da última vez',
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': 'Supersérie {0} / {1}',
   'Exercise {0} / {1}': 'Exercício {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Supersérie · faz seguidos, descansa no final',
-  'Freestyle workout. Add your first exercise and off you go.': 'Treino livre. Adiciona o primeiro exercício e bora lá.',
   'Finish workout early · {0} exercises': 'Terminar mais cedo · {0} exercícios',
   'Rest’s over. Next set!': 'Acabou o descanso. Próxima série!',
   'Hi {0}': 'Olá {0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Não foi possível alcançar {0}. Verifica o endereço e se este telemóvel o consegue alcançar.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'O fim de um descanso ou de uma isometria vibra como um alarme, mesmo em silêncio.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Repetir hoje',
-  'Nothing to repeat. Its exercises no longer exist.': 'Nada para repetir. Os exercícios dele já não existem.',
-  '{0} exercise no longer exists and was left out.': '{0} exercício já não existe e ficou de fora.',
-  '{0} exercises no longer exist and were left out.': '{0} exercícios já não existem e ficaram de fora.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Mostrar o estado da ligação',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Desligado: a barra no topo fica oculta. Um ponto no Início continua a avisar quando a sincronização fica parada.',

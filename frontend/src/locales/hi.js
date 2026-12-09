@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': 'आराम का दिन, पर आपको कोई नहीं रोक रहा',
   "Today's plan": 'आज की योजना',
   'Other routines': 'अन्य रूटीन',
-  'Freestyle workout (pick as you go)': 'फ्रीस्टाइल वर्कआउट (चलते-चलते चुनें)',
   'Build a plan first': 'पहले योजना बनाएँ',
   'Duration (min)': 'अवधि (मिनट)',
   'Last time': 'पिछली बार',
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': 'सुपरसेट {0} / {1}',
   'Exercise {0} / {1}': 'व्यायाम {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'सुपरसेट · इन्हें लगातार करें, अंत में आराम',
-  'Freestyle workout. Add your first exercise and off you go.': 'फ्रीस्टाइल वर्कआउट। पहला व्यायाम जोड़ें और शुरू हो जाइए।',
   'Finish workout early · {0} exercises': 'जल्दी समाप्त करें · {0} व्यायाम',
   'Rest’s over. Next set!': 'आराम खत्म। अगला सेट!',
   'Hi {0}': 'नमस्ते {0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': '{0} तक नहीं पहुँच सके। पता जाँचें और देखें कि यह फ़ोन उस तक पहुँच सकता है।',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'आराम या होल्ड का अंत अलार्म की तरह कंपन करता है, साइलेंट मोड में भी।',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'आज दोहराएँ',
-  'Nothing to repeat. Its exercises no longer exist.': 'दोहराने को कुछ नहीं। इसकी एक्सरसाइज़ अब मौजूद नहीं हैं।',
-  '{0} exercise no longer exists and was left out.': '{0} एक्सरसाइज़ अब मौजूद नहीं है और छोड़ दी गई।',
-  '{0} exercises no longer exist and were left out.': '{0} एक्सरसाइज़ अब मौजूद नहीं हैं और छोड़ दी गईं।',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'कनेक्शन की स्थिति दिखाएँ',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'बंद: ऊपर की पट्टी छिप जाती है। सिंक अटकने पर होम पर एक बिंदु फिर भी चेतावनी देता है।',

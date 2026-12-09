@@ -81,7 +81,7 @@ export const sideReps = reps => (reps || 0) / 2
 export const repStep = cfg => (isPerSide(cfg) ? 2 : 1)
 // How many planned sets a count of logged work rows stands for: the inverse of buildSets, which
 // lays a per-side timed hold out as one left and one right row per set. Without it a copy of
-// such a session (Repeat today, Save as routine) read 2 sets as 4 and buildSets doubled them
+// such a session (Save as routine) read 2 sets as 4 and buildSets doubled them
 // again. A pair with only one side logged still counts as its set.
 export const setsFromRows = (cfg, rows) => {
   const n = Math.max(0, Number(rows) || 0)

@@ -4,7 +4,7 @@
 // its own, with `entry.rid` stamped so a saved workout can be read back per routine. There is
 // no composite-routine object: nothing is stored that a single-routine session did not already
 // store, only widened. Every start path routes through here, including a single-routine start
-// (a one-element list) and freestyle (an empty list → no entries, no rid).
+// (a one-element list). An empty list resolves to no routines or entries.
 //
 // Imported only by sheets.jsx and views/Workout.jsx; imports session-start.js (which pulls in
 // history.js + progression.js). Nothing in that chain imports this file, so there is no cycle.

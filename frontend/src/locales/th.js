@@ -186,7 +186,6 @@ export default {
   'rest day, but no one’s stopping you': 'วันพัก แต่ไม่มีใครห้ามคุณได้หรอก',
   "Today's plan": 'แผนวันนี้',
   'Other routines': 'รูทีนอื่น',
-  'Freestyle workout (pick as you go)': 'ออกกำลังกายแบบฟรีสไตล์ (เลือกท่าไปเรื่อยๆ)',
   'Build a plan first': 'สร้างแผนก่อน',
   'Duration (min)': 'ระยะเวลา (นาที)',
   'Last time': 'ครั้งก่อน',
@@ -218,7 +217,6 @@ export default {
   'Superset {0} / {1}': 'ซูเปอร์เซ็ต {0} / {1}',
   'Exercise {0} / {1}': 'ท่า {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'ซูเปอร์เซ็ต · ทำต่อเนื่องกัน แล้วค่อยพักหลังทำครบทั้งคู่',
-  'Freestyle workout. Add your first exercise and off you go.': 'ออกกำลังกายแบบฟรีสไตล์ เพิ่มท่าแรกแล้วลุยเลย',
   'Finish workout early · {0} exercises': 'จบก่อนกำหนด · {0} ท่า',
   'Rest’s over. Next set!': 'หมดเวลาพักแล้ว เซ็ตถัดไป!',
   // --- home ---
@@ -1499,10 +1497,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'ไม่สามารถเข้าถึง {0} ได้ ตรวจสอบที่อยู่และดูว่าโทรศัพท์เครื่องนี้เข้าถึงได้หรือไม่',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'เมื่อหมดเวลาพักหรือการค้าง โทรศัพท์จะสั่นเหมือนนาฬิกาปลุก แม้อยู่ในโหมดเงียบ',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'ทำซ้ำวันนี้',
-  'Nothing to repeat. Its exercises no longer exist.': 'ไม่มีอะไรให้ทำซ้ำ ท่าในการฝึกนี้ไม่มีอยู่แล้ว',
-  '{0} exercise no longer exists and was left out.': 'ท่า {0} ท่าไม่มีอยู่แล้วและถูกข้ามไป',
-  '{0} exercises no longer exist and were left out.': 'ท่า {0} ท่าไม่มีอยู่แล้วและถูกข้ามไป',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'แสดงสถานะการเชื่อมต่อ',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'ปิด: แถบด้านบนจะถูกซ่อน แต่จุดบนหน้าหลักยังเตือนเมื่อการซิงค์ค้าง',

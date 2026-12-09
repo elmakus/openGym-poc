@@ -190,9 +190,10 @@ describe('active-session exercise removal', () => {
     expect(active.entries[0].sg).toBeUndefined()
   })
 
-  it('hides the remove control for an empty freestyle session', () => {
+  it('hides the remove control and shows a generic empty-session message', () => {
     renderWorkout([])
     expect(removeButton()).toBeUndefined()
+    expect(container.textContent).toContain('No exercises yet. Add your first one!')
   })
 })
 

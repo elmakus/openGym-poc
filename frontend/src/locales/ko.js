@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': '휴식일이지만, 아무도 말리지 않아요',
   "Today's plan": '오늘의 계획',
   'Other routines': '다른 루틴',
-  'Freestyle workout (pick as you go)': '자유 운동 (하면서 고르기)',
   'Build a plan first': '먼저 계획 만들기',
   'Duration (min)': '시간 (분)',
   'Last time': '지난번',
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': '슈퍼세트 {0} / {1}',
   'Exercise {0} / {1}': '운동 {0} / {1}',
   'Superset · do these back-to-back, rest when done': '슈퍼세트 · 연달아 수행하고, 전부 끝난 뒤 휴식',
-  'Freestyle workout. Add your first exercise and off you go.': '자유 운동. 첫 운동을 추가하고 바로 시작하세요.',
   'Finish workout early · {0} exercises': '일찍 마치기 · 운동 {0}개',
   'Rest’s over. Next set!': '휴식 끝. 다음 세트!',
   'Hi {0}': '안녕하세요 {0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': '{0}에 연결할 수 없습니다. 주소와 이 휴대폰에서 접속할 수 있는지 확인하세요.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': '휴식이나 버티기가 끝나면 무음 모드에서도 알람처럼 진동합니다.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': '오늘 반복',
-  'Nothing to repeat. Its exercises no longer exist.': '반복할 게 없어요. 이 운동의 종목이 더 이상 없어요.',
-  '{0} exercise no longer exists and was left out.': '운동 {0}개가 더 이상 없어 제외했습니다.',
-  '{0} exercises no longer exist and were left out.': '운동 {0}개가 더 이상 없어 제외했습니다.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': '연결 상태 표시',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': '끄면 위쪽 막대가 숨겨집니다. 동기화가 멈추면 홈의 점이 계속 알려 줍니다.',

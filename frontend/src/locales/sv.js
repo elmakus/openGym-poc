@@ -196,7 +196,6 @@ export default {
   'rest day, but no one’s stopping you': 'vilodag, men ingen hindrar dig',
   'Today\'s plan': 'Dagens plan',
   'Other routines': 'Andra rutiner',
-  'Freestyle workout (pick as you go)': 'Fritt pass (välj övningar under tiden)',
   'Build a plan first': 'Skapa en plan först',
   'Duration (min)': 'Tid (min)',
   'Last time': 'Förra gången',
@@ -228,7 +227,6 @@ export default {
   'Superset {0} / {1}': 'Superset {0} / {1}',
   'Exercise {0} / {1}': 'Övning {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Superset · gör dessa direkt efter varandra och vila när du är klar',
-  'Freestyle workout. Add your first exercise and off you go.': 'Fritt pass. Lägg till din första övning och sätt igång.',
   'Finish workout early · {0} exercises': 'Avsluta passet i förtid · {0} övningar',
   'Rest’s over. Next set!': 'Vilan är slut. Nästa set!',
   // --- home ---
@@ -1507,10 +1505,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Kunde inte nå {0}. Kontrollera adressen och att telefonen kan nå den.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'Slutet på en vila eller hållning vibrerar som ett alarm, även i tyst läge.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Upprepa idag',
-  'Nothing to repeat. Its exercises no longer exist.': 'Inget att upprepa. Övningarna finns inte längre.',
-  '{0} exercise no longer exists and was left out.': '{0} övning finns inte längre och utelämnades.',
-  '{0} exercises no longer exist and were left out.': '{0} övningar finns inte längre och utelämnades.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Visa anslutningsstatus',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Av: fältet högst upp döljs. En prick på Hem varnar ändå när synken har fastnat.',

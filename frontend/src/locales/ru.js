@@ -182,7 +182,6 @@ export default {
   'rest day, but no one’s stopping you': 'день отдыха, но никто вас не остановит',
   "Today's plan": 'План на сегодня',
   'Other routines': 'Другие программы',
-  'Freestyle workout (pick as you go)': 'Свободная тренировка (выбирайте по ходу)',
   'Build a plan first': 'Сначала создайте план',
   'Duration (min)': 'Время (мин)',
   'Last time': 'В прошлый раз',
@@ -214,7 +213,6 @@ export default {
   'Superset {0} / {1}': 'Суперсет {0} / {1}',
   'Exercise {0} / {1}': 'Упражнение {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Суперсет · выполняйте подряд, отдых в конце',
-  'Freestyle workout. Add your first exercise and off you go.': 'Свободная тренировка. Добавьте первое упражнение, и вперёд.',
   'Finish workout early · {0} exercises': 'Завершить раньше · упражнений: {0}',
   'Rest’s over. Next set!': 'Отдых окончен. Следующий подход!',
   'Hi {0}': 'Привет, {0}',
@@ -1490,10 +1488,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Не удалось связаться с {0}. Проверьте адрес и доступен ли сервер с этого телефона.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'Конец отдыха или удержания вибрирует как будильник, даже в беззвучном режиме.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Повторить сегодня',
-  'Nothing to repeat. Its exercises no longer exist.': 'Нечего повторять. Его упражнений больше нет.',
-  '{0} exercise no longer exists and was left out.': '{0} упражнения больше нет, оно пропущено.',
-  '{0} exercises no longer exist and were left out.': { one: '{0} упражнения больше нет, оно пропущено.', few: 'Упражнений, которых больше нет, пропущено: {0}.', many: 'Упражнений, которых больше нет, пропущено: {0}.' },
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Показывать состояние подключения',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Выкл.: полоса сверху скрыта. Точка на «Главной» всё равно предупредит, если синхронизация застряла.',

@@ -188,7 +188,6 @@ export default {
   'rest day, but no one’s stopping you': 'giorno di riposo, ma nessuno ti ferma',
   "Today's plan": 'Piano di oggi',
   'Other routines': 'Altre routine',
-  'Freestyle workout (pick as you go)': 'Allenamento libero (scegli man mano)',
   'Build a plan first': 'Crea prima un piano',
   'Duration (min)': 'Durata (min)',
   'Last time': "L'ultima volta",
@@ -220,7 +219,6 @@ export default {
   'Superset {0} / {1}': 'Superset {0} / {1}',
   'Exercise {0} / {1}': 'Esercizio {0} / {1}',
   'Superset · do these back-to-back, rest when done': 'Superset · falli uno dopo l’altro, riposo alla fine',
-  'Freestyle workout. Add your first exercise and off you go.': 'Allenamento libero. Aggiungi il primo esercizio e via.',
   'Finish workout early · {0} exercises': 'Termina in anticipo · {0} esercizi',
   'Rest’s over. Next set!': 'Riposo finito. Prossima serie!',
   'Hi {0}': 'Ciao {0}',
@@ -1486,10 +1484,6 @@ export default {
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Impossibile raggiungere {0}. Controlla l’indirizzo e che questo telefono possa raggiungerlo.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'La fine di un recupero o di una tenuta vibra come una sveglia, anche in silenzioso.',
   // --- repeat a saved workout today (#58) ---
-  'Repeat today': 'Ripeti oggi',
-  'Nothing to repeat. Its exercises no longer exist.': 'Niente da ripetere. I suoi esercizi non esistono più.',
-  '{0} exercise no longer exists and was left out.': '{0} esercizio non esiste più ed è stato tralasciato.',
-  '{0} exercises no longer exist and were left out.': '{0} esercizi non esistono più e sono stati tralasciati.',
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Mostra lo stato della connessione',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Disattivato: la barra in alto è nascosta. Un punto su Home avvisa comunque quando la sincronizzazione si blocca.',
