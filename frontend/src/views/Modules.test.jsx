@@ -72,7 +72,7 @@ describe('the Modules page', () => {
     mount()
     expect(sw('Seasonal themes').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('8 of 9 modules on.')
+    expect(host.textContent).toContain('7 of 8 modules on.')
     act(() => sw('Seasonal themes').click())
     expect(isOn(mocks.S, 'seasonal')).toBe(true)
   })
@@ -89,7 +89,7 @@ describe('the Modules page', () => {
     act(() => r2.unmount()); box.remove()
     expect(presetOf(mocks.S)).toBe('training')
     expect(isOn(mocks.S, 'body')).toBe(false)
-    expect(isOn(mocks.S, 'effort')).toBe(true)
+    expect(row('Effort')).toBeUndefined()
   })
 
   it('asks once before switching off connected Health, and pauses on yes', async () => {

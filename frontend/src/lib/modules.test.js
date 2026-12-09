@@ -50,7 +50,7 @@ describe('modules', () => {
   it('Just training keeps the training tools and drops the rest', () => {
     const s = {}
     applyPreset(s, 'training')
-    expect(isOn(s, 'effort')).toBe(true)
+    expect(MODULE_IDS).not.toContain('effort')
     expect(isOn(s, 'plates')).toBe(true)
     for (const id of ['body', 'health', 'motivation', 'seasonal', 'checkin']) expect(isOn(s, id)).toBe(false)
   })

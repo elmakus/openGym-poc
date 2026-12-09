@@ -5,7 +5,7 @@ import { Window } from 'happy-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EXIDX } from '../lib/exercises.js'
 import { MUSCLES, levelsOf } from '../lib/muscles.js'
-import { FATIGUE_STATES, STRENGTH_FLOOR, fatigueHalfLifeOf, FATIGUE_SETS_PER_UNIT, resolveSetRir } from '../lib/recovery.js'
+import { FATIGUE_STATES, STRENGTH_FLOOR, fatigueHalfLifeOf, FATIGUE_SETS_PER_UNIT } from '../lib/recovery.js'
 import { fatigueStateOf } from '../lib/recovery-view.js'
 import Stats from './Stats.jsx'
 import Modals from '../components/Modals.jsx'
@@ -27,12 +27,6 @@ const mocks = vi.hoisted(() => ({
     bodyweight: [], routines: [], workouts: [],
   },
 }))
-
-// Passed through untouched; the spy only counts how often the Effort card reads a set.
-vi.mock('../lib/recovery.js', async importOriginal => {
-  const actual = await importOriginal()
-  return { ...actual, resolveSetRir: vi.fn(actual.resolveSetRir) }
-})
 
 vi.mock('../store/useStore.js', () => ({
   useStore: selector => selector({ S: mocks.S }),
@@ -243,9 +237,10 @@ describe('Stats muscle recovery view runtime', () => {
     expectPeriod('Week')
 
     await pickPeriod('30d')
-    await click(buttonWithText(muscleCard(), 'All'))
+    const chestLoad = lastMap().load.chest
+    expect(chestLoad).toBeGreaterThan(0)
     await click(muscleCard().querySelector('[data-muscle="chest"]'))
-    expect(buttonWithText(muscleCard(), 'Hard')).toBeTruthy()
+    expect(buttonWithText(muscleCard(), 'Hard')).toBeFalsy()
 
     await click(viewButton('Fatigue'))
     expectPressed(viewButton('Fatigue'))
@@ -260,9 +255,9 @@ describe('Stats muscle recovery view runtime', () => {
 
     await click(viewButton('Sets'))
     expectPeriod('30d')
-    expect(buttonWithText(muscleCard(), 'Hard')).toBeTruthy()
+    expect(buttonWithText(muscleCard(), 'Hard')).toBeFalsy()
     expect(lastMap().selected).toBe('chest')
-    expect(lastMap().load.chest).toBe(7)
+    expect(lastMap().load.chest).toBe(chestLoad)
   })
 
   it('updates the rendered Fatigue map and Balance window on the real 60-second interval', async () => {
@@ -376,78 +371,14 @@ describe('Stats muscle recovery view runtime', () => {
   })
 })
 
-describe('Stats estimated effort', () => {
-  const effortHead = () => [...container.querySelectorAll('.card h2')]
-    .find(h => h.textContent.trim().startsWith('Effort'))
-
-  it('badges estimated numbers on unrated import history', async () => {
-    resetFixture([workout('unrated', BASE_NOW, [
-      entry('0025', Array.from({ length: 6 }, () => set(true, { w: 80, r: 8 }))),
+describe('retired effort statistics', () => {
+  it('does not render effort statistics for unrated or rated history', async () => {
+    resetFixture([workout('mixed', BASE_NOW, [
+      entry('0025', [set(true, { w: 80, r: 8 }), set(true, { w: 80, r: 8, rir: 2 })]),
     ])])
     await mountStats()
-    const head = effortHead()
-    expect(head, 'expected an Effort card for estimable history').toBeTruthy()
-    // Six self-anchored sets estimate RIR 0: a real average with an honest badge.
-    expect(head.textContent).toContain('estimated')
-    expect(container.textContent).toContain('0 rated')
-  })
-
-  // The summary, the weekly curve and the histogram share one reading per set.
-  it('reads each set once for the whole card', async () => {
-    resetFixture([workout('unrated', BASE_NOW, [
-      entry('0025', Array.from({ length: 6 }, () => set(true, { w: 80, r: 8 }))),
-    ])])
-    resolveSetRir.mockClear()
-    await mountStats()
-    expect(effortHead().textContent).toContain('estimated')
-    const sets = resolveSetRir.mock.calls.map(c => c[0])
-    expect(sets.length).toBeGreaterThan(0)
-    expect(new Set(sets).size).toBe(sets.length)
-  })
-
-  it('keeps the logged view badge-free on rated history', async () => {
-    resetFixture([workout('rated', BASE_NOW, [
-      entry('0025', Array.from({ length: 6 }, () => set(true, { w: 80, r: 8, rir: 2 }))),
-    ])])
-    await mountStats()
-    const head = effortHead()
-    expect(head, 'expected an Effort card for rated history').toBeTruthy()
-    expect(head.textContent).not.toContain('estimated')
-  })
-
-  it('estimates the unrated rest when the only ratings are imported failures', async () => {
-    // The v1.4.0 import case: six sets taken to failure across six sessions, every
-    // other set unrated. Averaging rated sets only would read 0 RIR / 100% hard.
-    const day = (ago, w, fw) => workout(`import-${ago}`, BASE_NOW - ago * DAY, [
-      entry('0025', [
-        set(true, { w, r: 8 }), set(true, { w, r: 8 }),
-        set(true, { w: 40, r: 5 }),
-        set(true, { w: fw, r: 9, failure: true }),
-      ]),
-    ])
-    resetFixture([
-      day(80, 60, 62.5), day(65, 60, 62.5), day(50, 62.5, 65),
-      day(35, 62.5, 65), day(15, 65, 67.5), day(5, 65, 67.5),
-    ])
-    await mountStats()
-    const card = effortHead()?.closest('.card')
-    expect(card, 'expected an Effort card for failure-marked imports').toBeTruthy()
-    expect(effortHead().textContent).toContain('estimated')
-    // Six imported failures plus estimates for the eighteen unrated sets.
-    expect(card.textContent).toContain('6 rated · 18 estimated of 24 sets')
-    // The average speaks for the whole training, not just the failures.
-    const avg = card.querySelector('.stat-v').textContent.trim()
-    expect(avg).toMatch(/RIR$/)
-    expect(parseFloat(avg)).toBeGreaterThan(0)
-    expect(card.querySelector('.effort-sub b').textContent).not.toBe('100%')
-    // The failures stay a visible share at the hard end of the stacked bar's key.
-    const zeroBin = [...card.querySelectorAll('.sstack-legend li')]
-      .find(li => li.querySelector('.slegend-l')?.textContent.trim() === 'RIR 0')
-    expect(zeroBin?.querySelector('.slegend-v').textContent).toMatch(/^6 · /)
-
-    // The resolver applies on every window, not just the default 90d.
-    await click(buttonWithText(card.querySelector('.seg'), '30d'))
-    expect(card.textContent).toContain('2 rated · 6 estimated of 8 sets')
+    expect(container.querySelector('.effort-card')).toBeNull()
+    expect(muscleCard()).toBeTruthy()
   })
 })
 

@@ -5,7 +5,6 @@
 import { t } from './i18n.js'
 
 export const moduleCopy = () => ({
-  effort: [t('Effort'), t('Rate each set in RIR or RPE, and see in Stats how hard you really push.')],
   plates: [t('Plates and warm-ups'), t('The plates to load under every set, and warm-ups that build themselves.')],
   strength: [t('Strength levels'), t('Beginner to Elite for your main lifts, measured against your body weight.')],
   videos: [t('Form videos'), t('Film a set and watch it back right under the row.')],

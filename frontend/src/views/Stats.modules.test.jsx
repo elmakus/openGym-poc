@@ -36,9 +36,9 @@ const kpis = () => [...host.querySelectorAll('.kpis .tile .l')].map(e => e.textC
 const links = () => [...host.querySelectorAll('[data-stats-links] .lrow-t')].map(e => e.textContent)
 
 describe('Stats follows the modules', () => {
-  it('Everything: Body and Effort in the index, the weight tile, the streak, the links under Body', () => {
+  it('Everything: Body in the index, the weight tile, the streak, the links under Body', () => {
     mount(undefined)
-    expect(parts()).toEqual(['Overview', 'Body', 'Lifts', 'Effort'])
+    expect(parts()).toEqual(['Overview', 'Body', 'Lifts'])
     expect(kpis()).toContain('Weight 30d')
     expect(host.querySelector('#stats-body [data-stats-links]')).toBeTruthy()
     expect(links()).toContain('Body measurements')
@@ -47,8 +47,7 @@ describe('Stats follows the modules', () => {
 
   it('Just training: no Body, no Effort, no streak; Structural balance moves to the end of Lifts', () => {
     mount(presetModules('training'))
-    // Effort stays in "Just training": the part is there
-    expect(parts()).toEqual(['Overview', 'Lifts', 'Effort'])
+    expect(parts()).toEqual(['Overview', 'Lifts'])
     expect(host.querySelector('#stats-body')).toBeFalsy()
     expect(kpis()).not.toContain('Weight 30d')
     expect(host.querySelector('.kpis.two')).toBeTruthy()
@@ -56,12 +55,10 @@ describe('Stats follows the modules', () => {
     expect(links()).toEqual(['Structural balance'])
   })
 
-  it('Effort off takes its part and the effort chart away; on brings them back', () => {
-    mount({ effort: false })
+  it.each([false, true])('legacy effort module %s cannot restore retired stats', effort => {
+    mount({ effort })
     expect(parts()).not.toContain('Effort')
     expect(host.querySelector('#stats-effort')).toBeFalsy()
     expect(host.textContent).not.toMatch(/RIR \d/)
-    mount({ effort: true })
-    expect(parts()).toContain('Effort')
   })
 })

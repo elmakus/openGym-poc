@@ -19,8 +19,6 @@
 
 /* `title` and `desc` are English keys, translated where they are shown. Order is the page's. */
 export const MODULES = [
-  { id: 'effort', group: 'training', icon: 'gauge', tint: 'var(--purple)', title: 'Effort',
-    desc: 'Rate each set in RIR or RPE, and see in Stats how hard you really push.' },
   { id: 'plates', group: 'training', icon: 'plate', tint: 'var(--orange)', title: 'Plates and warm-ups',
     desc: 'The plates to load under every set, and warm-ups that build themselves.' },
   { id: 'strength', group: 'training', icon: 'medal', tint: 'var(--yellow)', title: 'Strength levels',
@@ -48,7 +46,7 @@ export const GROUPS = [
 ]
 
 /* The presets, smallest first. Each names the modules it turns on; every other one is off. */
-const TRAINING = ['effort', 'plates']
+const TRAINING = ['plates']
 export const PRESETS = [
   { id: 'training', title: 'Just training', desc: 'Log, plan, progress. Nothing else on the screen.', on: TRAINING },
   { id: 'body', title: 'Training and body', desc: 'Plus weigh-ins, measurements, photos and your health apps.', on: [...TRAINING, 'strength', 'body', 'health'] },

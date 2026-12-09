@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { dayPhotosOf } from '../lib/day-photos.js'
 import { EXIDX, matchExercise, betterWeight, isAssisted } from '../lib/exercises.js'
-import { lastBW, setLabel, modeOf, effortOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.js'
+import { lastBW, setLabel, modeOf, entriesForExercise, metricEntriesForExercise, metricModeForEntry, bestWeightForEntry, completedRepsOf, workoutDay, workoutAt, lifetimeVolume } from '../lib/history.js'
 import { fmtNum, fmtDate, fmtVol, fmtDur, todayISO, isoOf, weekKey, weekStartOf, exerciseNameText } from '../lib/format.js'
 import { entryTimes, exerciseTimeRows } from '../lib/exercise-time.js'
 import { speedUnitOf, speedLabel, toSpeed } from '../lib/speed.js'
@@ -22,7 +22,7 @@ import { streakInfo } from '../lib/streak.js'
 import { reportSheet } from '../components/ReportSheet.jsx'
 import { muscleTargetsSheet } from '../components/WeeklySets.jsx'
 import { TARGET_MUSCLES, targetOf, statusOf } from '../lib/muscle-targets.js'
-import { BarRow, StackBar, ChartLegend } from '../components/StatBars.jsx'
+import { BarRow, ChartLegend } from '../components/StatBars.jsx'
 import { StrengthLevelsCard } from '../components/StrengthLevel.jsx'
 import BodyMap, { BodyMapLegend } from '../components/BodyMap.jsx'
 import { loadOfWeeklyPlan, loadOfWorkouts, muscleBalanceWindow, rankOf, MUSCLES, MUSCLE_NAME, musclesOf } from '../lib/muscles.js'
@@ -35,11 +35,6 @@ import { maxRepsSeries } from '../lib/pyramid.js'
 import { weighInAt } from '../lib/bodyweight.js'
 import { perSetSessions, perSetLines, dropOffSet } from '../lib/per-set.js'
 import { relativeSeries } from '../lib/relative-strength.js'
-import {
-  hasEffort, hasEstimableEffort, displayScale, scaleName, toScale, avgRir, effortSummary, effortWeeks,
-  effortHistogram, isHardSet, HARD_RIR, rirOf
-} from '../lib/effort.js'
-import { anchorsByWorkout, resolveSetRir } from '../lib/recovery.js'
 import { Button, Segmented, SelectRow, Row, MenuButton } from '../components/ui.jsx'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { isWarmupRow } from '../lib/workout-model.js'
@@ -199,7 +194,6 @@ function MusclesCard({ S, planFocus = false }) {
   const [mode, setMode] = useState(planFocus ? 'planned' : 'done')
   const [win, setWin] = useState(7)
   const [weekOffset, setWeekOffset] = useState(0)
-  const [hard, setHard] = useState(false)
   const [sel, setSel] = useState(null)
   const [more, setMore] = useState(false)
   const [missOpen, setMissOpen] = useState(false)
@@ -235,12 +229,7 @@ function MusclesCard({ S, planFocus = false }) {
   const inWin = weekly
     ? workouts.filter(workout => workoutDay(workout) && weekKey(workoutDay(workout), ws) === selectedWeek)
     : muscleBalanceWindow(workouts, win, now, todayISO(), ws)
-  // Counting only the sets taken near failure turns the bars from "where did the volume go" into
-  // "where did the stimulus go". Offered only when the window holds ratings at all, since with
-  // none the hard view would just be empty and read as "you trained nothing".
-  const rated = inWin.some(w => w.entries.some(e => e.sets.some(s => s.done && isHardSet(s))))
-  const on = !planned && !weekly && hard && rated
-  const done = loadOfWorkouts(inWin, on ? isHardSet : null)
+  const done = loadOfWorkouts(inWin)
   const plan = loadOfWeeklyPlan(S)
   const hasPlan = Object.values(plan).some(v => v > 0)
   const weeks = weekly ? 1 : weeksIn(win, inWin, now)
@@ -297,9 +286,7 @@ function MusclesCard({ S, planFocus = false }) {
               onClick={() => { setWeekOffset(offset => Math.min(0, offset + 1)); reset() }}><Icon name="chevronRight" /></button>
           </div>
           : <div className="mus-cap row between">
-            <span className="small dim">{on ? t('by hard sets') : t('Average sets a week')}</span>
-            {rated && <Button size="sm" icon="gauge" aria-pressed={on} className={on ? 'mus-hard on' : 'mus-hard'}
-              onClick={() => { setHard(h => !h); setSel(null) }}>{on ? t('Hard') : t('All')}</Button>}
+            <span className="small dim">{t('Average sets a week')}</span>
           </div>}
       <BodyMap className="tappable" load={planned ? plan : done} body={S.body} selected={sel} onMuscle={toggleSel} />
       <BodyMapLegend />
@@ -324,7 +311,7 @@ function MusclesCard({ S, planFocus = false }) {
         {/* Folded to one line with its count, the chips a tap away; a chip opens the exercises
             for that muscle (#553). A muscle on a row above is not repeated here. */}
         <button type="button" className="mus-miss" aria-expanded={missOpen} onClick={() => setMissOpen(o => !o)}>
-          <span>{on ? t('No hard sets in this period') : t('Not trained in this period')}</span>
+          <span>{t('Not trained in this period')}</span>
           <span className="mus-miss-n">{missed.length}</span>
           <Icon name={missOpen ? 'chevronUp' : 'chevronDown'} className="chev" />
         </button>
@@ -382,90 +369,6 @@ function detrainedRows(strength, workouts, now, strengthHint) {
 }
 
 
-// How hard the training was: the half of the picture a volume chart cannot show. Everything
-// is computed in RIR (lib/effort.js) and converted to whichever scale this profile reads.
-// Every number carries how much of the training it speaks for: rating is optional and off by
-// default, so a partly rated history is the normal case, and an average without its
-// denominator would quietly speak for sets that were never rated.
-// The bins of the stacked bar, hardest first, as one ordered ramp of the effort colour: the
-// harder the set, the more ink (dataviz: ordered categories take one hue, light to dark). Steps of
-// opacity on the one ink, so the ramp needs no colour-mix fallback. Sets past the hard line are
-// grey, as their bars were.
-const EFFORT_RAMP = [1, 0.72, 0.5, 0.34]
-function EffortCard({ S }) {
-  const [win, setWin] = useState(90)
-  const kind = displayScale(S)
-  const hd = scaleName(kind)
-  // Every set without a logged rating is estimated (the same precedence fatigue scoring uses:
-  // logged effort first, Epley-inverse estimate against the 90-day anchor second), so the
-  // average always speaks for the whole training, not just the rated subset. Estimates never
-  // override a real rating, so a fully rated window still reads exactly its logged numbers.
-  const opts = useMemo(() => ({ unit: S.unit, bodyweightKg: profileBodyweightKg(S) }), [S.unit, S.bodyweight])
-  const anchors = useMemo(
-    () => anchorsByWorkout(S.workouts, opts),
-    [S.workouts, opts],
-  )
-  // The summary, the weekly curve and the histogram each walk the same sets; a set's reading
-  // depends only on the anchors and options, so it is worked out once per set, not three times.
-  const resolve = useMemo(() => {
-    const seen = new WeakMap()
-    return (s, w, e) => {
-      if (seen.has(s)) return seen.get(s)
-      const r = resolveSetRir(s, s, e, w, anchors.get(w), opts)
-      seen.set(s, r)
-      return r
-    }
-  }, [anchors, opts])
-  const sum = effortSummary(S, win, resolve)
-  const weeks = effortWeeks(S, win, resolve)
-  const hist = effortHistogram(S, win, resolve)
-  const estimated = sum.est > 0
-  // The week's set count rides along in the tooltip, because the pair is the reading:
-  // volume up with effort up is fatigue piling up, volume up with effort flat is adaptation.
-  const pts = weeks.map(w => ({ t: w.t, y: toScale(kind, w.rir), note: t('{0} sets', w.sets) }))
-  // Bins run hardest-first in both scales: RIR 0 and RPE 10 are the same set.
-  const binLabel = b => kind === 'rpe' ? (b.tail ? '≤ 6' : String(10 - b.rir)) : (b.tail ? b.rir + '+' : String(b.rir))
-  const parts = hist.map((b, i) => b.rir <= HARD_RIR
-    ? { key: b.rir, label: hd + ' ' + binLabel(b), n: b.n, share: b.pct || 0, color: 'var(--gold-ink)', opacity: EFFORT_RAMP[Math.min(i, 3)] }
-    : { key: b.rir, label: hd + ' ' + binLabel(b), n: b.n, share: b.pct || 0, color: 'var(--label-3)' })
-
-  return <div className="card effort-card">
-    <h2>{t('Effort')} <span className="dim">· {t('how close to failure')}{estimated ? ' · ' + t('estimated') : ''}</span></h2>
-    <Segmented className="seg-range" value={win} onChange={setWin}
-      options={[{ value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
-    {sum.rated === 0 && sum.est === 0 ? <div className="muted small">{t('No rated sets in this period.')}</div> : <>
-      {/* One figure leads (the average); the share of hard sets is its sentence, in ink, not a
-          second headline in yellow competing with it. */}
-      <div className="effort-head">
-        <span className="stat-v">{sum.avg == null ? '–' : fmtNum(toScale(kind, sum.avg)) + ' ' + hd}</span>
-        <span className="small dim">{t('average effort')}</span>
-      </div>
-      <div className="small effort-sub">
-        {sum.hardPct != null && <><b>{Math.round(sum.hardPct * 100)}%</b> {t('at {0} {1} or harder', hd, fmtNum(toScale(kind, HARD_RIR)))} · </>}
-        <span className="dim">{estimated
-          ? t('{0} rated · {1} estimated of {2} sets', sum.rated, sum.est, sum.done)
-          : t('{0} of {1} finished sets rated', sum.rated, sum.done)}</span>
-      </div>
-      {effortOf(S) === 'none' && <div className="small effort-off">
-        {t('Effort per set is off. Turn it on in Settings → Workout to keep rating.')}
-      </div>}
-      {pts.length > 1 && <>
-        <h4 className="sec">{t('Week by week')}</h4>
-        {/* Harder is up on either scale, and the axis says so in words: an RIR axis counts down
-            as the sets get harder, so its 0 sits at the top. */}
-        <div className="chart"><LineChart points={pts} h={140} unit={hd} color="var(--gold-ink)" invert={kind === 'rir'}
-          yHint={{ hi: t('Harder') }} tickPrefix={hd + ' '} /></div>
-      </>}
-      <h4 className="sec">{t('Where the sets land')}</h4>
-      <StackBar parts={parts} ariaLabel={t('Where the sets land')}
-        fmtValue={p => (p.n ? p.n + ' · ' + Math.round(p.share * 100) + '%' : '–')} />
-      <div className="small dim effort-foot">
-        {t('Most working sets belong close to failure, not at it. Half at the floor and half at the top still average out to a healthy-looking middle.')}
-      </div>
-    </>}
-  </div>
-}
-
 // How long each exercise takes, on average a session, from when its sets were ticked
 // (lib/exercise-time.js): the rest before a set and the setup count, so it is what an exercise
 // costs in a workout. Only workouts with tick times count; imported history has none.
@@ -489,8 +392,7 @@ export function ExerciseTimeCard({ S }) {
   </div>
 }
 
-// The sticky index over Stats (redesign 1.4.5, P5): Overview, Body, Lifts and, when there is any,
-// Effort. A tap scrolls to that part and puts it in the address (#/stats?section=lifts, so the
+// The sticky index over Stats: Overview, Body and Lifts. A tap scrolls to that part and puts it in the address (#/stats?section=lifts, so the
 // part can be linked and comes back on reload); scrolling moves the highlight along. The address
 // is rewritten with replaceState, not a router navigation, so the app's own scroll restore for a
 // route change never fights the scroll the tap just started.
@@ -528,7 +430,7 @@ export function StatsIndex({ sections }) {
       raf = 0
       if (Date.now() < quietUntil.current) return
       // A sheet pins the body (Modals.jsx): scrollY is 0 and the page as tall as the screen, which
-      // read as "at the very bottom" and moved the highlight to Effort behind every sheet opened
+      // read as "at the very bottom" and moved the highlight to the last section behind every sheet opened
       // from Stats (Ranges, About you). The pinned page has not moved; leave the highlight.
       if (document.body.style.position === 'fixed') return
       const bar = document.querySelector('.stats-index')
@@ -574,11 +476,9 @@ export default function Stats() {
   const exFrom = useMemo(() => rangeStart(exRange), [exRange])
   const inExRange = p => p.t >= exFrom
   const now = Date.now()
-  const kind = displayScale(S)
-  const hd = scaleName(kind)
   // Settings → Modules (lib/modules.js): a module switched off takes its parts of Stats with it.
   const on = id => isOn(S, id)
-  const effortOn = on('effort'), bodyOn = on('body'), motivationOn = on('motivation')
+  const bodyOn = on('body'), motivationOn = on('motivation')
 
   const bwPts = S.bodyweight.filter(b => range === 0 || weighInAt(b) > now - range * 86400000)
     .map(b => ({ t: weighInAt(b), y: b.w, d: b.d }))
@@ -726,12 +626,6 @@ export default function Stats() {
   const e1ChartPts = useMemo(() => e1Pts.filter(p => p.t >= exFrom).map(p => ({ t: p.t, y: p.y, d: p.d })), [e1Pts, exFrom])
   const e1Best = curEx && curMode === 'reps' ? best1RM(XS, curEx) : null
   const showE1 = e1Pts.length > 0
-  // Effort on this exercise, per session. It rides on the top-set curve as well as having a
-  // curve of its own, because the two only mean something together: the same weight moved
-  // with more left in the tank is progress a weight-only chart draws as a flat line.
-  const exRir = exPts.map(p => avgRir(p.sets))
-  const showEff = effortOn && exRir.filter(v => v != null).length >= 3
-  const effPts = exPts.map((p, i) => (exRir[i] == null ? null : { t: p.t, y: toScale(kind, exRir[i]), d: p.d })).filter(p => p && inExRange(p))
   // Pyramid sets' Max sets: the most reps in one, per workout — the point of a Max set is seeing
   // that number climb, which the top-set weight line does not show.
   const maxPts = useMemo(
@@ -794,15 +688,9 @@ export default function Stats() {
   const onRel = showRel && exMetric === 'bodyweight'
   const onSets = !!perSet && exMetric === 'sets'
   const onE1 = showE1 && exMetric === 'e1rm'
-  const onEff = showEff && exMetric === 'effort'
   const onMax = showMax && exMetric === 'max'
-  const topPts = exPts.map((p, i) => ({
-    t: p.t, y: p.y, d: p.d,
-    // 0 RIR (nothing left) is a full dot, 4+ a faint one; unrated sessions keep the plain line.
-    m: exRir[i] == null ? null : 1 - Math.min(4, Math.max(0, exRir[i])) / 4,
-    note: exRir[i] == null ? undefined : hd + ' ' + fmtNum(toScale(kind, exRir[i]))
-  })).filter(inExRange)
-  const chartPts = onSets ? perSetChart.anchors : onRel ? relChartPts : onMax ? maxChartPts : onEff ? effPts : onE1 ? e1ChartPts : topPts
+  const topPts = exPts.map(p => ({ t: p.t, y: p.y, d: p.d })).filter(inExRange)
+  const chartPts = onSets ? perSetChart.anchors : onRel ? relChartPts : onMax ? maxChartPts : onE1 ? e1ChartPts : topPts
   // A line needs two workouts. A range that holds fewer says so, instead of a lone dot or an empty box.
   const rangeTooShort = exRange !== 0 && chartPts.length < 2
   // The chart menu (stats redesign): the metrics were a segmented control of five or six options
@@ -812,11 +700,10 @@ export default function Stats() {
   const exOpts = [{ value: 'top', label: t('Top set') }]
   if (perSet) exOpts.push({ value: 'sets', label: t('Per set') })
   if (showE1) exOpts.push({ value: 'e1rm', label: t('Est. 1RM') })
-  if (showEff) exOpts.push({ value: 'effort', label: t('Effort') })
   if (showMax) exOpts.push({ value: 'max', label: t('Max reps') })
   if (relBoth) exOpts.push({ value: 'bw-e1rm', label: t('Bodyweight') + ' · ' + t('Est. 1RM') }, { value: 'bw-top', label: t('Bodyweight') + ' · ' + t('Top set') })
   else if (showRel) exOpts.push({ value: 'bodyweight', label: t('Bodyweight') })
-  const exMetricValue = onRel ? (relBoth ? 'bw-' + relUsed : 'bodyweight') : onMax ? 'max' : onEff ? 'effort' : onE1 ? 'e1rm' : onSets ? 'sets' : 'top'
+  const exMetricValue = onRel ? (relBoth ? 'bw-' + relUsed : 'bodyweight') : onMax ? 'max' : onE1 ? 'e1rm' : onSets ? 'sets' : 'top'
   const pickMetric = v => {
     if (v.startsWith('bw-')) { setRelBasis(v.slice(3)); setExMetric('bodyweight') } else setExMetric(v)
   }
@@ -839,15 +726,11 @@ export default function Stats() {
     return best || sets[0] || null
   }
 
-  const effortCard = effortOn && (hasEffort(S) || hasEstimableEffort(S))
   const timeCard = workouts.some(w => entryTimes(w).length)
-  // With Effort off the time per exercise moves to the end of Lifts, so no part is a lone card.
-  const hasEffortSect = effortCard || (effortOn && timeCard)
   const sections = [
     { value: 'overview', label: t('Overview') },
     ...(bodyOn ? [{ value: 'body', label: t('Body') }] : []),
     { value: 'lifts', label: t('Lifts') },
-    ...(hasEffortSect ? [{ value: 'effort', label: t('Effort') }] : []),
   ]
   const recent = [...workouts].reverse().slice(0, RECENT_ROWS)
   const wrapped = motivationOn ? wrappedYears(S).slice(0, 4) : []
@@ -972,16 +855,14 @@ export default function Stats() {
             ? <LineChart points={relChartPts} h={150} unit="% BW" />
             : onMax
             ? <LineChart points={maxChartPts} h={150} unit={t('reps')} />
-            : onEff
-            ? <LineChart points={effPts} h={150} unit={hd} color="var(--gold-ink)" invert={kind === 'rir'} yHint={{ hi: t('Harder') }} tickPrefix={hd + ' '} />
             : <LineChart points={chartPts} h={150} unit={exUnit} />}
         </div>
         {exLegend && <ChartLegend className="ex-legend" items={perSetChart.ns.map(n => ({ key: n, mark: 'dot', color: SET_COLORS[n - 1], label: t('Set {0}', n) }))} />}
         <div className="small ex-cap">
-          <span className="dim">{onSets ? (perSet.metric === 'reps' ? t('Reps in each working set, one line per set number') : t('Estimated 1RM of each working set, one line per set number')) : onRel ? (relUsed === 'top' ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')) : onMax ? t('Most reps in a Max set per workout') : onEff ? t('Average effort per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : repsOnly ? t('Most reps in a set per workout') : t('Best set weight per workout')}</span>
+          <span className="dim">{onSets ? (perSet.metric === 'reps' ? t('Reps in each working set, one line per set number') : t('Estimated 1RM of each working set, one line per set number')) : onRel ? (relUsed === 'top' ? t('Heaviest set as a share of body weight, per workout') : t('Estimated 1RM as a share of body weight, per workout')) : onMax ? t('Most reps in a Max set per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : repsOnly ? t('Most reps in a set per workout') : t('Best set weight per workout')}</span>
           {onRel ? <> · {t('Best:')}{' '}<b>{fmtNum(Math.max(0, ...relPts.map(p => p.y * 100)))} % BW</b></>
             : onMax ? <> · {t('Best:')}{' '}<b>{maxBest} {t('reps')}</b></>
-            : onEff || onSets ? '' : <> · {t('Best:')}{' '}<b>{fmtNum(onE1 ? e1Best.est : exBest)} {onE1 ? XS.unit : exUnit}</b></>}
+            : onSets ? '' : <> · {t('Best:')}{' '}<b>{fmtNum(onE1 ? e1Best.est : exBest)} {onE1 ? XS.unit : exUnit}</b></>}
         </div>
         {onRel && !rangeTooShort && (() => {
           const inRange = relPts.filter(p => p.t >= exFrom)
@@ -998,16 +879,11 @@ export default function Stats() {
         {onE1 && <div className="small dim ex-note">
           {t('Best estimate from {0} on {1}. An estimate, not a tested max.', fmtNum(e1Best.w) + ' ' + XS.unit + ' × ' + e1Best.r, fmtDate(e1Best.d, true))}
         </div>}
-        {!onEff && !onE1 && !onMax && !onSets && !onRel && showEff && <div className="small dim ex-note">
-          {t('A fuller dot means less left in the tank. The same weight at a lower {0} is progress the line alone doesn’t show.', hd)}
-        </div>}
         <div className="ex-days" data-ex-days>{exList.map((p, i) => {
           const top = topSetOf(p.sets)
-          const rir = top && effortOn ? rirOf(top) : null
           return <div key={i} className="ex-day" {...tappable(() => exerciseHistorySheet(curEx))}>
             <span className="ex-day-d">{fmtDate(p.d, true)}</span>
             <span className="ex-day-s">{top ? setLabel(curEx, strip(top), p.target, speedUnit) : ''}</span>
-            <span className="ex-day-e">{rir != null && <span className="ex-eff" style={{ '--m': 1 - Math.min(4, Math.max(0, rir)) / 4 }}>{hd} {fmtNum(toScale(kind, rir))}</span>}</span>
           </div>
         })}</div>
       </> : <div className="muted small">{t('Finish your first workout and your progress curves will show up here.')}</div>}
@@ -1015,14 +891,10 @@ export default function Stats() {
     {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && <MusclesCard S={S} planFocus={planFocus} />}
     {/* Beginner to Elite for the main lifts (lib/strength-level.js); hidden without a weigh-in. */}
     {workouts.length > 0 && on('strength') && <StrengthLevelsCard S={S} />}
-    {!effortOn && timeCard && <ExerciseTimeCard S={S} />}
+    {timeCard && <ExerciseTimeCard S={S} />}
     {!bodyOn && statsLinks}
     </section>
 
-    {hasEffortSect && <section className="stats-sect" id="stats-effort" data-stats-sect="effort" aria-labelledby="stats-h-effort">
-      <h2 className="stats-sect-h" id="stats-h-effort">{t('Effort')}</h2>
-    {effortCard && <EffortCard S={S} />}
-    {timeCard && <ExerciseTimeCard S={S} />}
-    </section>}
+
   </>
 }

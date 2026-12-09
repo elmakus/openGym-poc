@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { MONDAY, SUNDAY, weekStartOf, weekOrder, weekDayOffset, startOfWeek, weekKey, isoOf } from './format.js'
 import { streakWeeks } from './history.js'
 import { muscleBalanceWindow } from './muscles.js'
-import { effortWeeks } from './effort.js'
 
 // 2026-08-19 is a Wednesday. Its Monday-first week runs Mon 17th → Sun 23rd; its Sunday-first
 // week runs Sun 16th → Sat 22nd. Every case below is picked so the two disagree — a date that
@@ -133,20 +132,5 @@ describe('“this week” ranges follow the setting', () => {
     expect(muscleBalanceWindow(workouts, 7, Date.now(), WED).map(w => w.d)).toEqual([WED])
   })
 
-  it('the effort chart groups and positions its points by the same week', () => {
-    // Four rated sets: two on the Sunday, two on the Wednesday. Monday-first that is two
-    // points (one per week, each with its two rated sets); Sunday-first it is one point.
-    const set = r => ({ done: true, w: 60, r: 8, rir: r })
-    const workout = d => ({ d, start: new Date(d + 'T10:00:00').getTime(), entries: [{ id: '0025', sets: [set(2), set(3)] }] })
-    const S = { effort: 'rir', workouts: [workout('2026-08-16'), workout(WED)] }
 
-    const mon = effortWeeks({ ...S, weekStart: MONDAY }, 0)
-    expect(mon).toHaveLength(2)
-    expect(mon.map(p => isoOf(new Date(p.t)))).toEqual(['2026-08-10', '2026-08-17'])
-
-    const sun = effortWeeks({ ...S, weekStart: SUNDAY }, 0)
-    expect(sun).toHaveLength(1)
-    expect(isoOf(new Date(sun[0].t))).toBe('2026-08-16')
-    expect(sun[0].sets).toBe(4)
-  })
 })
