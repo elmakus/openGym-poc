@@ -31,8 +31,7 @@ ever sees the repo's 180 px media.
   APKs have none and keep what they have built in (Standard 180 px, Plus 240 px, HD 360 px).
 - **App Store:** built with Xcode 26 (the `macos-26` runner). Privacy manifest
   (`ios/App/App/PrivacyInfo.xcprivacy`): no tracking, no data collected. No non-exempt
-  encryption (`ITSAppUsesNonExemptEncryption = NO`, HTTPS only). The Coach asks before anything
-  is sent to an AI provider and names it (App Review Guideline 5.1.2(i), November 2025).
+  encryption (`ITSAppUsesNonExemptEncryption = NO`, HTTPS only).
 - **Both:** no account, no ads, no analytics in the app, and nothing to buy. On the iPhone,
   the APK and the web, Settings → About & updates links to Buy Me a Coffee, Ko-fi and GitHub
   Sponsors: plain links that open in the browser, unlock nothing, and never pop up on their own.
@@ -224,9 +223,7 @@ it from the tagged source). The changelog for a version is `changelogs/<versionC
      itself never asks for the microphone.
 
 **Data safety answers:** no data collected, no data shared. Data stays on the device; the
-optional sync goes to a server the user runs or picks themselves (not the developer's), and
-the optional Coach sends training data straight from the phone to the AI provider the user
-chose, with the user's own key, after asking. Encryption in transit: yes. Deletion: the data is
+optional sync goes to a server the user runs or picks themselves (not the developer's). Encryption in transit: yes. Deletion: the data is
 on the phone (Settings → Reset, or uninstall).
 
 ### App Store
@@ -249,8 +246,7 @@ on the phone (Settings → Reset, or uninstall).
      bundle id, certificate and profile can also be created through the API instead of the portal.
    - Keep all of it next to the Android keystore (`/root/.config/opengym/`, never in a repo).
 4. App Privacy: "Data Not Collected". Age rating: 4+. Category: Health & Fitness.
-5. Review notes: no sign-in needed ("Use on this device"). The Coach is optional and needs the
-   user's own AI provider key; give the reviewer a key with a small spending limit, or say so.
+5. Review notes: no sign-in needed ("Use on this device").
 6. What review sent back on v1.4.2, so it doesn't happen twice: no "free" in the subtitle (price
    words belong to the price field), and no "Not now" on a screen in front of a system permission
    dialog. The first-start permission screens have a single Continue that opens the iOS dialog,

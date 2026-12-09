@@ -850,7 +850,6 @@ export default {
   'Per side': 'Taraf başına',
   'You still log the total: {0} is {1} per side.': 'Toplamı kaydetmeye devam ediyorsun: {0}, taraf başına {1} demek.',
 
-  // --- AI Coach ---
   'Undo': 'Geri al',
   'Nothing to undo': 'Geri alınacak bir şey yok',
   'Back': 'Geri',
@@ -949,17 +948,11 @@ export default {
   'How the session went as a whole.': 'Antrenmanın genel olarak nasıl geçtiği.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'Rest-pause her zaman bu tekrar sayısında bir ısınma seti, ardından bir rest-pause çalışma seti olarak çalışılır. “Setler” burada kullanılmaz.',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(kaydedildi)',
-  'AI Coach': 'Yapay Zekâ Koçu',
   'API key': 'API anahtarı',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android, uygulamalardan gelen şifrelenmemiş http:// bağlantılarını engeller; bu yüzden bu telefon yalnızca bir https:// uç noktasına ulaşabilir. Önüne HTTPS koy (Tailscale ya da ters proxy) veya “Kendi openGym sunucumu kullan” seçeneğini seç: sunucun kendi ağındaki bir http:// modele ulaşabilir.',
-  'Endpoint': 'Uç nokta',
   'Model': 'Model',
-  'Provider': 'Sağlayıcı',
   'Loading the exercise catalogue…': 'Egzersiz kataloğu yükleniyor…',
 
-  // --- AI Coach chat ---
   'Almost there': 'Neredeyse bitti',
   'Avoid: {0}': 'Kaçınılacaklar: {0}',
   'Before we start': 'Başlamadan önce',
@@ -1429,7 +1422,6 @@ export default {
   'Teal': 'Turkuaz',
   'Yellow': 'Sarı',
   'Enter how long it took (at least 1 minute).': 'Ne kadar sürdüğünü gir (en az 1 dakika).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'Sunucuda bir şeyler ters gitti.',
   'Something went wrong on this phone.': 'Bu telefonda bir şeyler ters gitti.',
   'Coach week': 'Koç haftası',
@@ -1596,7 +1588,6 @@ export default {
   'Silent': 'Sessiz',
   'Everything': 'Hepsi',
   'Your server': 'Sunucun',
-  'Your API key': 'API anahtarın',
   'sec': 'sn',
   'Not on iPhone': 'iPhone’da yok',
   'iPhone only': 'Yalnızca iPhone’da',
@@ -2205,7 +2196,6 @@ export default {
   'Add it to “{1}”': '“{1}” rutinine ekle',
   'Add them to “{1}”': 'Hepsini “{1}” rutinine ekle',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Gelişmiş',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'Bu setten sonra dinlenme',

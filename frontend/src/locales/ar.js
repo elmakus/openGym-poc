@@ -828,11 +828,8 @@ export default {
   'Add {0}': 'إضافة {0}',
   'Reorder exercises': 'إعادة ترتيب التمارين',
   '(saved)': '(محفوظ)',
-  'AI Coach': 'مدرب الذكاء الاصطناعي',
   'API key': 'مفتاح API',
-  'Endpoint': 'نقطة النهاية',
   'Model': 'النموذج',
-  'Provider': 'المزود',
   'Loading the exercise catalogue…': 'جارٍ تحميل كتالوج التمارين…',
   'Almost there': 'أوشكنا على الانتهاء',
   'Avoid: {0}': 'تجنّب: {0}',
@@ -1234,7 +1231,6 @@ export default {
   // --- v1.3.9: the account id in Settings, an http:// Coach endpoint refused on the phone (#219) ---
   'Account ID': 'معرّف الحساب',
   'Account ID copied': 'تم نسخ معرّف الحساب',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'يحظر Android اتصالات http:// غير المشفرة من التطبيقات، لذا لا يستطيع هذا الهاتف الوصول إلا إلى نقطة نهاية https://. ضع HTTPS أمامها (Tailscale أو وكيل عكسي)، أو اختر «استخدام openGym المستضاف ذاتيًا»: يستطيع خادمك الوصول إلى نموذج عبر http:// على شبكته.',
   // --- v1.3.9: Structural Balance (!140) ---
   'Structural balance': 'التوازن البنيوي',
   'See which lift is holding back the rest.': 'اعرف أي رفعة تعيق البقية.',
@@ -1477,7 +1473,6 @@ export default {
   'Teal': 'أزرق مخضر',
   'Yellow': 'أصفر',
   'Enter how long it took (at least 1 minute).': 'أدخل المدة التي استغرقها (دقيقة واحدة على الأقل).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'حدث خطأ ما على الخادم.',
   'Something went wrong on this phone.': 'حدث خطأ ما على هذا الهاتف.',
   // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
@@ -1651,7 +1646,6 @@ export default {
   'Silent': 'صامت',
   'Everything': 'كل شيء',
   'Your server': 'خادمك',
-  'Your API key': 'مفتاح API الخاص بك',
   'sec': 'ث',
   'Not on iPhone': 'غير متاح على iPhone',
   'iPhone only': 'على iPhone فقط',
@@ -2260,7 +2254,6 @@ export default {
   'Add it to “{1}”': 'أضِفه إلى «{1}»',
   'Add them to “{1}”': 'أضِفها إلى «{1}»',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'متقدم',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'الراحة بعد هذه المجموعة',

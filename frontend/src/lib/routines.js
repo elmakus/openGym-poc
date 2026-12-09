@@ -28,10 +28,8 @@ export function copyRoutine(routine, suffix = 'Copy') {
  * (dayPlan) naming it goes too: left behind, the day still counts as overridden and wears a
  * "rescheduled" badge for good with no way to clear it.
  *
- * Plan's swipe, RoutineEdit's button and the Coach's remove-routine all delete through here, so
- * the next thing that learns to point at a routine is cleaned up in one place, not three.
- * Returns the dropped dayPlan entries ({ iso: id }), which the Coach records so a revert can put
- * them back.
+ * Plan's swipe and RoutineEdit's button both delete through here.
+ * Returns the dropped dayPlan entries ({ iso: id }).
  */
 export function deleteRoutine(s, id) {
   s.routines = s.routines.filter(r => r.id !== id)
@@ -115,8 +113,7 @@ export function restoreRoutine(s, snap) {
  * not 60 kg added to a push-up. The same goes for an assistance machine, where the number is
  * help rather than load: 40 kg off a pull-up is not 40 kg on a pulldown. There the weight goes
  * back to 0. The bodyweight, assisted and per-side flags describe the movement, not the
- * prescription, so they are dropped and the new exercise follows its own, the way the Coach's
- * swap does (lib/coach.js): a split squat's "per side" would split a back squat's reps into L/R.
+ * prescription, so they are dropped and the new exercise follows its own: a split squat's "per side" would split a back squat's reps into L/R.
  *
  * What is not carried is history. Progress belongs to a routine and an exercise together (#216),
  * so the new exercise starts on its own line — its own sessions in this routine, and until there

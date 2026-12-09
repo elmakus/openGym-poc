@@ -1009,7 +1009,6 @@ export default {
   'Camera permission is needed to scan. Enable it in Settings.': 'A beolvasáshoz kameraengedély szükséges. Engedélyezd a Beállításokban.',
   'Scanning is not available on this device.': 'A beolvasás nem érhető el ezen az eszközön.',
   'Could not start the scanner': 'A szkenner nem indítható el',
-  // --- AI Coach ---
   'Undo': 'Visszavonás',
   'Nothing to undo': 'Nincs mit visszavonni',
   'Coach': 'Edző',
@@ -1031,12 +1030,8 @@ export default {
   'Add {0}': '{0} hozzáadása',
   'Reorder exercises': 'Gyakorlatok átrendezése',
   '(saved)': '(mentve)',
-  'AI Coach': 'MI-edző',
   'API key': 'API-kulcs',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Az Android letiltja az appokból induló titkosítatlan http:// kapcsolatokat, ezért ez a telefon csak https:// végpontot ér el. Tegyél elé HTTPS-t (Tailscale vagy reverse proxy), vagy válaszd „A saját openGym-szerveremet használom” lehetőséget: a szervered a saját hálózatán elér egy http:// modellt is.',
-  'Endpoint': 'Végpont',
   'Model': 'Modell',
-  'Provider': 'Szolgáltató',
   'Loading the exercise catalogue…': 'Gyakorlattár betöltése…',
   'Almost there': 'Mindjárt kész',
   'Avoid: {0}': 'Kerülendő: {0}',
@@ -1432,7 +1427,6 @@ export default {
   'Teal': 'Türkiz',
   'Yellow': 'Sárga',
   'Enter how long it took (at least 1 minute).': 'Add meg, meddig tartott (legalább 1 perc).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'Hiba történt a szerveren.',
   'Something went wrong on this phone.': 'Hiba történt ezen a telefonon.',
   'Coach week': 'Edzői hét',
@@ -1599,7 +1593,6 @@ export default {
   'Silent': 'Néma',
   'Everything': 'Minden',
   'Your server': 'Saját szerver',
-  'Your API key': 'Saját API-kulcs',
   'sec': 'mp',
   'Not on iPhone': 'iPhone-on nem',
   'iPhone only': 'Csak iPhone-on',
@@ -2208,7 +2201,6 @@ export default {
   'Add it to “{1}”': 'Hozzáadás ehhez: „{1}”',
   'Add them to “{1}”': 'Mind hozzáadása ehhez: „{1}”',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Speciális',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'Pihenő e sorozat után',

@@ -285,8 +285,7 @@ server to ask and is unaffected.
 
 Until someone picks a language, it is worked out on each device and not saved with the profile:
 without `DEFAULT_LANG`, the same profile can show in German on one phone and in English on a
-laptop, and the Coach answers in whichever the app is showing. A scheduled review, which no app
-asks for, is written in `DEFAULT_LANG` when it is set.
+laptop.
 
 ### The activity log
 
@@ -388,7 +387,7 @@ to anyone; it is only a second name that points at the account, and the password
   so switching between the two does not get around the pause.
 - Only the owner (in Settings) and admins (the user list and the user's page in the admin
   dashboard) ever see the address. It is not written to the activity log (entries show it masked,
-  `a…@e…`) or the container log, is not part of what the Coach or plan sharing
+  `a…@e…`) or the container log, is not part of what plan sharing
   see, and is not in `/api/me`. It is stored in `db.json` as `email` on the user, lower-cased.
 - With `PASSWORD_LOGIN` off, the row and the field are hidden and the address is not used; it
   stays in `db.json` for when the flag comes back.
@@ -509,8 +508,7 @@ The web container sends a Content-Security-Policy that lets scripts run only fro
 (plus the app's one inline script, by its hash), so a script that found its way into a page does
 not run. The only frame it allows is YouTube's privacy-enhanced player (`www.youtube-nocookie.com`),
 for an exercise's video link once someone taps play; leave that in a policy of your own if you want
-those videos to play in the app. Requests the app makes itself stay open: the Coach on a device talks to whatever provider
-you chose, a LAN Ollama included. If your reverse proxy injects a script of its own (analytics,
+those videos to play in the app. Requests the app makes itself stay open. If your reverse proxy injects a script of its own (analytics,
 say), it gets blocked; give the `web` service a policy that allows it in `environment:`, or
 `CONTENT_SECURITY_POLICY=frame-ancestors 'none'` for the old, minimal header. The default is in
 `web/Dockerfile`.
@@ -651,7 +649,7 @@ location /gym/ {
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     client_max_body_size 48m;           # photos and videos of custom exercises
-    proxy_read_timeout 300s;            # a Coach request can take minutes
+    proxy_read_timeout 300s;            # allow slow server responses
 }
 ```
 
@@ -710,8 +708,7 @@ phone only** on (or for a server from before v1.4.4, whose `/api/config` does no
 `media.sets`) never reaches the server at all.
 The file is uploaded to this server and stored under
 `./data/uploads/<profile id>/`, named by its SHA-256. Only its owner can download it again — no
-admin route, no Coach, no
-share card, PDF or shared plan reads it. It is on by default, with these limits, all
+admin route, no share card, PDF or shared plan reads it. It is on by default, with these limits, all
 set in `.env`:
 
 | Variable | Default | Meaning |
@@ -795,7 +792,7 @@ else migrates them or removes them automatically.
 The retired AI Coach is not activated by this POC. An older archive may still hold its
 configuration or profile history. Treat old credentials as sensitive. The normal archive
 preserves existing data; no automatic migration or deletion is performed. Explicit account
-deletion removes the matching profile's retired server credential and job history files, not the instance configuration.
+deletion removes the matching profile's retired server credential and job history files, not the instance configuration. Older native installs may retain retired device-only keys and settings; this POC neither reads nor clears those files.
 
 ## 7. Notifications
 

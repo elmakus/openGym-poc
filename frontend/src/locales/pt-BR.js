@@ -523,7 +523,6 @@ export const PT_BR_OVERRIDES = {
   'How the session went as a whole.': 'Como foi o treino como um todo.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'O rest-pause sempre treina como uma série de aquecimento com essas repetições e depois uma série de trabalho rest-pause. “Séries” não é usado aqui.',
 
-  // --- AI Coach ---
   // pt-PT addresses the lifter as "tu"; Brazil says "você", and a few words differ outright
   // (ecrã → tela, anular → desfazer, controlos → controles, «» → “”).
   'Undo': 'Desfazer',
@@ -531,13 +530,8 @@ export const PT_BR_OVERRIDES = {
   'Controls': 'Controles',
   'Review': 'Revisar',
   'Your plan': 'Seu plano',
-  // --- AI Coach on the phone ---
-  'AI Coach': 'Treinador IA',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'O Android bloqueia conexões http:// não criptografadas feitas por aplicativos, então este celular só consegue acessar um endpoint https://. Coloque HTTPS na frente (Tailscale ou um proxy reverso), ou escolha “Usar meu openGym self-hosted”: seu servidor consegue acessar um modelo http:// na própria rede.',
-  'Provider': 'Provedor',
   'Loading the exercise catalogue…': 'Carregando o catálogo de exercícios…',
   '(saved)': '(salva)',
-  // --- AI Coach chat ---
   'Routines, exercises, sets and reps, your weekly schedule and progression settings.': 'Rotinas, exercícios, séries e repetições, seu horário semanal e as configurações de progressão.',
   'Pick one to continue.': 'Escolha uma para continuar.',
   'Your goal': 'Seu objetivo',
@@ -858,7 +852,6 @@ export const PT_BR_OVERRIDES = {
   'Teal': 'Turquesa',
   'Yellow': 'Amarelo',
   'Enter how long it took (at least 1 minute).': 'Informe quanto tempo levou (pelo menos 1 minuto).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'Algo deu errado no servidor.',
   'Something went wrong on this phone.': 'Algo deu errado neste celular.',
   // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
@@ -988,7 +981,6 @@ export const PT_BR_OVERRIDES = {
   'Vibrate on silent too': 'Vibrar também no silencioso',
   'Flash the screen': 'Piscar a tela',
   'Your server': 'Seu servidor',
-  'Your API key': 'Sua chave de API',
   'Android app only': 'Só no aplicativo Android',
   'Guest': 'Visitante',
   'Your data lives on this device. Sign in to sync.': 'Seus dados ficam neste dispositivo. Entre para sincronizar.',
@@ -1368,7 +1360,6 @@ export const PT_BR_OVERRIDES = {
   'Add it to “{1}”': 'Adicionar a “{1}”',
   'Add them to “{1}”': 'Adicionar todos a “{1}”',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Avançado',
   // --- custom measurement units (#699) ---
   "Measurement unit": "Unidade de medida",

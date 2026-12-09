@@ -932,7 +932,6 @@ export default {
   '{0} per side': 'প্রতি পাশে {0}',
   'Per side': 'প্রতি পাশে',
   'You still log the total: {0} is {1} per side.': 'আপনি তবুও মোট লগ করেন: {0} মানে প্রতি পাশে {1}।',
-  // --- AI Coach ---
   'Undo': 'ফিরিয়ে নিন',
   'Nothing to undo': 'ফিরিয়ে নেওয়ার কিছু নেই',
   'Back': 'ফিরে যান',
@@ -1025,16 +1024,10 @@ export default {
   'Edit session note': 'সেশন নোট সম্পাদনা করুন',
   'How the session went as a whole.': 'পুরো সেশনটি কেমন গেল।',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'রেস্ট-পজ সবসময় এই রেপ সংখ্যায় একটি ওয়ার্ম-আপ সেট, তারপর একটি রেস্ট-পজ ওয়ার্কিং সেট হিসেবে চলে। এখানে "সেট" ব্যবহার হয় না।',
-  // --- AI Coach on the phone ---
   '(saved)': '(সেভ করা)',
-  'AI Coach': 'AI কোচ',
   'API key': 'API কী',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android অ্যাপ থেকে এনক্রিপ্ট না করা http:// সংযোগ আটকে দেয়, তাই এই ফোন শুধু https:// এন্ডপয়েন্টে পৌঁছাতে পারে। এর সামনে HTTPS বসান (Tailscale বা রিভার্স প্রক্সি), অথবা “আমার সেলফ-হোস্টেড openGym ব্যবহার করুন” বেছে নিন: আপনার সার্ভার নিজের নেটওয়ার্কের http:// মডেলে পৌঁছাতে পারে।',
-  'Endpoint': 'এন্ডপয়েন্ট',
   'Model': 'মডেল',
-  'Provider': 'প্রদানকারী',
   'Loading the exercise catalogue…': 'ব্যায়ামের তালিকা লোড হচ্ছে…',
-  // --- AI Coach chat ---
   'Almost there': 'প্রায় হয়ে গেছে',
   'Avoid: {0}': 'এড়াবেন: {0}',
   'Before we start': 'শুরু করার আগে',
@@ -1492,7 +1485,6 @@ export default {
   'Teal': 'টিল',
   'Yellow': 'হলুদ',
   'Enter how long it took (at least 1 minute).': 'কত সময় লেগেছে লিখুন (অন্তত 1 মিনিট)।',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'সার্ভারে কিছু একটা ভুল হয়েছে।',
   'Something went wrong on this phone.': 'এই ফোনে কিছু একটা ভুল হয়েছে।',
   'Coach week': 'কোচের সপ্তাহ',
@@ -1653,7 +1645,6 @@ export default {
   'Silent': 'নীরব',
   'Everything': 'সবকিছু',
   'Your server': 'আপনার সার্ভার',
-  'Your API key': 'আপনার API কী',
   'sec': 'সে.',
   'Not on iPhone': 'iPhone-এ নয়',
   'iPhone only': 'শুধু iPhone',
@@ -2284,7 +2275,6 @@ export default {
   'Add it to “{1}”': '“{1}”-এ যোগ করুন',
   'Add them to “{1}”': 'সবগুলো “{1}”-এ যোগ করুন',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'উন্নত',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'এই সেটের পরে বিশ্রাম',

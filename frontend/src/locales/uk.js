@@ -659,7 +659,6 @@ export default {
   '{0} per side': '{0} на сторону',
   'You still log the total: {0} is {1} per side.': 'Ти й далі записуєш загальну кількість: {0} означає {1} на сторону.',
 
-  // --- AI Coach ---
   'Undo': 'Скасувати',
   'Nothing to undo': 'Скасовувати нема чого',
   'Back': 'Назад',
@@ -758,16 +757,11 @@ export default {
   'How the session went as a whole.': 'Як пройшло тренування загалом.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'Rest-pause завжди виконується як один розминковий підхід із цим числом повторень і один робочий підхід rest-pause. «Підходи» тут не використовуються.',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(збережено)',
-  'AI Coach': 'ШІ-тренер',
   'API key': 'API-ключ',
-  'Endpoint': 'Ендпоінт',
   'Model': 'Модель',
-  'Provider': 'Постачальник',
   'Loading the exercise catalogue…': 'Завантаження каталогу вправ…',
 
-  // --- AI Coach chat ---
   'Almost there': 'Майже готово',
   'Avoid: {0}': 'Уникати: {0}',
   'Before we start': 'Перш ніж почати',
@@ -1176,7 +1170,6 @@ export default {
   // --- v1.3.9: the account id in Settings, an http:// Coach endpoint refused on the phone (#219) ---
   'Account ID': 'ID акаунта',
   'Account ID copied': 'ID акаунта скопійовано',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android блокує незашифровані з’єднання http:// із застосунків, тож цей телефон може звертатися лише до ендпоінта https://. Постав перед ним HTTPS (Tailscale або зворотний проксі) або вибери «Використати мій власний openGym»: твій сервер може звертатися до моделі через http:// у своїй мережі.',
   // --- v1.3.9: Structural Balance (!140) ---
   'Structural balance': 'Структурний баланс',
   'See which lift is holding back the rest.': 'Подивись, яка вправа гальмує решту.',
@@ -1419,7 +1412,6 @@ export default {
   'Teal': 'Бірюзовий',
   'Yellow': 'Жовтий',
   'Enter how long it took (at least 1 minute).': 'Вкажи, скільки це тривало (щонайменше 1 хвилину).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'Щось пішло не так на сервері.',
   'Something went wrong on this phone.': 'Щось пішло не так на цьому телефоні.',
   // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
@@ -1593,7 +1585,6 @@ export default {
   'Silent': 'Без сигналу',
   'Everything': 'Усе',
   'Your server': 'Твій сервер',
-  'Your API key': 'Твій API-ключ',
   'sec': 'с',
   'Not on iPhone': 'Не на iPhone',
   'iPhone only': 'Лише на iPhone',
@@ -2202,7 +2193,6 @@ export default {
   'Add it to “{1}”': 'Додати до «{1}»',
   'Add them to “{1}”': { one: 'Додати до «{1}»', few: 'Додати всі до «{1}»', many: 'Додати всі до «{1}»' },
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Додатково',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'Відпочинок після цього підходу',

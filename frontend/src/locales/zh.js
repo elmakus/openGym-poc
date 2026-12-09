@@ -850,7 +850,6 @@ export default {
   'Per side': '每侧',
   'You still log the total: {0} is {1} per side.': '你记录的仍然是总数：{0} 表示每侧 {1} 次。',
 
-  // --- AI Coach ---
   'Undo': '撤销',
   'Nothing to undo': '没有可撤销的内容',
   'Back': '返回',
@@ -949,17 +948,11 @@ export default {
   'How the session went as a whole.': '这次训练整体感觉如何。',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'Rest-pause 始终按这个次数练一个热身组，再加一个 rest-pause 正式组。这里不使用“组数”。',
 
-  // --- AI Coach on the phone ---
   '(saved)': '（已保存）',
-  'AI Coach': 'AI 教练',
   'API key': 'API 密钥',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android 会阻止应用发起未加密的 http:// 连接，所以这部手机只能连接 https:// 端点。请在它前面加一层 HTTPS（Tailscale 或反向代理），或选择“使用我自托管的 openGym”：你的服务器可以访问它自己网络中的 http:// 模型。',
-  'Endpoint': '端点',
   'Model': '模型',
-  'Provider': '提供商',
   'Loading the exercise catalogue…': '正在加载动作库…',
 
-  // --- AI Coach chat ---
   'Almost there': '快完成了',
   'Avoid: {0}': '避免：{0}',
   'Before we start': '开始之前',
@@ -1429,7 +1422,6 @@ export default {
   'Teal': '青色',
   'Yellow': '黄色',
   'Enter how long it took (at least 1 minute).': '请输入用时（至少 1 分钟）。',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': '服务器出了点问题。',
   'Something went wrong on this phone.': '此手机上出了点问题。',
   'Coach week': '教练周',
@@ -1596,7 +1588,6 @@ export default {
   'Silent': '静音',
   'Everything': '全部',
   'Your server': '你的服务器',
-  'Your API key': '你的 API 密钥',
   'sec': '秒',
   'Not on iPhone': 'iPhone 不支持',
   'iPhone only': '仅限 iPhone',
@@ -2205,7 +2196,6 @@ export default {
   'Add it to “{1}”': '加入「{1}」',
   'Add them to “{1}”': '全部加入「{1}」',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': '高级',
   // --- one set's own rest (#609) ---
   'Rest after this set': '这一组后的休息',

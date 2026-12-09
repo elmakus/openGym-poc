@@ -868,7 +868,6 @@ export default {
   'Per side': 'Pro Seite',
   'You still log the total: {0} is {1} per side.': 'Du trägst weiterhin die Gesamtzahl ein: {0} sind {1} pro Seite.',
 
-  // --- AI Coach ---
   'Undo': 'Rückgängig',
   'Nothing to undo': 'Nichts rückgängig zu machen',
   'Back': 'Zurück',
@@ -967,17 +966,11 @@ export default {
   'How the session went as a whole.': 'Wie das Training insgesamt lief.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'Rest-Pause trainiert immer als ein Aufwärmsatz mit dieser Wiederholungszahl, dann ein Rest-Pause-Arbeitssatz. „Sätze“ wird hier nicht verwendet.',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(gespeichert)',
-  'AI Coach': 'KI-Coach',
   'API key': 'API-Schlüssel',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android blockiert unverschlüsselte http://-Verbindungen aus Apps, deshalb erreicht dieses Handy nur einen https://-Endpunkt. Stell HTTPS davor (Tailscale oder ein Reverse Proxy) oder wähle „Mein selbst gehostetes openGym nutzen“: Dein Server erreicht ein http://-Modell in seinem eigenen Netzwerk.',
-  'Endpoint': 'Endpunkt',
   'Model': 'Modell',
-  'Provider': 'Anbieter',
   'Loading the exercise catalogue…': 'Übungskatalog wird geladen…',
 
-  // --- AI Coach chat ---
   'Almost there': 'Fast geschafft',
   'Avoid: {0}': 'Vermeiden: {0}',
   'Before we start': 'Bevor wir loslegen',
@@ -1449,7 +1442,6 @@ export default {
   'Teal': 'Türkis',
   'Yellow': 'Gelb',
   'Enter how long it took (at least 1 minute).': 'Gib ein, wie lange es gedauert hat (mindestens 1 Minute).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'Auf dem Server ist etwas schiefgelaufen.',
   'Something went wrong on this phone.': 'Auf diesem Handy ist etwas schiefgelaufen.',
   'Coach week': 'Coach-Woche',
@@ -1616,7 +1608,6 @@ export default {
   'Silent': 'Lautlos',
   'Everything': 'Alles',
   'Your server': 'Dein Server',
-  'Your API key': 'Dein API-Schlüssel',
   'sec': 'Sek.',
   'Not on iPhone': 'Nicht auf dem iPhone',
   'iPhone only': 'Nur auf dem iPhone',
@@ -2225,7 +2216,6 @@ export default {
   'Add it to “{1}”': 'Zu „{1}“ hinzufügen',
   'Add them to “{1}”': 'Alle zu „{1}“ hinzufügen',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Erweitert',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'Pause nach diesem Satz',

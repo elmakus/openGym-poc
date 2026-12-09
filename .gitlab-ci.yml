@@ -4,7 +4,7 @@
 # (.github/workflows/mirror.yml), and this pipeline keeps it building and tested.
 #
 # What it does, in order:
-#   test        — frontend and api (Coach) suites on every branch, MR and tag, each with a
+#   test        — frontend and api suites on every branch, MR and tag, each with a
 #                 JUnit report (failures show up in the MR widget) and coverage; the frontend
 #                 job also measures the bundle and compares it with main's.
 #                 On a v* tag: release:preflight checks tag, package versions and CHANGELOG

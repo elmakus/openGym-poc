@@ -21,7 +21,6 @@ TRACK
 YOURS
 • Everything stays on your phone. Want sync? Connect your own openGym server.
 • Import from Strong, Hevy and FitNotes; export everything any time
-• Optional AI coach that drafts your week, with your own API key, and only after it asked you
 • Free and open source (AGPL), built in the open with the community
 
 ON ANDROID

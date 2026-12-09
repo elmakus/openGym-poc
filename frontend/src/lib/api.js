@@ -42,8 +42,7 @@ export { appBase }
 // (captive portal, half-open socket, a phone between two networks) never settles on its own, and
 // the store runs one push and one pull at a time: a single hung request used to hold every later
 // sync behind it, silently, for as long as the socket hung. A GET is small; a PUT carries the
-// whole profile over what may be a slow uplink. A caller that knows its request is slow on
-// purpose (the admin's provider test) passes its own `timeout`; 0 means none.
+// whole profile over what may be a slow uplink. A caller may pass its own `timeout`; 0 means none.
 const TIMEOUT_GET_MS = 20000
 const TIMEOUT_MS = 60000
 

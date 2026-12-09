@@ -842,7 +842,6 @@ export default {
   'Per side': '單側',
   'You still log the total: {0} is {1} per side.': '你輸入的依舊是總次數：{0} 代表每邊各 {1} 下。',
 
-  // --- AI Coach ---
   'Undo': '復原',
   'Nothing to undo': '沒有可復原的項目',
   'Back': '返回',
@@ -941,17 +940,11 @@ export default {
   'How the session went as a whole.': '這次訓練整體感受與狀況。',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': '休息暫停組（Rest-pause）固定先做一組此次數的熱身組，再做一組休息暫停正式組。這裡不使用「組數」。',
 
-  // --- AI Coach on the phone ---
   '(saved)': '（已儲存）',
-  'AI Coach': 'AI 教練',
   'API key': 'API 金鑰',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android 系統預設阻擋未加密的 http:// 連線，因此只能連線至 https:// 端點。請使用 HTTPS（例如透過 Tailscale 或反向代理），或者選擇「使用我自託管的 openGym」由伺服器在內網連線 http:// 模型。',
-  'Endpoint': '端點 API 位址',
   'Model': '模型',
-  'Provider': '服務商',
   'Loading the exercise catalogue…': '正在載入動作庫…',
 
-  // --- AI Coach chat ---
   'Almost there': '即將大功告成',
   'Avoid: {0}': '避免項目：{0}',
   'Before we start': '在開始之前',
@@ -1484,7 +1477,6 @@ export default {
   'The quieter three-beep sound from before 1.3.9, instead of the louder chime.': '使用 1.3.9 版之前較輕柔的三聲嗶聲，而不是較響亮的提示音。',
   'Workout options': '訓練選項',
   'That card was removed on another device': '這張卡片已在其他裝置上移除',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': '伺服器發生問題。',
   'Something went wrong on this phone.': '此手機上發生問題。',
   'Move out of the superset': '移出超級組',
@@ -1589,7 +1581,6 @@ export default {
   'Silent': '靜音',
   'Everything': '全部',
   'Your server': '你的伺服器',
-  'Your API key': '你的 API 金鑰',
   'sec': '秒',
   'Not on iPhone': 'iPhone 不支援',
   'iPhone only': '僅限 iPhone',
@@ -2198,7 +2189,6 @@ export default {
   'Add it to “{1}”': '加入「{1}」',
   'Add them to “{1}”': '全部加入「{1}」',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': '進階',
   // --- one set's own rest (#609) ---
   'Rest after this set': '這一組後的休息',

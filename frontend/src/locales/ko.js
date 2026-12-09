@@ -850,7 +850,6 @@ export default {
   'Per side': '한쪽당',
   'You still log the total: {0} is {1} per side.': '기록은 그대로 합계로 합니다: {0}회는 한쪽당 {1}회입니다.',
 
-  // --- AI Coach ---
   'Undo': '되돌리기',
   'Nothing to undo': '되돌릴 것이 없습니다',
   'Back': '뒤로',
@@ -949,17 +948,11 @@ export default {
   'How the session went as a whole.': '이번 운동이 전체적으로 어땠는지.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': '레스트포즈는 항상 이 횟수의 워밍업 세트 하나와 레스트포즈 작업 세트 하나로 진행돼요. 여기서는 ‘세트’를 사용하지 않아요.',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(저장됨)',
-  'AI Coach': 'AI 코치',
   'API key': 'API 키',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android는 앱의 암호화되지 않은 http:// 연결을 차단하므로 이 휴대폰은 https:// 엔드포인트에만 연결할 수 있습니다. 앞단에 HTTPS를 두거나(Tailscale 또는 리버스 프록시) “내 자체 호스팅 openGym 사용”을 선택하세요. 서버는 자체 네트워크의 http:// 모델에 연결할 수 있습니다.',
-  'Endpoint': '엔드포인트',
   'Model': '모델',
-  'Provider': '제공자',
   'Loading the exercise catalogue…': '운동 카탈로그 불러오는 중…',
 
-  // --- AI Coach chat ---
   'Almost there': '거의 다 됐어요',
   'Avoid: {0}': '피할 것: {0}',
   'Before we start': '시작하기 전에',
@@ -1429,7 +1422,6 @@ export default {
   'Teal': '청록',
   'Yellow': '노랑',
   'Enter how long it took (at least 1 minute).': '걸린 시간을 입력하세요(최소 1분).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': '서버에서 문제가 발생했습니다.',
   'Something went wrong on this phone.': '이 휴대폰에서 문제가 발생했습니다.',
   'Coach week': '코치 주간',
@@ -1596,7 +1588,6 @@ export default {
   'Silent': '무음',
   'Everything': '전체',
   'Your server': '내 서버',
-  'Your API key': '내 API 키',
   'sec': '초',
   'Not on iPhone': 'iPhone에서는 안 돼요',
   'iPhone only': 'iPhone 전용',
@@ -2205,7 +2196,6 @@ export default {
   'Add it to “{1}”': '“{1}”에 추가',
   'Add them to “{1}”': '모두 “{1}”에 추가',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': '고급',
   // --- one set's own rest (#609) ---
   'Rest after this set': '이 세트 후 휴식',

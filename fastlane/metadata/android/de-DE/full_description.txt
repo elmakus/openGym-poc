@@ -21,7 +21,6 @@ AUSWERTEN
 DEINS
 • Alles bleibt auf deinem Handy. Sync gewünscht? Verbinde deinen eigenen openGym-Server.
 • Import aus Strong, Hevy und FitNotes, Export jederzeit
-• Optionaler KI-Coach, der deine Woche entwirft, mit deinem eigenen API-Key und erst nachdem er gefragt hat
 • Gratis und Open Source (AGPL), offen entwickelt mit der Community
 
 AUF ANDROID

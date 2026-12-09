@@ -1017,7 +1017,6 @@ export default {
   'Camera permission is needed to scan. Enable it in Settings.': 'ต้องมีสิทธิ์กล้องเพื่อสแกน เปิดใช้งานในการตั้งค่า',
   'Scanning is not available on this device.': 'อุปกรณ์นี้ไม่รองรับการสแกน',
   'Could not start the scanner': 'ไม่สามารถเริ่มเครื่องสแกนได้',
-  // --- AI Coach ---
   'Undo': 'เลิกทำ',
   'Nothing to undo': 'ไม่มีอะไรให้เลิกทำ',
   'Coach': 'โค้ช',
@@ -1039,12 +1038,8 @@ export default {
   'Add {0}': 'เพิ่ม {0}',
   'Reorder exercises': 'จัดลำดับท่าใหม่',
   '(saved)': '(บันทึกแล้ว)',
-  'AI Coach': 'โค้ช AI',
   'API key': 'คีย์ API',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android บล็อกการเชื่อมต่อ http:// ที่ไม่เข้ารหัสจากแอป โทรศัพท์เครื่องนี้จึงเข้าถึงได้เฉพาะ endpoint แบบ https:// ให้วาง HTTPS ไว้ด้านหน้า (Tailscale หรือ reverse proxy) หรือเลือก “ใช้ openGym ที่ฉันโฮสต์เอง”: เซิร์ฟเวอร์ของคุณเข้าถึงโมเดล http:// ในเครือข่ายของตัวเองได้',
-  'Endpoint': 'ปลายทาง',
   'Model': 'โมเดล',
-  'Provider': 'ผู้ให้บริการ',
   'Loading the exercise catalogue…': 'กำลังโหลดคลังท่าออกกำลังกาย…',
   'Almost there': 'ใกล้เสร็จแล้ว',
   'Avoid: {0}': 'หลีกเลี่ยง: {0}',
@@ -1440,7 +1435,6 @@ export default {
   'Teal': 'เขียวน้ำทะเล',
   'Yellow': 'เหลือง',
   'Enter how long it took (at least 1 minute).': 'ใส่ระยะเวลาที่ใช้ (อย่างน้อย 1 นาที)',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
   'Something went wrong on the server.': 'มีบางอย่างผิดพลาดบนเซิร์ฟเวอร์',
   'Something went wrong on this phone.': 'มีบางอย่างผิดพลาดบนโทรศัพท์นี้',
   'Coach week': 'สัปดาห์ของโค้ช',
@@ -1607,7 +1601,6 @@ export default {
   'Silent': 'เงียบ',
   'Everything': 'ทั้งหมด',
   'Your server': 'เซิร์ฟเวอร์ของคุณ',
-  'Your API key': 'คีย์ API ของคุณ',
   'sec': 'วิ',
   'Not on iPhone': 'ใช้ไม่ได้บน iPhone',
   'iPhone only': 'เฉพาะ iPhone',
@@ -2216,7 +2209,6 @@ export default {
   'Add it to “{1}”': 'เพิ่มใน “{1}”',
   'Add them to “{1}”': 'เพิ่มทั้งหมดใน “{1}”',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'ขั้นสูง',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'พักหลังเซ็ตนี้',

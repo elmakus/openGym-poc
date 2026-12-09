@@ -32,10 +32,6 @@ flowchart LR
   API --> D
   I -- App Group snapshot --> WG
 
-  AI["AI provider<br/>(optional Coach)"]
-  API -.Coach jobs.-> AI
-  I -.on-device Coach.-> AI
-  A -.on-device Coach.-> AI
 ```
 
 The phone apps also work with no server at all. Then the phone is the account and the state lives
