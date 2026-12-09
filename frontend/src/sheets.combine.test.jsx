@@ -47,12 +47,11 @@ describe('beginWorkout with a routine-id list', () => {
     expect(a.entries.every(e => e.rid === 'strength')).toBe(true)
   })
 
-  it('an empty list is a freestyle session — no entries, no rid', () => {
-    act(() => beginWorkout([], null))
-    const a = useStore.getState().S.active
-    expect(a.routineIds).toEqual([])
-    expect(a.name).toBe('Freestyle')
-    expect(a.entries).toEqual([])
+  it('does not start a live workout without an existing routine', () => {
+    for (const ids of [[], null, ['gone']]) {
+      act(() => beginWorkout(ids, null))
+      expect(useStore.getState().S.active).toBeNull()
+    }
   })
 
   it('carries a merged excluded routine’s per-entry noProg', () => {
