@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { EXIDX, isCardio } from './exercises.js'
 import { buildSets, defaultConfig, exLine, modeOf, setLabel } from './history.js'
 import { modeForEntry } from './workout-model.js'
-import { repeatSessionEntries } from './session-repeat.js'
 
 // Issue #678: these countable movements used to open the running-style min/speed form.
 const JACKS = ['3094', '3224', '0501', '7555', '3108', '0264', '0610', '2465']
@@ -41,17 +40,6 @@ describe('jumping-jack logging', () => {
   it('honours an explicit mode even when old cardio fields remain', () => {
     expect(modeOf({ id: '3094', mode: 'reps', min: 5, speed: 8 })).toBe('reps')
     expect(modeOf({ id: '3094', mode: 'time', min: 5, speed: 8 })).toBe('time')
-  })
-
-  it.each([undefined, { sets: 1, min: 5, speed: 8 }])('can repeat an old cardio workout with target %j', target => {
-    const session = { id: 'old', d: '2026-09-01', entries: [{
-      id: '3094', target, sets: [{ min: 5, speed: 8, done: true }]
-    }] }
-    const before = structuredClone(session)
-    const { entries } = repeatSessionEntries({ ...empty, unit: 'kg' }, session)
-    expect(modeOf(entries[0].target)).toBe('cardio')
-    expect(entries[0].sets).toEqual([{ min: 5, speed: 8, done: false }])
-    expect(session).toEqual(before)
   })
 
   it('starts a new rep plan from its target after a previous cardio session', () => {

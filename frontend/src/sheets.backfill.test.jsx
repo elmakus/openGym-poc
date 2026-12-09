@@ -35,7 +35,7 @@ describe('log a past workout', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 7, 26, 21, 0))
     useUI.setState({ sheets: [], toasts: [] })
-    useStore.setState(s => ({ S: { ...s.S, active: null, routines: [], workouts: [{ id: 'old', d: todayISO(), start: 1, end: 2, name: 'Old', entries: [], prs: [] }] } }))
+    useStore.setState(s => ({ S: { ...s.S, active: null, routines: [{ id: 'r1', name: 'Push', ex: [{ id: '0025', sets: 3, reps: 10, weight: 20 }] }], workouts: [{ id: 'old', d: todayISO(), start: 1, end: 2, name: 'Old', entries: [], prs: [] }] } }))
     document.body.innerHTML = ''
   })
   afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }); vi.useRealTimers() })
@@ -47,6 +47,16 @@ describe('log a past workout', () => {
     logPastWorkoutSheet()
     expect(useUI.getState().sheets).toHaveLength(0)
     expect(toast).toHaveBeenCalledWith('Finish the current workout first.')
+  })
+
+  it('requires a routine before opening a new backfill', () => {
+    const toast = vi.fn()
+    useUI.setState({ toast })
+    useStore.setState(s => ({ S: { ...s.S, routines: [] } }))
+    logPastWorkoutSheet()
+    expect(useUI.getState().sheets).toHaveLength(0)
+    expect(useStore.getState().S.active).toBeNull()
+    expect(toast).toHaveBeenCalledWith('Build a plan first')
   })
 
   it('asks what to do when the day already has a workout', () => {
@@ -103,6 +113,7 @@ describe('log a past workout', () => {
     pickDate(host.querySelector('[data-datefield]'), '2020-01-02')
     act(() => { button(host, 'Continue').click() })
     const A = useStore.getState().S.active
+    expect(A.routineIds).toEqual(['r1'])
     expect(A.d).toBe('2020-01-02')
     expect(new Date(A.start).getHours()).toBe(18)
     expect(A.backfill).toEqual({ durationMin: 60, replaceId: null })

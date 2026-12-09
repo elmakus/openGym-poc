@@ -152,7 +152,7 @@ describe('logging a missed planned day', () => {
     logPastWorkoutSheet({ type: 'click', target: null })
     const host = mountTopSheet()
     expect(host.querySelector('[data-datefield]').value).toBe('2026-09-15')
-    expect(host.textContent).toContain('Freestyle')
+    expect(host.textContent).not.toContain('Freestyle')
   })
 })
 

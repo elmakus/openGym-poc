@@ -73,7 +73,6 @@ import { saveSessionAsRoutine, routineFromSession, routineAdditions, addToRoutin
 import { shareRoutineSheet } from './components/RoutineShare.jsx'
 import { youtubeSearchUrl } from './lib/youtube.js'
 import { openExternal } from './components/CustomMedia.jsx'
-import { repeatSessionEntries } from './lib/session-repeat.js'
 import { swapActiveExercise } from './lib/active-exercise-swap.js'
 import WarmupConfig from './components/WarmupConfig.jsx'
 import { warmupModeOf, ownRowsOf } from './lib/warmup-ramp.js'
@@ -3277,12 +3276,6 @@ function WorkoutDetail({ w, close }) {
       catch (error) { toast(t(error.message)) }
     }}>{t('Edit workout')}</Button>
     <div style={{ height: 8 }} />
-    {/* The same exercises again, today, as a new session (#58): the rows read what was logged
-        in this workout. The record itself stays as it is. */}
-    <Button icon="reset" disabled={!!st.active} onClick={() => {
-      flushNote()
-      repeatWorkout(w, close)
-    }}>{t('Repeat today')}</Button>
     <div style={{ height: 10 }} />
     {/* Everything else a past workout can do, once in a while each, behind one row (v1.4.4): it
         used to be eight more buttons down the sheet. */}
@@ -3459,33 +3452,6 @@ export function beginWorkout(routineIds, bw) {
   autoGymHere()
 }
 
-// "Repeat today" (#58): a saved workout's exercises as a new freestyle session dated today, each
-// seeded from what that workout logged (lib/session-repeat.js). The weigh-in asks first, the
-// way starting any workout does.
-export function repeatWorkout(w, close) {
-  const st = S()
-  if (st.active) { toast(t('Finish the current workout first.')); return }
-  const { entries, skipped } = repeatSessionEntries(st, w)
-  if (!entries.length) { toast(t('Nothing to repeat. Its exercises no longer exist.')); return }
-  const go = bw => {
-    if (S().active) { toast(t('Finish the current workout first.')); return }
-    update(s => {
-      s.active = {
-        id: uid(), d: todayISO(), start: Date.now(), routineIds: [],
-        name: w.name || t('Freestyle'), bw: bw || null, cur: 0, entries,
-        workoutView: ['list', 'compact'].includes(s.workoutView) ? s.workoutView : 'cards',
-      }
-    })
-    useUI.getState().stopRest()
-    if (close) closeThenNav(close, '/workout'); else navToWorkout()
-    autoGymHere()
-    if (skipped) toast(tn('{0} exercise no longer exists and was left out.', '{0} exercises no longer exist and were left out.', skipped))
-  }
-  if (st.weighIn === false) { go(null); return }
-  if (close) close()
-  bwSheet({ required: true, onDone: go })
-}
-
 /* ============================ log a past workout ============================ */
 // The same screen as a live session, pointed at another day. `backfill` on the active
 // session is what tells the workout screen to drop the clock and the rest timers, and tells
@@ -3500,10 +3466,9 @@ function LogPastWorkout({ initial, close }) {
   const [date, setDate] = useState(initial?.iso || isoOf(yesterday))
   const [time, setTime] = useState('18:00')
   const [dur, setDur] = useState(60)
-  const [routineId, setRoutineId] = useState(planned.length > 1 ? PLANNED_DAY : planned[0]?.id || '')
+  const [routineId, setRoutineId] = useState(planned.length > 1 ? PLANNED_DAY : planned[0]?.id || st.routines[0]?.id || '')
   const today = todayISO()
   const options = [
-    { value: '', label: t('Freestyle') },
     ...(planned.length > 1 ? [{ value: PLANNED_DAY, label: deriveSessionName(planned.map(r => r.name)) }] : []),
     ...st.routines.map(r => ({ value: r.id, label: r.name })),
   ]
@@ -3514,6 +3479,7 @@ function LogPastWorkout({ initial, close }) {
     beginBackfill({ iso: date, time, durationMin: Math.max(1, dur), routineIds, replaceId })
   }
   const submit = () => {
+    if (!options.some(o => o.value === routineId)) { toast(t('Build a plan first')); return }
     if (!date || date > today) { toast(t('Pick a day up to today')); return }
     if (!(dur >= 1)) { toast(t('Enter how long it took (at least 1 minute).')); return }
     if (dur > MAX_DURATION_MIN) { toast(t('That’s more than a day. Keep it to 24 hours or less.')); return }
@@ -3563,6 +3529,7 @@ function SameDayChoice({ iso, existing, onReplace, onAdd, close }) {
 // History's button hands this its click event; only a day from the plan counts as `initial`.
 export function logPastWorkoutSheet(initial) {
   if (S().active) { toast(t('Finish the current workout first.')); return }
+  if (!S().routines.length) { toast(t('Build a plan first')); return }
   const from = typeof initial?.iso === 'string' ? initial : null
   ui().openSheet(close => <LogPastWorkout initial={from} close={close} />)
 }
@@ -3576,11 +3543,12 @@ function beginBackfill({ iso, time, durationMin, routineIds, replaceId }) {
   const start = backfillStart(iso, time)
   const past = historyAsOf(st, { d: iso, start, replaceId })
   const { entries, routineIds: rids, routines } = buildCombinedEntries(past, routineIds || [])
+  if (!routines.length) { toast(t('Build a plan first')); return }
   update(s => {
     s.active = {
       id: uid(), d: iso, start,
       routineIds: rids,
-      name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
+      name: deriveSessionName(routines.map(r => r.name)),
       bw: null, cur: 0, entries,
       backfill: { durationMin, replaceId: replaceId || null },
       // Same layout snapshot as a live session (see beginWorkout).

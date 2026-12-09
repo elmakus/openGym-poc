@@ -194,16 +194,16 @@ describe('workout detail: time per exercise', () => {
 })
 
 // v1.4.4 (Discord, seals: "a lot of buttons and options, a huge list"): the sheet shows the
-// workout, the note, Edit and Repeat; the rest is one "Workout options" row away, each once.
+// workout, the note and Edit; the rest is one "Workout options" row away, each once.
 describe('workout detail: one options row instead of a column of buttons', () => {
-  it('shows Edit workout, Repeat today and Workout options, and the tour anchors it points at', () => {
+  it('shows Edit workout and Workout options, without Repeat today, and the tour anchors it points at', () => {
     const w = workout([{ id: lifts[0], target: { mode: 'reps' }, sets: [done(80, 5)] }])
     useStore.setState(s => ({ S: { ...s.S, workouts: [w] } }))
     workoutDetailSheet(w)
     const host = mountTopSheet()
     const buttons = [...host.querySelectorAll('button')].map(b => b.textContent.trim())
     expect(buttons).toContain('Edit workout')
-    expect(buttons).toContain('Repeat today')
+    expect(buttons).not.toContain('Repeat today')
     for (const label of ['Change date & time', 'Change duration', 'Save as routine', 'Copy as text', 'Share with a friend', 'Share as image', 'Save as PDF', 'Delete workout'])
       expect(host.textContent, label).not.toContain(label)
     for (const anchor of ['wd-edit', 'wd-note', 'wd-options']) expect(host.querySelector(`[data-tour="${anchor}"]`), anchor).toBeTruthy()
