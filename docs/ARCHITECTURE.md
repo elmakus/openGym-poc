@@ -6,8 +6,8 @@ A map of the code for people about to change it. For running an instance, read
 
 ## The big picture
 
-One React app runs everywhere: in a browser against your server, inside the Android and iPhone
-apps (Capacitor), and as the browser-only demo. The server is small on purpose: plain `node:http`,
+One React app runs in a browser against your server, inside the Android app (Capacitor), and
+as the browser-only demo. The server is small on purpose: plain `node:http`,
 JSON files on disk, passkeys for sign-in.
 
 ```mermaid
@@ -15,8 +15,6 @@ flowchart LR
   subgraph Devices
     B[Browser / PWA]
     A[Android app<br/>APK or Google Play]
-    I[iPhone app]
-    WG[Widgets and<br/>Live Activity]
   end
 
   subgraph Server["Your server (docker compose)"]
@@ -27,18 +25,12 @@ flowchart LR
 
   B -- HTTPS, cookie --> N
   A -- HTTPS, bearer token --> N
-  I -- HTTPS, bearer token --> N
   N -- /api --> API
   API --> D
-  I -- App Group snapshot --> WG
 
-  AI["AI provider<br/>(optional Coach)"]
-  API -.Coach jobs.-> AI
-  I -.on-device Coach.-> AI
-  A -.on-device Coach.-> AI
 ```
 
-The phone apps also work with no server at all. Then the phone is the account and the state lives
+The Android app also works with no server at all. Then the phone is the account and the state lives
 in a file in the app's private storage (MOBILE.md explains the modes).
 
 ## The repository
@@ -49,7 +41,7 @@ in a file in the app's private storage (MOBILE.md explains the modes).
 | `frontend/src/lib/` | Pure helpers, each with a `*.test.js` beside it: progression, 1RM, recovery, sync merge, imports, media, the native bridges |
 | `frontend/src/locales/` | One pack per language. The key is the English text, English itself has no pack |
 | `frontend/src/{instr,exercise-names,exercise-desc}/`, `lib/exercises-data.js` | Generated from `catalogue/` by `scripts/catalogue/build.mjs`. Don't edit by hand |
-| `frontend/android/`, `frontend/ios/` | The Capacitor shells and the native plugins (rest alarm, Health Connect, Apple Health, widgets, animation packs) |
+| `frontend/android/` | The Capacitor shell and native plugins (rest alarm, Health Connect, animation packs) |
 | `api/` | `server.js` (routes, sessions, storage), plus small modules split out so they can be tested alone: `media.js`, `sync-stamps.js`, `queue.js`, `nudge.js`, `rate-limit.js`, `durable.js`, `password.js`, `passkeys-store.js`, `device-link.js` |
 | `web/` | The nginx image: builds the frontend, adds `catalogue/media`, proxies `/api` |
 | `catalogue/` | The exercise database: one JSON per exercise, translations, the licensed 180 px media |
@@ -67,7 +59,7 @@ flowchart TB
   S --> L
   S -- "debounced push, pull, merge" --> API["lib/api.js<br/>the only fetch wrapper"]
   S -- "file mirror" --> M["lib/mobile.js<br/>Capacitor Filesystem"]
-  L -. "native bridges" .-> P["Capacitor plugins<br/>android/ and ios/"]
+  L -. "native bridges" .-> P["Capacitor plugins<br/>android/"]
 ```
 
 - **State.** `useStore.js` holds everything a profile owns (`S`): routines, workouts, weigh-ins,
@@ -145,39 +137,34 @@ decides where each size may go, and the build follows it:
 ```mermaid
 flowchart LR
   C["catalogue/media<br/>180 px stills + clips"] --> WEB["web image, demo, self-hosted"]
-  C --> CI["CI builds (iOS simulator, tests)"]
+  C --> CI["CI builds and tests"]
   Q["private quality folders<br/>240 to 1080 px<br/>(release machine only)"] --> APK["APK: built in"]
   Q --> AAB["Google Play: built in + Play asset packs"]
-  Q --> IPA["App Store: built in + Apple-hosted packs"]
 ```
 
 Nothing larger than 180 px is ever committed, served by a server, or uploaded to CI. The store
-packages are put together and signed on the release machine (`scripts/android/build-release.sh`,
-`scripts/ios/finish-ipa.sh`).
+packages upstream are put together and signed on the release machine (`scripts/android/build-release.sh`).
+This personal POC does not publish release packages.
 
-## Native extras (iPhone)
+## Native extras (Android)
 
-- **AirPods heart rate** (iOS 26, `PhoneWorkoutPlugin.swift`, `lib/phone-workout.js`): the iPhone runs
-  the workout session so AirPods Pro 3 measure heart rate, filling the per-set fields.
-- **Widgets and the Live Activity** (`ios/App/OpenGymWidgets`): the page writes a small snapshot to
-  the App Group (`lib/widgets.js` → `WidgetBridgePlugin.swift`), the widgets and voice shortcuts read it.
-  A tap opens an `opengym://` link the page routes (`lib/widget-links.js`).
-  Android Home Screen widgets are not part of this personal POC. Any former widget snapshot
-  in Android SharedPreferences is unused; this POC does not migrate or erase it.
-- **Animation packs** (`ios/App/AnimationPacksDownloader`, `AnimationPacksPlugin.swift`): the
-  sharper animation sizes as Apple-hosted Background Assets.
+- **Animation packs**: Play Asset Delivery for higher-quality animations in the Play build.
+- Launcher shortcuts remain available; Android Home Screen widgets are not part of this
+  personal POC. Former widget snapshots are unused, not migrated or erased.
+- Apple devices remain supported through the browser/PWA; native iOS is not built.
 
 ## CI and releases
 
 ```mermaid
 flowchart LR
-  PR[Pull request] --> T["GitHub Actions<br/>test.yml, catalogue.yml, ios.yml"]
+  PR[Pull request] --> T["GitHub Actions<br/>test.yml"]
   T --> MAIN[main]
   MAIN --> MIR["mirror.yml"] --> GL["GitLab mirror CI<br/>tests, image checks, scans, SBOMs"]
   MAIN --> PG["pages.yml<br/>demo"]
   REL[Published release] --> DP["docker-publish.yml<br/>GHCR images"]
-  RM["Release machine"] --> ART["APK, AAB, IPA<br/>signed locally"]
+  RM["Release machine"] --> ART["APK, AAB<br/>signed locally"]
 ```
 
-GitHub is the home of the project. GitLab is a fast-forward-only mirror. Release steps are in
-[APP_STORES.md](APP_STORES.md) and the [changelog](../CHANGELOG.md) format is described at its top.
+The diagram shows the upstream release process. In this personal POC only Tests and Dependabot
+workflows are active; publishing, mirroring and demo deployment are disabled. Upstream Android
+release steps are in [APP_STORES.md](APP_STORES.md).

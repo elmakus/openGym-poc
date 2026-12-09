@@ -7,11 +7,11 @@ Pick the part that matches what you're doing. If you just have a question, try t
 
 | Guide | Read it when |
 |---|---|
-| [FAQ](FAQ.md) | You have a quick question: iPhone, cost, where your data goes, AI, the exercise media |
+| [FAQ](FAQ.md) | You have a quick question: supported devices, cost, where your data goes, the exercise media |
 | [Modules](MODULES.md) | You want a leaner app (just training, or training and body), or wonder what switching a module off hides and keeps |
-| [Phone app](MOBILE.md) | You want the iPhone app or the Android APK, or to connect the app to your own server |
+| [Phone app](MOBILE.md) | You want the Android APK, or to connect the app to your own server |
 | [Importing data](DATA_IMPORTS.md) | You're coming from FitNotes, Strong, Hevy or Apple Health, or sharing a plan with someone |
-| [Integrations](INTEGRATIONS.md) | You want Apple Health, Health Connect, your watch or scale, or CSV import/export |
+| [Integrations](INTEGRATIONS.md) | You want Health Connect, imports or CSV export |
 
 The [live demo](https://opengym.ch/demo/) is the real app with example data, nothing
 to install.
@@ -36,7 +36,7 @@ All settings live in `.env`; [`.env.example`](../.env.example) explains each one
 |---|---|
 | [Contributing](../CONTRIBUTING.md) | Before your first pull request: setup, guidelines, what CI checks |
 | [Architecture](ARCHITECTURE.md) | You want the map: how the app, server, phones fit together, with diagrams |
-| [App stores and releases](APP_STORES.md) | You're shipping a release: the APK, Google Play and the App Store |
+| [App stores and releases](APP_STORES.md) | Upstream Android APK and Google Play release process |
 | [scripts/](../scripts/README.md) | You want to know which build script does what |
 | [CLAUDE.md](../CLAUDE.md) | The same project context in the form Claude Code sessions start from |
 | [HTTP API](API.md) | You're touching routes; the OpenAPI spec is the source of truth |
