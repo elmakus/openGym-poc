@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// v1.4.3 (#544, #127): reading heart rate and weigh-ins back from Health Connect / Apple Health.
+// v1.4.3 (#544, #127): reading heart rate and weigh-ins back from Health Connect.
 // The native plugin and the app's data directory are played in memory, the store by a plain
 // object and an `apply` that runs the change on it (as useStore's update does).
 const h = vi.hoisted(() => {
@@ -26,7 +26,7 @@ vi.mock('@capacitor/core', () => ({
     status: async () => ({ status: 'available', granted: false, read: { ...h.granted } }),
     requestPermissions: async arg => {
       h.calls.push(['request', arg])
-      return h.platform === 'ios' ? { granted: false } : { granted: false, read: { ...h.granted } }
+      return { granted: false, read: { ...h.granted } }
     },
     readHeartRate: async arg => {
       h.calls.push(['readHeartRate', arg])
@@ -112,8 +112,7 @@ describe('heart rate', () => {
     expect(reads('readHeartRate')).toHaveLength(2)
   })
 
-  it('never touches the Apple Watch’s own reading on the iPhone', async () => {
-    vi.resetModules(); h.platform = 'ios'; hs = await import('./health-sync.js')
+  it('preserves a historical watch reading when Health Connect has other readings', async () => {
     const watch = { avg: 111, max: 140 }
     S.workouts[0].entries[0].sets[0].hr = watch
     S.workouts[0].hr = { avg: 110, max: 140, src: 'watch', n: 600 }
@@ -174,21 +173,16 @@ describe('weigh-ins', () => {
     expect(S.bodyweight[0].ins.map(r => [r.id, r.w, r.src || null])).toEqual([['0', 82, null], [S.bodyweight[0].ins[1].id, 80.4, 'hc']])
   })
 
-  it('on the iPhone, where Apple Health never says whether reading is allowed, just reads', async () => {
-    vi.resetModules(); h.platform = 'ios'; hs = await import('./health-sync.js')
-    h.weights = [rec(2, 80.4)]
-    expect((await hs.enableRead('weight', getState, { apply })).ok).toBe(true)
-    expect(S.bodyweight[0].src).toBe('ah')
-  })
+
 })
 
 // Idea from #801 (antoni-heredia): Health Connect's history permission lets the first read of
 // weigh-ins go further back than the 30 days before the grant.
 describe('weigh-ins with the history permission', () => {
   const rec = (dAgo, kg) => ({ t: NOW - dAgo * 24 * 3600e3, kg, id: 'd' + dAgo, origin: 'com.withings.wiscale2', clientId: null })
-  const withHistory = async (granted, platform = 'android') => {
+  const withHistory = async (granted) => {
     vi.resetModules()
-    h.platform = platform
+    h.platform = 'android'
     h.granted = { heartRate: true, weight: true, history: granted }
     const core = await import('@capacitor/core')
     const hc = core.registerPlugin()
@@ -234,13 +228,9 @@ describe('weigh-ins with the history permission', () => {
     expect(file().readError).toBe(null)
   })
 
-  it('heart rate and the iPhone never ask for it', async () => {
+  it('heart rate never asks for history permission', async () => {
     await withHistory(true)
     await hs.enableRead('hr', getState, { apply })
     expect(h.calls[0]).toEqual(['request', { read: ['heartRate'], write: [] }])
-    await withHistory(true, 'ios')
-    h.calls = []
-    await hs.enableRead('weight', getState, { apply })
-    expect(h.calls[0]).toEqual(['request', { read: ['weight'], write: [] }])
   })
 })

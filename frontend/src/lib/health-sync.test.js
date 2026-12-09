@@ -31,7 +31,6 @@ vi.mock('@capacitor/core', () => ({
     remove: async arg => {
       h.calls.push(['remove', arg])
       if (h.removeFail) throw Object.assign(new Error('refused'), { code: h.removeFail })
-      return h.left ? { left: h.left } : undefined
     },
     openSettings: async () => {},
   }),
@@ -48,7 +47,7 @@ const file = () => JSON.parse(h.files.get('opengym-health.json') || 'null')
 let hs
 beforeEach(async () => {
   vi.resetModules()
-  h.files.clear(); h.calls = []; h.status = { status: 'available', granted: false }; h.grant = true; h.fail = null; h.removeFail = null; h.left = null; h.platform = 'android'; h.plugins = []
+  h.files.clear(); h.calls = []; h.status = { status: 'available', granted: false }; h.grant = true; h.fail = null; h.removeFail = null; h.platform = 'android'; h.plugins = []
   hs = await import('./health-sync.js')
 })
 
@@ -189,7 +188,7 @@ describe('deleting in openGym', () => {
     expect(removes()).toEqual([{ sessions: ['opengym-w-w1'], weights: ['opengym-bw-2026-09-17'] }])
   })
 
-  it('a refused removal is tried again on the next sync, and one Apple Health kept is not forgotten', async () => {
+  it('a refused removal is tried again on the next sync', async () => {
     await hs.enableHealth(state([workout('w1', 17), workout('w2', 18)]))
     const gone = { ...state([]), deleted: { workouts: { w1: at(21, 9), w2: at(21, 9) } } }
     h.removeFail = 'permission'
@@ -197,17 +196,11 @@ describe('deleting in openGym', () => {
     expect(file().error).toBe('permission')
     expect(Object.keys(file().written).sort()).toEqual(['opengym-w-w1', 'opengym-w-w2'])
     h.removeFail = null
-    h.left = ['opengym-w-w2']                                   // say the watch's copy stayed
     h.calls = []
     await hs.syncHealth(gone)
     expect(removes()).toEqual([{ sessions: ['opengym-w-w1', 'opengym-w-w2'], weights: [] }])
-    expect(Object.keys(file().written)).toEqual(['opengym-w-w2'])
-    expect(file().error).toBeNull()
-    h.left = null
-    h.calls = []
-    await hs.syncHealth(gone)
-    expect(removes()).toEqual([{ sessions: ['opengym-w-w2'], weights: [] }])
     expect(file().written).toEqual({})
+    expect(file().error).toBeNull()
   })
 })
 
@@ -229,30 +222,17 @@ describe('turning it off', () => {
   })
 })
 
-// The iPhone app: the same switch, the same records and file, through Apple Health
-// (AppleHealthPlugin.swift).
-describe('on the iPhone', () => {
-  beforeEach(async () => {
+describe('native platform boundary', () => {
+  it('does not register or call a health plugin on retired platforms', async () => {
     vi.resetModules()
     h.platform = 'ios'
     hs = await import('./health-sync.js')
-  })
-  it('talks to Apple Health and says which one it is', async () => {
-    expect(await hs.healthStatus()).toMatchObject({ status: 'available', platform: 'ios' })
-    expect(h.plugins).toEqual(['AppleHealth'])
-  })
-  it('writes the same records and preserves them when switched off', async () => {
-    await hs.enableHealth(state([workout('w1', 17)]))
-    expect(writes()[0].sessions.map(r => r.id)).toEqual(['opengym-w-w1'])
-    expect(file().on).toBe(true)
-    await hs.disableHealth({ removeWritten: false })
-    expect(file().on).toBe(false)
-    expect(Object.keys(file().written)).toContain('opengym-w-w1')
-  })
-  it('stays off when Apple Health permission was refused', async () => {
-    h.grant = false
-    expect(await hs.enableHealth(state([]))).toMatchObject({ ok: false, reason: 'denied' })
-    expect(writes()).toEqual([])
+    expect(await hs.healthStatus()).toEqual({ status: 'unsupported', granted: false, platform: null })
+    expect(await hs.enableHealth(state([]))).toEqual({ ok: false, reason: 'unsupported' })
+    expect(await hs.enableRead('hr')).toEqual({ ok: false, reason: 'unsupported' })
+    expect(h.plugins).toEqual([])
+    expect(h.calls).toEqual([])
+    expect(h.files.size).toBe(0)
   })
   it('uses Health Connect on Android', async () => {
     vi.resetModules()
