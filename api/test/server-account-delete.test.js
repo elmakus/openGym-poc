@@ -90,6 +90,32 @@ test('removes the account and everything attached to it, and ends the session', 
   assert.equal(h.stackFrames(), 0, `no stack traces:\n${h.log}`);
 });
 
+test('account deletion cleans only its retired integration data from an old archive', async t => {
+  const h = await startServer(t);
+  const dir = path.join(h.dataDir, 'integrations');
+  assert.equal(fs.existsSync(dir), false, 'normal startup creates no retired integration data');
+  fs.mkdirSync(dir);
+  const mine = path.join(dir, 'u-' + USER + '.json');
+  const other = path.join(dir, 'u-' + ADMIN + '.json');
+  fs.writeFileSync(mine, JSON.stringify({ v: 1, connections: [{ id: 'c1' }] }));
+  const otherConnection = JSON.stringify({ v: 1, connections: [{ id: 'c2' }] });
+  fs.writeFileSync(other, otherConnection);
+  const job = uid => ({ uid, key: 'webhook:' + uid + ':c1:workout.finished:fixture', payload: { fixture: uid } });
+  const outbox = path.join(dir, 'outbox.json');
+  const original = { jobs: [job(USER), job(ADMIN)], failed: [job(USER), job(ADMIN)],
+    done: { [job(USER).key]: 1, [job(ADMIN).key]: 2 } };
+  fs.writeFileSync(outbox, JSON.stringify(original));
+
+  const res = await h.del(USER, { name: 'Mallory', current: GOOD });
+  assert.equal(res.status, 200);
+  assert.equal(fs.existsSync(mine), false);
+  assert.equal(fs.readFileSync(other, 'utf8'), otherConnection);
+  assert.deepEqual(JSON.parse(fs.readFileSync(outbox, 'utf8')), {
+    jobs: [job(ADMIN)], failed: [job(ADMIN)], done: { [job(ADMIN).key]: 2 }
+  });
+  assert.equal(h.db().users[0].id, ADMIN);
+});
+
 test('needs the account name typed back', async t => {
   const h = await startServer(t);
   // Checked before the proof: a wrong name costs no password check, even with the right one.

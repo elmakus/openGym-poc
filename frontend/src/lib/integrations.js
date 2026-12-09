@@ -1,17 +1,9 @@
-// Settings → Integrations (v1.4.4): which cards the directory shows on this device, and what each
-// one says. Pure, so the rules ("Apple Health lives in the iPhone app", "webhooks need your own
-// server") are tested here and the page only draws them.
-//
-// The directory is meant to stay short: a card shows only where it can do something or where
-// knowing it exists helps (a phone-only user learns webhooks need a server). A server
-// integration the admin did not switch on is hidden from everyone but an admin, who is told how.
-//
+// Settings → Integrations: the phone health stores, imports, export and Coach.
 // Names of services are names, not translated. Everything else is an English key for t().
 
 export const CATEGORIES = [
   { id: 'health', title: 'Health & devices' },
   { id: 'training', title: 'Training apps' },
-  { id: 'automation', title: 'Automation' },
   { id: 'ai', title: 'AI & API' },
 ]
 
@@ -43,11 +35,6 @@ export const CARDS = [
     syncs: ['One row per set, plus body weight and measurements.', 'openGym can read it back in later.'],
   },
   {
-    id: 'webhook', cat: 'automation', name: 'Webhooks', translate: true, icon: 'webhook', tint: 'var(--indigo)',
-    desc: 'Tell Home Assistant, n8n or ntfy when you finish a workout.',
-    syncs: ['A signed JSON message when a workout is finished, a record falls or you weigh in.', 'Sent by your server, from whichever device you logged on.'],
-  },
-  {
     id: 'coach', cat: 'ai', name: 'AI Coach', translate: true, icon: 'sparkles', tint: 'var(--green)',
     desc: 'Plans and reviews from the model you pick.',
     syncs: ['Reads your plan and the last weeks of training when you ask.', 'Set up on its own page.'],
@@ -74,7 +61,6 @@ export const PILL = {
   off: 'Off',
   attention: 'Needs attention',
   device: 'Not available on this device',
-  server: 'Needs your server',
 }
 
 const healthOn = h => !!(h && (h.on || h.readHr || h.readWeight))
@@ -82,10 +68,9 @@ const healthTrouble = h => !!(h && ((h.on && h.error === 'permission') || (healt
 
 /**
  * What a card shows here, or null when it does not show at all.
- * ctx: { mobile, platform ('ios' | 'android' | null), user, demo, admin,
- *        health: { status, on, readHr, readWeight, error, readError } | null  (this phone's store)
- *        server: { providers: [id], connections: [..] } | null  (GET /api/integrations)
- *        offered: [provider ids] (config.integrations.providers), coach: bool, coachMode }
+ * ctx: { mobile, platform ('ios' | 'android' | null), user, demo,
+ *        health: { status, on, readHr, readWeight, error, readError } | null  (this phone's store),
+ *        coach, coachMode }
  * Answers { status: key of PILL | null, action: 'connect' | 'manage' | 'import' | 'export' | 'open' | null }.
  */
 export function cardState(id, ctx) {
@@ -108,15 +93,6 @@ export function cardState(id, ctx) {
       return ctx.demo && id === 'hevy' ? null : { status: null, action: 'import' }
     case 'csv':
       return { status: null, action: 'export' }
-    case 'webhook': {
-      if (ctx.demo || !ctx.user) return { status: 'server', action: null }
-      const offered = (ctx.offered || []).includes('webhook')
-      if (!offered) return ctx.admin ? { status: 'off', action: 'open' } : null
-      const mine = (ctx.server?.connections || []).filter(c => c.provider === 'webhook')
-      if (!mine.length) return { status: 'off', action: 'connect' }
-      if (mine.some(c => c.status === 'attention')) return { status: 'attention', action: 'manage' }
-      return mine.every(c => c.paused) ? { status: 'off', action: 'manage' } : { status: 'connected', action: 'manage' }
-    }
     case 'coach':
       if (ctx.mobile) return { status: ctx.coachMode ? 'connected' : 'off', action: ctx.coachMode ? 'manage' : 'connect' }
       return ctx.coach ? { status: 'connected', action: 'open' } : null
@@ -126,7 +102,7 @@ export function cardState(id, ctx) {
 }
 
 // The module (lib/modules.js) a card belongs to: with it off, the card is not in the directory.
-export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health', webhook: 'integrations', coach: 'coach' }
+export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health', coach: 'coach' }
 
 /** The directory for this device: categories with their visible cards, empty ones left out.
  *  `ctx.mod(id)` says whether a module is on (absent: all on). */
@@ -135,31 +111,4 @@ export function directory(ctx) {
     ...cat,
     cards: CARDS.filter(c => c.cat === cat.id && !(CARD_MODULE[c.id] && ctx.mod && !ctx.mod(CARD_MODULE[c.id]))).map(c => ({ ...c, state: cardState(c.id, ctx) })).filter(c => c.state),
   })).filter(cat => cat.cards.length)
-}
-
-// Webhook events, in the order the form offers them.
-export const WEBHOOK_EVENTS = [
-  { id: 'workout.finished', label: 'Workout finished' },
-  { id: 'workout.pr', label: 'New personal record' },
-  { id: 'weighin.logged', label: 'Weigh-in logged' },
-]
-
-/** The client's own check of a webhook URL before it asks the server, which has the last word. */
-/** What the person pasted, with https:// in front when it came without a scheme
- *  ("ha.example.com/api/webhook/x" is what a lot of tools show). Anything with a scheme of its own,
- *  right or wrong, is left for webhookUrlProblem to judge. */
-export function normalizeWebhookUrl(raw) {
-  const s = String(raw || '').trim()
-  if (!s || /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(s) || /\s/.test(s) || !/^[^/?#]+\.[^/?#]/.test(s) && !/^[^/?#]+:\d/.test(s)) return s
-  return 'https://' + s
-}
-
-export function webhookUrlProblem(raw, { lan = false } = {}) {
-  const s = String(raw || '').trim()
-  if (!s) return 'Paste the URL your tool gave you.'
-  let u
-  try { u = new URL(s) } catch { return 'That does not look like a URL.' }
-  if (u.protocol === 'https:') return null
-  if (u.protocol === 'http:' && lan) return null
-  return lan ? 'It has to start with https:// or http://.' : 'It has to start with https://.'
 }

@@ -15,7 +15,6 @@ export const moduleCopy = () => ({
   health: [t('Health'), t('Apple Health or Health Connect, heart rate and recovery tips.')],
   motivation: [t('Motivation'), t('Streaks, challenges, badges, recaps and your year in openGym.')],
   coach: [t('AI Coach'), t('Reviews your training and suggests changes. You still say yes or no.')],
-  integrations: [t('Integrations'), t('Tell Home Assistant, n8n or ntfy when you finish a workout.')],
   seasonal: [t('Seasonal themes'), t('Halloween, Christmas and the advent calendar. Spooky, festive, optional.')],
 })
 

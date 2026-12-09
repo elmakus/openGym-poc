@@ -10,7 +10,7 @@
 //     which had a switch of its own before (S.checkIn): until Modules decides, that one does.
 //   - Off hides the module's surfaces (cards, Stats parts, Settings pages and rows, search hits,
 //     notifications, widget fields) and pauses what it would send (health sync, the watch, the
-//     webhooks, scheduled Coach reviews). It never deletes anything: switched back on, it is all
+//     scheduled Coach reviews). It never deletes anything: switched back on, it is all
 //     there, and the paused syncs catch up.
 //   - The Coach reads the data whatever the modules say: hiding is about the
 //     screen, the data is the same (docs/MODULES.md).
@@ -42,8 +42,6 @@ export const MODULES = [
     desc: 'Streaks, challenges, badges, recaps and your year in openGym.' },
   { id: 'coach', group: 'extras', icon: 'sparkles', tint: 'var(--green)', title: 'AI Coach',
     desc: 'Reviews your training and suggests changes. You still say yes or no.' },
-  { id: 'integrations', group: 'extras', icon: 'webhook', tint: 'var(--indigo)', title: 'Integrations',
-    desc: 'Tell Home Assistant, n8n or ntfy when you finish a workout.' },
   { id: 'seasonal', group: 'extras', icon: 'pumpkin', tint: 'var(--orange)', title: 'Seasonal themes',
     desc: 'Halloween, Christmas and the advent calendar. Spooky, festive, optional.' },
 ]

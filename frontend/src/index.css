@@ -2955,10 +2955,6 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .intg-h>span{min-width:0;overflow-wrap:anywhere}
 .intg-h .icn{flex:none;color:var(--acc-ink)}
 .intg-lead{margin:0 0 14px;font-size:var(--fs-subhead);line-height:1.45;color:var(--label-2);text-wrap:pretty}
-.intg-line{font-size:var(--fs-subhead);line-height:1.35}
-.intg-url{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-caption);color:var(--label-2);overflow-wrap:anywhere}
-.intg-secret{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-subhead);padding:12px 14px;margin-bottom:14px;
-  background:var(--surface);border-radius:var(--r-sm);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .intg-btns{display:flex;flex-direction:column;gap:8px}
 .intg-note{text-align:center;line-height:1.4;font-size:var(--fs-footnote);color:var(--label-dim);margin:4px 0 0}
 /* What a card does: lines to read, a check in the green ink before each, no tile. */
@@ -2968,26 +2964,10 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .intg-does .icn{flex:none;font-size:17px;margin-top:1px;color:var(--green-ink);--icon-stroke:2.2}
 /* The sheets' quiet actions: one grouped list, glyphs in the accent ink (as the routine editor's,
    P4). The destructive one comes last, apart, red. */
-.intg-acts{margin-bottom:22px}
-.intg-acts .lrow+.lrow::before{inset-inline-start:46px}
 .intg-end{margin-top:22px}
 .intg-act-i{flex:none;font-size:var(--fs-title3);color:var(--acc-ink)}
 .intg-end .intg-act-i{color:var(--red)}
-.intg-hook .lrow-m{min-width:0}
-/* the URL and the state: side by side when they fit, the pill flush under the URL when not */
-.intg-hook .lrow-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.intg-hook .lrow-s .intg-pill{margin:0}
-.intg-log .lrow-t{display:flex;align-items:center;gap:8px}
-.intg-log-i{flex:none;font-size:17px}
-.intg-log .ok .intg-log-i{color:var(--green-ink)}
-.intg-log .bad .intg-log-i{color:var(--orange-ink)}
-.intg-log .lrow-s{padding-inline-start:25px}
 .intg-facts .lrow-t{font-weight:600;font-size:var(--fs-subhead)}
-/* The add form: a label you can see over each field, the problem right under the URL. */
-.intg-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.intg-label{font-size:var(--fs-footnote);font-weight:500;color:var(--label-2);padding-inline:4px}
-.intg-problem{color:var(--red-ink);font-size:var(--fs-footnote);line-height:var(--lh-small);padding-inline:4px}
-.intg-field .field[aria-invalid="true"]{box-shadow:inset 0 0 0 1.5px var(--red-ink)}
 @media (max-width:360px){.intg-open{gap:10px;padding-inline:12px}.intg-act{margin-inline-end:10px;padding-inline:8px}}
 
 /* ----------------------------------------------------------- RTL (Arabic) -- */

@@ -39,8 +39,6 @@ import { effectiveRoutineId } from './queue.js';
 import { stampPut } from './sync-stamps.js';
 import { atomicWrite as durableWrite } from './durable.js';
 import { ipv6Groups, guardedLookup, pushEndpointError, MAX_PUSH_ENDPOINT } from './net-guard.js';
-import { createIntegrations } from './integrations/index.js';
-import { integrationRoutes } from './integrations/routes.js';
 import { excusedOn, nudgeFor, nudgeWindowOpen, toneOf } from './nudge.js';
 import { wrappedPushYear, wrappedSummary, wrappedPushOwed, wrappedPush } from './wrapped.js';
 
@@ -122,9 +120,6 @@ const lock = f => { try { fs.chmodSync(path.join(DATA, f), 0o600); } catch { /* 
 const secretFile = path.join(DATA, 'secret');
 if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
 const SECRET = fs.readFileSync(secretFile, 'utf8').trim();
-// Integrations (integrations/, docs/INTEGRATIONS.md): off unless INTEGRATIONS names some. Their
-// connections live in DATA_DIR/integrations/, sealed with a key derived from SECRET.
-const integrations = createIntegrations({ dataDir: DATA, secret: SECRET, version: '1' });
 
 const dbFile = path.join(DATA, 'db.json');
 // Every account, passkey and invite. Only a missing file starts empty: an unreadable one (a write
@@ -1331,6 +1326,31 @@ async function removeEmail(req, res, user, body) {
   json(res, 200, { ok: true, email: null });
 }
 
+// Archives from older versions may contain retired outgoing-integration data. It is
+// never opened for delivery, but an explicit account deletion must still remove its share.
+function removeRetiredIntegrationData(uid) {
+  const dir = path.join(DATA, 'integrations');
+  const safeUid = String(uid).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  try { fs.unlinkSync(path.join(dir, 'u-' + safeUid + '.json')); }
+  catch (e) { if (e.code !== 'ENOENT') console.error('retired connection cleanup', e.code || e.name); }
+
+  const file = path.join(dir, 'outbox.json');
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!doc || !Array.isArray(doc.jobs) || !Array.isArray(doc.failed) ||
+        !doc.done || typeof doc.done !== 'object' || Array.isArray(doc.done)) {
+      throw new Error('invalid retired outbox');
+    }
+    const jobs = doc.jobs.filter(j => j?.uid !== uid);
+    const failed = doc.failed.filter(j => j?.uid !== uid);
+    const done = Object.fromEntries(Object.entries(doc.done).filter(([k]) => !k.startsWith('webhook:' + uid + ':')));
+    if (jobs.length !== doc.jobs.length || failed.length !== doc.failed.length ||
+        Object.keys(done).length !== Object.keys(doc.done).length) {
+      atomicWrite(file, JSON.stringify({ ...doc, jobs, failed, done }), 0o600);
+    }
+  } catch (e) { if (e.code !== 'ENOENT') console.error('retired outbox cleanup', e.code || e.name); }
+}
+
 // Everything of an account, gone for good: the user record, their passkeys, push subscriptions,
 // device links and live presence, and outside db.json their training history, any Coach
 // credential and their photos and videos. The admin's delete and the account's own both end here.
@@ -1348,8 +1368,7 @@ function removeAccount(u) {
   try { coachConfig.clearProfileAuth(u.id); } catch { /* nothing stored */ }
   // Their photos and videos — the one place a profile's folder under uploads/ is removed.
   try { MEDIA.removeUser(u.id); } catch (e) { console.error('media: could not remove uploads of', u.id, e.message); }
-  // Their integrations: connections, sealed secrets and anything still waiting to be sent.
-  try { integrations.removeUser(u.id); } catch (e) { console.error('integrations: could not remove', u.id, e.message); }
+  removeRetiredIntegrationData(u.id);
   saveDb();
 }
 
@@ -2111,10 +2130,7 @@ const routes = {
       // Public like the two flags above: the caps are not a secret, and the absence of the
       // block is how the app knows this server does not take photos and videos at all.
       ...(MEDIA_ON ? { media: mediaConfig(MEDIA_LIMITS) } : {}),
-      ...(readSession(req) ? { coach: coachConfig.publicConfig() } : {}),
-      // Which integrations this server offers (only to a session, like the Coach block). Absent
-      // with INTEGRATIONS unset, which is how the app knows to show the server cards as off.
-      ...(readSession(req) && integrations.publicConfig() ? { integrations: integrations.publicConfig() } : {})
+      ...(readSession(req) ? { coach: coachConfig.publicConfig() } : {})
     });
   },
 
@@ -2620,9 +2636,6 @@ const routes = {
     if (MEDIA_ON) {
       try { MEDIA.noteState(user.id, body.state); } catch (e) { console.error('media noteState', e); }
     }
-    // A finished workout, a record or a weigh-in the profile's integrations asked to hear about:
-    // queued for delivery (integrations/outbox.js), never sent from inside this request.
-    try { integrations.onStateWrite(user.id, cur, body.state); } catch (e) { console.error('integrations onStateWrite', e); }
     json(res, 200, { ok: true, ts: body.state._ts || null, rev: curRev + 1, wid: body.state._wid });
   },
 
@@ -2974,11 +2987,6 @@ const routes = {
   // a cycle. Every one of them is inert while the feature is unconfigured.
   ...coachRoutes({ json, readBody, readSession, requireAdmin }),
 
-  /* ---------- integrations ---------- */
-  // integrations/routes.js, handed the same helpers. With INTEGRATIONS unset they answer an empty
-  // list (GET) or 404 "off", so the routes exist on every server and the app can tell.
-  ...integrationRoutes({ json, readBody, readSession, hub: integrations, audit }),
-
   /* ---------- photos & videos ---------- */
   // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature
   // answers, and the client already treats that as "this server does not store them".
@@ -3000,7 +3008,6 @@ coachJobs.setProposalHook((uid, pending) => {
     tag: 'coach-proposal', url: '#/coach'
   });
 });
-integrations.start();
 startCadence({ users: () => db.users.filter(u => !u.disabled), userNow, skip: uid => !stateSummary(uid)?.consent });
 startWarmup();
 

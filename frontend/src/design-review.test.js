@@ -135,11 +135,10 @@ describe('1.4.5 features pass', () => {
 // built before the redesign, on its tokens.
 describe('Integrations pass', () => {
   const intg = [...css.matchAll(/(\.intg-[^{]*)\{([^}]*)\}/g)]
-  it('has its rules', () => expect(intg.length).toBeGreaterThan(25))
-  it('pills and the problem line use the inks, with a plain colour before each color-mix', () => {
+  it('has its rules', () => expect(intg.length).toBeGreaterThan(15))
+  it('pills use the inks, with a plain colour before each color-mix', () => {
     expect(rule('.intg-pill.connected')).toMatch(/background:rgba\([^)]+\);background:color-mix\([^;]+;color:var\(--green-ink\)/)
     expect(rule('.intg-pill.attention')).toMatch(/background:rgba\([^)]+\);background:color-mix\([^;]+;color:var\(--orange-ink\)/)
-    expect(rule('.intg-problem')).toMatch(/color:var\(--red-ink\)/)
     // words never in the bare system colours; a glyph (3:1 is its bar) may match its red row's text
     for (const [sel, decls] of intg.map(m => [m[1], m[2]])) if (!/-i$/.test(sel.trim())) expect(decls, sel).not.toMatch(/(^|;)color:var\(--(green|orange|red|acc)\)/)
   })
