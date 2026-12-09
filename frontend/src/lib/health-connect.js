@@ -15,13 +15,12 @@ const LB_PER_KG = 2.2046226218
 // Health Connect refuses a title or notes over 1000 characters (ExerciseSessionRecord).
 export const TEXT_MAX = 1000
 
-// The session type Health Connect (and Apple Health) files a workout under. A workout with any
+// The session type Health Connect files a workout under. A workout with any
 // strength work in it is strength training: ten minutes on the treadmill before the squats do not
 // make it a walk. One that is all cardio takes the type of what was done when the catalogue says
 // (the machine, else the move's name: a run, a row, burpees and jacks as HIIT), stretching at the
 // end of a run leaves it a run, and cardio of two kinds is mixed cardio (#799).
-// The native side maps each name to its ExerciseSessionRecord.EXERCISE_TYPE_* constant, and to an
-// HKWorkoutActivityType on the iPhone and the watch (AppleHealthPlugin, WorkoutManager).
+// The native side maps each name to its ExerciseSessionRecord.EXERCISE_TYPE_* constant.
 const CARDIO_TYPES = {
   '3666': 'walking',                // walking on incline treadmill
   '0685': 'running', '0684': 'running', '3656': 'running',
@@ -80,15 +79,6 @@ function typeOf(entries) {
 /** The type of a finished workout, from the exercises with something done in them. */
 export function sessionType(w) {
   return typeOf((w?.entries || []).filter(e => (e.sets || []).some(hasCompletedWork)))
-}
-
-/**
- * The type a workout is set to be, before anything is done (the watch's workout session, #799).
- * Null for one with nothing in it yet: the watch keeps its strength training then.
- */
-export function plannedType(entries) {
-  const planned = (entries || []).filter(e => e && e.id != null)
-  return planned.length ? typeOf(planned) : null
 }
 
 const clip = s => (s.length > TEXT_MAX ? s.slice(0, TEXT_MAX - 1) + '…' : s)

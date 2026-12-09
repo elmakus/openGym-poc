@@ -18,8 +18,6 @@ import { setSystemBarsLight } from './lib/system-bars.js'
 import { initBackButton } from './lib/back.js'
 import { installEdgeSwipeBack, BACK_PREVIEW_EVENT } from './lib/edge-swipe-back.js'
 import { pageMotion } from './lib/page-motion.js'
-import { startPhoneWorkout, patchSetHr } from './lib/phone-workout.js'
-import { stampWorkout } from './lib/sync-merge.js'
 import { startWidgetLinks } from './lib/widget-links.js'
 import { todayRoutineIds } from './lib/voice.js'
 import { useWakeLock } from './lib/wakelock.js'
@@ -417,18 +415,6 @@ export default function App() {
   }, [])
   // iOS: swipe from the left edge for the page's own back button (lib/edge-swipe-back.js)
   useEffect(() => installEdgeSwipeBack(), [])
-  // iPhone app on iOS 26+: the phone's own workout session measures heart rate (#818).
-  useEffect(() => {
-    if (!MOBILE) return
-    let stop = null, gone = false
-    startPhoneWorkout({
-      useStore, useUI,
-      apply: patches => useStore.getState().update(s => {
-        for (const { where, fields } of patches) patchSetHr(s, where, fields, stampWorkout)
-      }),
-    }).then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
-    return () => { gone = true; stop?.() }
-  }, [])
   // Android launcher shortcuts open the corresponding screen (lib/widget-links.js).
   useEffect(() => {
     if (!MOBILE) return

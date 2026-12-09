@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { EXIDX } from './exercises.js'
-import { exerciseType, goneIds, healthRecords, planSync, plannedType, recordKey, sessionRecord, sessionType, SESSION_TYPES, TEXT_MAX, weightRecord, writtenIds } from './health-connect.js'
+import { exerciseType, goneIds, healthRecords, planSync, recordKey, sessionRecord, sessionType, SESSION_TYPES, TEXT_MAX, weightRecord, writtenIds } from './health-connect.js'
 
 // #200: what the Android app writes to Health Connect, worked out from the state alone.
 const nameOf = e => ({ '0025': 'barbell bench press', '3666': 'walking on incline treadmill', '2138': 'stationary bike run v. 3' })[e.id] || e.id
@@ -78,25 +78,11 @@ describe('sessionType', () => {
 // Each name has its own type on the native side; a name it does not know is filed as "other".
 describe('the native tables', () => {
   const src = f => readFileSync(new URL(f, import.meta.url), 'utf8')
-  it('Apple Health knows every type', () => {
-    const s = src('../../ios/App/App/AppleHealthPlugin.swift')
-    for (const name of SESSION_TYPES) expect(s).toContain(`"${name}": .`)
-  })
   it('Health Connect knows every type it has a constant for', () => {
     const s = src('../../android/app/src/main/java/ch/duartesantos/opengym/HealthConnectPlugin.java')
     for (const name of SESSION_TYPES.filter(n => !['jump_rope', 'mixed_cardio', 'other_workout'].includes(n))) {
       expect(s).toContain(`case "${name}": return`)
     }
-  })
-})
-
-describe('plannedType', () => {
-  it('types a planned session before any set is done, for the phone (#799)', () => {
-    const plan = id => ({ id, target: { mode: 'cardio', min: 30 }, sets: [{ min: 30, speed: 10, done: false }] })
-    expect(plannedType([plan('0685')])).toBe('running')
-    expect(plannedType([plan('0685'), { id: '0025', target: { mode: 'reps' }, sets: [{ w: 60, r: 8 }] }])).toBe('strength_training')
-    expect(plannedType([])).toBeNull()
-    expect(plannedType(undefined)).toBeNull()
   })
 })
 
