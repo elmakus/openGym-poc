@@ -62,7 +62,6 @@ import { isWarmupRow, isFailureSet, toggleFailure, isDropSet, isRestPauseSet, dr
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
 import { nextOpenSet, workoutKeyAction } from '../lib/workout-keys.js'
 import { MUSCLE_NAME } from '../lib/muscles.js'
-import FocusView from './FocusView.jsx'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { entryDbLoad, bellsIn, ownedWeightsFor, stepOwned } from '../lib/dumbbells.js'
 import { sessionGymView, gymsOf, activeGym, gymLabel, switchGym, reRoundOpenSets } from '../lib/gym-inventory.js'
@@ -1103,9 +1102,8 @@ function ActiveWorkout() {
   // auto-advance share one path. Unknown/absent values read as cards, keeping every
   // pre-existing profile (and a session started before this field) as it was.
   const requestedView = A.workoutView || S.workoutView
-  const workoutView = ['list', 'compact', 'focus'].includes(requestedView) ? requestedView : 'cards'
+  const workoutView = ['list', 'compact'].includes(requestedView) ? requestedView : 'cards'
   const listMode = workoutView === 'list' || workoutView === 'compact'
-  const focusMode = workoutView === 'focus'
   const dense = workoutView === 'compact'
   // A superset's heading: its own name and rest between rounds when it has them (#292).
   const ssTitle = u => {
@@ -1119,9 +1117,9 @@ function ActiveWorkout() {
   // The session's own choice (the Layout menu) wins over the saved one (Settings → Workout), the
   // way the layout itself does, so someone who always wants it switches it on once.
   const collapseOn = listMode && !!(A.collapseCompleted ?? S.collapseCompleted)
-  // Cards and Focus: Prev, Next and the swipe jump over finished exercises (#523).
+  // Cards: Prev, Next and the swipe jump over finished exercises (#523).
   const skipDone = !listMode && S.skipCompleted === true
-  // Cards and Focus: when the rest after a timed exercise's last set runs out, the next exercise
+  // Cards: when the rest after a timed exercise's last set runs out, the next exercise
   // comes up on its own (#532, lib/supersetFlow.js advanceAfterTimedRest). Once per rest.
   useEffect(() => {
     const readyRest = useUI.getState().timer
@@ -1152,7 +1150,6 @@ function ActiveWorkout() {
   // distinct, while each rendered set index identifies the existing row within that entry.
   const exRefs = useRef(new Map())
   const setRefs = useRef(new Map())
-  const focusPointerEpoch = useRef(0)
   const bindExRef = (entry, el) => {
     if (el) exRefs.current.set(entry, el)
     else {
@@ -1430,11 +1427,9 @@ function ActiveWorkout() {
   // The set-number menu's Remove and the swipe both go through deleteActiveSet, Undo and all.
   const removeSetAt = (idx, i) => deleteActiveSet(idx, i, { editing })
   const pairAt = (first, second) => update(s => {
-    if (focusMode) focusPointerEpoch.current++
     s.active.entries = pairAdjacent(s.active.entries, first, second)
   })
   const unpairAt = idx => update(s => {
-    if (focusMode) focusPointerEpoch.current++
     s.active.entries = unpairSuperset(s.active.entries, idx)
   })
   const onPairPrev = !isSuperset && cur > 0 ? () => pairAt(cur - 1, cur) : null
@@ -1450,7 +1445,6 @@ function ActiveWorkout() {
     // Invalidate an old timed callback before indexes shift. A running rest is not cancelled:
     // it belongs to an exercise (timer.forIdx), and that exercise only changes position.
     ui.stopWork()
-    focusPointerEpoch.current++
     update(s => {
       const moved = (member ? moveActiveWorkoutEntry : moveActiveWorkoutUnit)(s.active, at, direction)
       if (!moved) return
@@ -1550,14 +1544,12 @@ function ActiveWorkout() {
   // exercise-level actions (swap, move, remove) address the entry itself, so the "more" menu of
   // a superset member acts on that member, not on whatever the marker happens to point at.
   const swapExercise = idx => {
-    if (focusMode) focusPointerEpoch.current++
     swapActiveWorkoutExercise(idx)
   }
   const blockProps = idx => ({
     editing,
     onSwap: () => swapExercise(idx),
     onSwapBackup: id => {
-      if (focusMode) focusPointerEpoch.current++
       swapActiveWorkoutToBackup(idx, id)
     },
     onMoveUp: () => moveUnitAt(idx, -1, true),
@@ -1566,8 +1558,8 @@ function ActiveWorkout() {
     canMoveDown: canMoveActiveWorkoutEntry(A, idx, 1),
     onRemoveExercise: () => confirmRemoveExercise(idx),
     busy: working,
-    onToggle: (i, onFocusProgress) => checkedToggle(idx, i, undefined, { onFocusProgress }),
-    onToggleSide: (i, side, onFocusProgress) => checkedToggle(idx, i, side, { onFocusProgress }),
+    onToggle: i => checkedToggle(idx, i),
+    onToggleSide: (i, side) => checkedToggle(idx, i, side),
     onField: (i, f, v) => setField(idx, i, f, v),
     onMutateSet: (i, fn) => mutEntry(idx, entry => { entry.sets[i] = fn(entry.sets[i]) }),
     onAddSet: () => addSet(idx),
@@ -1579,17 +1571,11 @@ function ActiveWorkout() {
       ? () => workoutCoachSheet(idx) : null,
     onRemoveSetAt: i => removeSetAt(idx, i),
     onCopySetAt: i => copyActiveSet(idx, i),
-    onStartTimed: (i, onFocusProgress) => startTimed(idx, i, onFocusProgress),
+    onStartTimed: i => startTimed(idx, i),
     onProgressionSettings: editing ? null : () => openProgressionSettings(idx),
     onRest: editing ? null : () => openExerciseRest(idx),
     onNoProg: routineKeepsOut(A.entries[idx]) ? null : on => setNoProg(idx, on),
     routineUpdate: routineUpdateFor(idx),
-  })
-  const selectFocusEntry = idx => update(s => { if (s.active) s.active.cur = idx })
-  const advanceFocusUnit = () => update(s => {
-    if (!s.active) return
-    const next = nextUnfinishedUnit(s.active.entries, supersetUnits(s.active.entries), s.active.cur)
-    if (next) s.active.cur = next[0]
   })
   const navigateUnit = direction => {
     const targetFor = active => {
@@ -1597,7 +1583,7 @@ function ActiveWorkout() {
       if (active.cur < 0 || active.cur >= active.entries.length) return null
       const freshUnits = supersetUnits(active.entries)
       const freshUnitIdx = freshUnits.findIndex(candidate => candidate.includes(active.cur))
-      // Cards and Focus may jump over finished exercises (Settings, "Skip completed exercises").
+      // Cards may jump over finished exercises (Settings, "Skip completed exercises").
       return freshUnitIdx < 0 ? null : freshUnits[stepUnitIndex(active.entries, freshUnits, freshUnitIdx, direction, skipDone)]?.[0] ?? null
     }
     if (targetFor(useStore.getState().S.active) == null) return
@@ -1618,7 +1604,7 @@ function ActiveWorkout() {
   const focusUnit = firstIdx => update(s => {
     if (!s.active) return
     s.active.cur = firstIdx
-    if (!workoutControls(s).exerciseButtons && (s.workoutView || 'cards') === 'cards') s.active.workoutView = 'cards'
+    if (!workoutControls(s).exerciseButtons && !['list', 'compact'].includes(s.workoutView)) s.active.workoutView = 'cards'
   })
   // The header ⋮ re-lays-out the running session without touching the saved default
   // (Settings → During a workout → Workout view). It writes s.active.workoutView, which the
@@ -1628,7 +1614,6 @@ function ActiveWorkout() {
     cards: t('Cards'),
     list: t('List'),
     compact: t('Compact'),
-    focus: t('Focus'),
   }
   const openLayoutMenu = () => menuSheet({
     title: t('Layout'),
@@ -1636,7 +1621,6 @@ function ActiveWorkout() {
       { icon: 'layout', label: t('Cards'), on: workoutView === 'cards', onClick: () => setWorkoutView('cards') },
       { icon: 'list', label: t('List'), on: workoutView === 'list', onClick: () => setWorkoutView('list') },
       { icon: 'compact', label: t('Compact'), on: workoutView === 'compact', onClick: () => setWorkoutView('compact') },
-      { icon: 'target', label: t('Focus'), on: workoutView === 'focus', onClick: () => setWorkoutView('focus') },
       listMode && { icon: 'minimize', label: t('Collapse completed exercises'),
         sub: t('Keep the current exercise open'), on: collapseOn,
         onClick: () => update(s => { if (s.active) s.active.collapseCompleted = !collapseOn }) },
@@ -1673,7 +1657,6 @@ function ActiveWorkout() {
     // target when progression is off, while progression-enabled sessions keep their path.
     const seed = freestyle ? freestyleConfig(sessionHistory(S), { id: ex.id, ...pickedExerciseConfig(ex.id) }) : null
     const commit = cfg => {
-      if (focusMode) focusPointerEpoch.current++
       update(s => {
         // A planned session builds the exercise the way its routine would (prescription, reps
         // source, target); freestyle reproduces what you did last time (buildSessionEntry).
@@ -1848,7 +1831,7 @@ function ActiveWorkout() {
 
   // Remove a whole exercise from the session. The confirmation always asks first; in a
   // superset it asks WHICH exercise of the group to remove.
-  const removeExercise = idx => { focusPointerEpoch.current++; removeActiveExercise(idx) }
+  const removeExercise = idx => removeActiveExercise(idx)
   const confirmRemoveExercise = idx => {
     const e = A.entries[idx]
     if (!e) return
@@ -1883,7 +1866,7 @@ function ActiveWorkout() {
   // checks the set off through the normal path, so rest, supersets and the finish prompt all
   // behave exactly as they do for a reps set.
   // `startedAt`/`auto`: a hold the chain started by itself when its count-in ended (lib/auto-holds.js).
-  const startTimed = (idx, i, onFocusProgress, { startedAt = null } = {}) => {
+  const startTimed = (idx, i, { startedAt = null } = {}) => {
     if (editing) return
     const e = A.entries[idx]
     // This tap may be the only one before the hold's countdown beeps (a timed first exercise):
@@ -1900,13 +1883,13 @@ function ActiveWorkout() {
     // A hold of an exercise whose holds run themselves gets the chain's controls on its bar, also
     // when it was started by hand: after it the chain carries on by itself.
     const auto = autoHoldsFor(useStore.getState().S, e.target)
-    useUI.getState().startWork(plan, exerciseNameText(exOr(e.id)), holdDone(owner, plan, onFocusProgress), { idx, i, id: e.id }, { startedAt, auto })
+    useUI.getState().startWork(plan, exerciseNameText(exOr(e.id)), holdDone(owner, plan), { idx, i, id: e.id }, { startedAt, auto })
     // After startWork: a hold it displaced has already written its seconds to its own row.
     holdAt = { owner, idx, i }
   }
   // What a hold hands back to its row: on its end, its Done, or a rest displacing it. Also bound
   // again to a hold restored after a reload (useUI.bindWork, below).
-  const holdDone = (owner, plan, onFocusProgress) => (elapsed, { abandoned = false, chimed = false, endedAt = null } = {}) => {
+  const holdDone = (owner, plan) => (elapsed, { abandoned = false, chimed = false, endedAt = null } = {}) => {
     const { idx } = owner
     // The row may have moved while the hold ran (a set copied or removed above it): write to
     // where it is now. holdAt is that place (deleteActiveSet, copyActiveSet).
@@ -1927,7 +1910,7 @@ function ActiveWorkout() {
     }
     mutEntry(idx, en => { en.sets[i].sec = elapsed; delete en.sets[i].planSec })
     const restBefore = useUI.getState().timer
-    if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i, undefined, { quiet: chimed, onFocusProgress })
+    if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i, undefined, { quiet: chimed })
     // Holds that run themselves (lib/auto-holds.js). A hold that ran out while the phone was locked
     // is heard of late: its set is logged at the time it ended and its rest started then, so the
     // rest is as far along as it would have been. With no rest after it, the next hold counts in.
@@ -1950,7 +1933,7 @@ function ActiveWorkout() {
     const en = live?.entries?.[owner.idx]
     // Only the set it counted in for, while it is still that one and still open.
     if (!en || en.id !== owner.id || !en.sets?.[owner.i] || en.sets[owner.i].done || useUI.getState().work) return
-    startTimed(owner.idx, owner.i, undefined, { startedAt })
+    startTimed(owner.idx, owner.i, { startedAt })
   }
   useEffect(() => useUI.getState().bindAuto?.({
     peek: () => {
@@ -1979,7 +1962,7 @@ function ActiveWorkout() {
   // `quiet`: the hold that ticks this set has just ended with the chime and its buzz pattern
   // (store/useUI.js). The tick's own beep would sound over the chime's first note and clip it,
   // and its short buzz would cut the pattern off: a new vibrate call replaces the running one.
-  const toggle = (idx, i, side, { quiet = false, onFocusProgress } = {}) => {
+  const toggle = (idx, i, side, { quiet = false } = {}) => {
     // Ticking a set ends the typing in that row: drop the keyboard before the rest timer, the
     // effort sheet or the next exercise moves in. WebKit keeps the input focused across the
     // button tap, and a focused input with its keyboard gone is what leaves the tab bar
@@ -2098,19 +2081,17 @@ function ActiveWorkout() {
       if (freshUnitDone) stopRest()
       if (!freshUnit || freshUnit.length <= 1) {
         if (restAfterSet({ unitDone: freshUnitDone, lastUnit: freshWorkoutDone })) startRest(restAfter, idx, { forSet: i })
-        onFocusProgress?.({ unitDone: freshUnitDone })
         return
       }
 
       const step = supersetFlowStep(fresh.entries, freshUnit, idx)
-      if (!step) { onFocusProgress?.({ unitDone: freshUnitDone }); return }
+      if (!step) return
       if (step.unitDone) {
         if (nextUnit?.length) startRest(restAfter, idx, { forSet: i })
       } else {
         if (step.nextIdx != null) update(s => { if (s.active) s.active.cur = step.nextIdx })
         if (step.roundDone) startRest(restAfter, idx, { forSet: i })
       }
-      onFocusProgress?.({ unitDone: freshUnitDone })
     }
   }
   // A tap that ticks a set whose weight or reps look mistyped (300 for 30, 8 for 80; see
@@ -2247,7 +2228,7 @@ function ActiveWorkout() {
     const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollIntoView(glide && !still ? { block: 'start', behavior: 'smooth' } : { block: 'start' })
   }
-  // A tap on a chip at the top (#323). Cards and Focus show one unit, so the chip makes it the one
+  // A tap on a chip at the top (#323). Cards show one unit, so the chip makes it the one
   // on screen: the marker moves because you asked it to, never on its own. The list already shows
   // every unit, so there the chip scrolls to it and lights up, and "Current" stays where it was,
   // the same as scrolling there by hand; the frame wait is the one opening the list uses (above).
@@ -2509,12 +2490,7 @@ function ActiveWorkout() {
             onPairNext={adjacent[0] < A.entries.length - 1 ? () => pairAt(adjacent[0], adjacent[0] + 1) : null}
             {...blockProps(adjacent[0])} />
         }}>
-      {focusMode ? (
-        <FocusView entryIdx={cur} unit={unit}
-          onSelectEntry={selectFocusEntry} onAdvanceUnit={advanceFocusUnit} pointerEpoch={focusPointerEpoch.current}
-          onPairPrev={onPairPrev} onPairNext={onPairNext} onUnpair={() => unpairAt(cur)}
-          {...blockProps(cur)} />
-      ) : isSuperset ? (
+      {isSuperset ? (
         <div className="ss-card">
           <div className="ss-hd" style={{ justifyContent: 'space-between' }}>
             <span className="row" style={{ gap: 5 }}><Icon name="link" />{ssTitle(unit)}</span>

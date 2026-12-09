@@ -2344,7 +2344,7 @@ export default {
   'Nothing to add in weight here: it goes up in reps, then sets.': 'Ingen vikt att lägga på här: det ökar i reps, sedan i set.',
 
   // --- #523 skip completed ---
-  'In Cards and Focus, Prev and Next hop over a finished exercise.': 'I Kort och Fokus hoppar Föreg. och Nästa över en klar övning.',
+  'In Cards, Prev and Next hop over a finished exercise.': 'I Kort hoppar Föreg. och Nästa över en klar övning.',
   'Skip completed exercises': 'Hoppa över klara övningar',
 
   // --- #551 device link from the phone ---

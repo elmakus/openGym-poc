@@ -475,7 +475,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   }
   const on = id => isOn(S, id)
   const mode = scheduleModeOf(S)
-  const layout = ['list', 'compact', 'focus'].includes(S.workoutView) ? S.workoutView : 'cards'
+  const layout = ['list', 'compact'].includes(S.workoutView) ? S.workoutView : 'cards'
   const layoutLabel = { cards: t('Cards'), list: t('List'), compact: t('Compact') }[layout]
   const activeProfile = (S.equipProfiles || []).find(p => p.id === S.activeEquipId)
   const themeLabel = { dark: t('Dark'), light: t('Light'), system: t('System') }[S.theme || 'dark'] || t('Dark')
@@ -603,7 +603,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             unknown values read as cards. The workout's ⋯ menu can override it for one session. */}
         <Row icon="layout" iconTint="var(--blue)" title={t('Layout')}>
           <Segmented className="seg-inline"
-            options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }, { value: 'focus', label: t('Focus') }]}
+            options={[{ value: 'cards', label: t('Cards') }, { value: 'list', label: t('List') }, { value: 'compact', label: t('Compact') }]}
             value={layout} onChange={v => update(s => { s.workoutView = v })} />
         </Row>
         {/* The saved side of the Layout menu's "Collapse completed exercises" (#241): on here, every
@@ -614,10 +614,10 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <Switch aria-label={t('Collapse completed exercises')} checked={!!S.collapseCompleted}
             onChange={v => update(s => { s.collapseCompleted = v; if (s.active) delete s.active.collapseCompleted })} />
         </Row>
-        {/* Its counterpart for Cards and Focus (#523): Prev, Next and the swipe jump over an
+        {/* Its counterpart for Cards (#523): Prev, Next and the swipe jump over an
             exercise whose every set is done. */}
         <Row icon="skipForward" iconTint="var(--teal)" title={t('Skip completed exercises')}
-          subtitle={t('In Cards and Focus, Prev and Next hop over a finished exercise.')}>
+          subtitle={t('In Cards, Prev and Next hop over a finished exercise.')}>
           <Switch aria-label={t('Skip completed exercises')} checked={S.skipCompleted === true}
             onChange={v => update(s => { if (v) s.skipCompleted = true; else delete s.skipCompleted })} />
         </Row>

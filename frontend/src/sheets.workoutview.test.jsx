@@ -37,9 +37,15 @@ describe('workout view is snapshot onto the active session', () => {
   afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
   it('beginWorkout copies the current default onto s.active', () => {
+    useStore.setState(s => ({ S: { ...s.S, workoutView: 'compact' } }))
+    act(() => beginWorkout(null, null))
+    expect(useStore.getState().S.active.workoutView).toBe('compact')
+  })
+
+  it('beginWorkout falls back to cards for a retired Focus default', () => {
     useStore.setState(s => ({ S: { ...s.S, workoutView: 'focus' } }))
     act(() => beginWorkout(null, null))
-    expect(useStore.getState().S.active.workoutView).toBe('focus')
+    expect(useStore.getState().S.active.workoutView).toBe('cards')
   })
 
   it('beginWorkout falls back to cards when the default is unset', () => {
@@ -56,11 +62,11 @@ describe('workout view is snapshot onto the active session', () => {
   })
 
   it('a backfilled session snapshots it too', () => {
-    useStore.setState(s => ({ S: { ...s.S, workoutView: 'focus' } }))
+    useStore.setState(s => ({ S: { ...s.S, workoutView: 'compact' } }))
     logPastWorkoutSheet()
     const host = mountTopSheet()
     pickDate(host.querySelector('[data-datefield]'), '2020-01-02')
     act(() => { button(host, 'Continue').click() })
-    expect(useStore.getState().S.active.workoutView).toBe('focus')
+    expect(useStore.getState().S.active.workoutView).toBe('compact')
   })
 })

@@ -70,9 +70,9 @@ describe('workout keys (issue #133)', () => {
     expect(doneOf(0)).toEqual([true, true, true])
   })
 
-  it('Space and Enter tick Focus sets through the same handler', () => {
+  it('Space and Enter tick a legacy Focus session through Cards', () => {
     renderWorkout([entry('1001', [false, false])], 0, { workoutView: 'focus' })
-    expect(container.querySelector('[data-testid="focus-view"]')).toBeTruthy()
+    expect(container.querySelector('[data-testid="focus-view"]')).toBeNull()
     press(' ')
     press('Enter')
     expect(doneOf(0)).toEqual([true, true])
@@ -100,12 +100,12 @@ describe('workout keys (issue #133)', () => {
     expect(doneOf(0).concat(doneOf(1), doneOf(2))).toEqual([false, false, false])
   })
 
-  it.each(['compact', 'list', 'cards', 'focus'])('chip selection moves the highlight without logging sets in %s', workoutView => {
+  it.each(['compact', 'list', 'cards'])('chip selection moves the highlight without logging sets in %s', workoutView => {
     renderWorkout([entry('1001', [false]), entry('1002', [false], { sg: 'pair' }), entry('1003', [false], { sg: 'pair' })], 0, { workoutView })
     const chips = () => [...container.querySelectorAll('.wchip')]
     expect(chips()[0].getAttribute('aria-current')).toBe('step')
     act(() => chips()[1].click())
-    // Cards and Focus show the tapped unit, so it becomes Current; the list scrolls to it and
+    // Cards shows the tapped unit, so it becomes Current; the list scrolls to it and
     // lights its chip, and Current stays where it was (#323).
     const listy = workoutView === 'compact' || workoutView === 'list'
     expect(active().cur).toBe(listy ? 0 : 1)
