@@ -1985,7 +1985,6 @@ export const PT_BR_OVERRIDES = {
   "openGym isn’t allowed to use NFC here.": "O openGym não tem permissão para usar NFC aqui.",
   "“{0}” added": "“{0}” adicionado",
   // --- v1.4.4: the week streak upgrade and the configurable widgets ---
-  "And beside it": "E do lado",
   "Best: {0}": "Melhor: {0}",
   "Every badge collected. Legend.": "Todos os emblemas. Lenda.",
   "Freezes full. A missed week uses one, no harm done.": "Congelamentos cheios. Uma semana perdida gasta um, sem drama.",
@@ -2001,7 +2000,6 @@ export const PT_BR_OVERRIDES = {
   "Streak freezes: {0} of {1}": "Congelamentos da sequência: {0} de {1}",
   "Week done. The flame lives on.": "Semana feita. A chama segue acesa.",
   "Weight goal": "Meta de peso",
-  "What to show": "O que mostrar",
   "{0} vs last week": "{0} vs semana passada",
   "{0} weeks in a row. New badge!": "{0} semanas seguidas. Emblema novo!",
   "{0} weeks: not yet": "{0} semanas: ainda não",

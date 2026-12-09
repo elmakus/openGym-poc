@@ -177,7 +177,6 @@ describe('widgets', () => {
     expect(snap.challenges).toMatchObject({ month: KEY, done: 0, total: 3, line: '0 of 3 done' })
     expect(snap.challenges.items[0]).toMatchObject({ id: 'workouts', count: '2 / 3', pct: 67, done: false })
     expect(snap.challenges.next).toBe('3 workouts this month · 2 / 3')
-    expect(snap.labels.kinds.challenges).toBe('Challenges')
     expect(buildWidgetSnapshot({ ...S(), monthlyChallenges: false }, { today: `${KEY}-15` }).challenges).toBeNull()
   })
 })

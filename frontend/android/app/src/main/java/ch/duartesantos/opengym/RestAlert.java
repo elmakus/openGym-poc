@@ -34,10 +34,6 @@ import org.json.JSONObject;
  */
 public final class RestAlert {
     static final String ACTION = "ch.duartesantos.opengym.action.REST_OVER";
-    static final String ACTION_PAUSE = "ch.duartesantos.opengym.rest.PAUSE";
-    static final String ACTION_MINUS = "ch.duartesantos.opengym.rest.MINUS";
-    static final String ACTION_PLUS = "ch.duartesantos.opengym.rest.PLUS";
-    static final String ACTION_SKIP = "ch.duartesantos.opengym.rest.SKIP";
     static final String ACTION_ACCENT = "ch.duartesantos.opengym.rest.ACCENT";
     static final String ACTION_HOLD = "ch.duartesantos.opengym.rest.HOLD";
     static final String CHANNEL_ID = "rest-over";
@@ -53,16 +49,10 @@ public final class RestAlert {
     private static boolean lastVibrate = true;
     private static boolean lastAlarmBuzz = false;
     private static String lastChannel = CHANNEL_ID;
-    private static String labPause = "Pause";
-    private static String labResume = "Resume";
-    private static String labMinus = "\u2212 15s";
-    private static String labPlus = "+ 15s";
-    private static String labSkip = "Skip";
     // Timed holds that run themselves (lib/auto-holds.js): the alerts after this one, as JSON
     // [{ dt, title }], each dt in ms after this alert's own time. Empty: a plain rest.
     private static String lastCues = "";
     private static int lastAccent = 0xFF30D158;
-    private static int lastInk = 0xFF000000;
     static final int COUNTDOWN_ID = 41;
     static final int NOTIFICATION_ID = 42;
     static final String COUNTDOWN_CHANNEL_ID = "rest-countdown";
@@ -139,11 +129,6 @@ public final class RestAlert {
         else stopCountdown(ctx);
     }
 
-    /** Whether the alert booked now has more after it (a chain of holds that run themselves). */
-    static boolean hasCues() {
-        return lastCues != null && lastCues.length() > 2;
-    }
-
     /**
      * The next alert of a chain (see schedule), booked as this one rings: at its time after this
      * one's, with the ones after it carried along. Alarm only, no countdown card. Nothing when the
@@ -196,17 +181,8 @@ public final class RestAlert {
         }
     }
 
-    public static void setAccentColor(int accent, int ink) {
+    public static void setAccentColor(int accent) {
         lastAccent = accent;
-        lastInk = ink;
-    }
-
-    public static void setLabels(String pause, String resume, String minus, String plus, String skip) {
-        if (pause != null && !pause.isEmpty()) labPause = pause;
-        if (resume != null && !resume.isEmpty()) labResume = resume;
-        if (minus != null && !minus.isEmpty()) labMinus = minus;
-        if (plus != null && !plus.isEmpty()) labPlus = plus;
-        if (skip != null && !skip.isEmpty()) labSkip = skip;
     }
 
     public static void cancel(Context ctx, int id) {
@@ -450,36 +426,6 @@ public final class RestAlert {
         } catch (Exception ignored) { /* nothing else to fall back on here */ }
     }
 
-    static void updateAlarm(Context ctx, long at) {
-        if (at <= System.currentTimeMillis()) {
-            cancelAlarmOnly(ctx, NOTIFICATION_ID);
-            return;
-        }
-        Intent intent = alarmIntent(ctx);
-        intent.putExtra("id", NOTIFICATION_ID);
-        intent.putExtra("title", lastAlertTitle);
-        intent.putExtra("sound", lastSound);
-        intent.putExtra("tone", lastTone);
-        intent.putExtra("vibrate", lastVibrate);
-        intent.putExtra("alarmBuzz", lastAlarmBuzz);
-        intent.putExtra("channelId", lastChannel);
-        intent.putExtra("visibility", "public");
-        intent.putExtra("importance", "high");
-        intent.putExtra("localOnly", false);
-        intent.putExtra("at", at);
-        // The chain's alerts are relative to this end, so a rest paused or lengthened on the card
-        // moves them with it.
-        intent.putExtra("cues", lastCues);
-        PendingIntent pi = PendingIntent.getBroadcast(ctx, NOTIFICATION_ID, intent, FLAGS);
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        try {
-            if (canExact(am)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        } catch (SecurityException e) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        }
-    }
-
     static void cancelAlarmOnly(Context ctx, int id) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         PendingIntent pi = PendingIntent.getBroadcast(ctx, id, alarmIntent(ctx), FLAGS);
@@ -491,13 +437,7 @@ public final class RestAlert {
         i.putExtra("endsAt", endsAt);
         i.putExtra("totalMs", totalMs);
         i.putExtra("title", title == null || title.isEmpty() ? "Rest" : title);
-        i.putExtra("pause", labPause);
-        i.putExtra("resume", labResume);
-        i.putExtra("minus", labMinus);
-        i.putExtra("plus", labPlus);
-        i.putExtra("skip", labSkip);
         i.putExtra("accent", lastAccent);
-        i.putExtra("ink", lastInk);
         try {
             if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i);
             else ctx.startService(i);
@@ -519,8 +459,7 @@ public final class RestAlert {
      */
     @SuppressWarnings("deprecation")
     static Notification countdownNotification(Context ctx, long leftMs, long totalMs, boolean paused,
-                                              String pause, String resume, String minus, String plus, String skip,
-                                              int accent, int ink) {
+                                              int accent) {
         int max = (int) Math.max(1, Math.round(totalMs / 1000.0));
         int left = (int) Math.min(max, (Math.max(0, leftMs) + 999) / 1000);
         String clock = clock(left);
@@ -532,17 +471,6 @@ public final class RestAlert {
         long base = paused ? 0 : RestCountdownPlan.chronometerBase(SystemClock.elapsedRealtime(), leftMs);
         RemoteViews compact = new RemoteViews(ctx.getPackageName(), R.layout.rest_countdown);
         fillClock(compact, clock, max, left, accent, paused, base);
-        RemoteViews expanded = new RemoteViews(ctx.getPackageName(), R.layout.rest_countdown_big);
-        fillClock(expanded, clock, max, left, accent, paused, base);
-        applyAccent(expanded, accent, ink);
-        expanded.setTextViewText(R.id.rest_pause, paused ? resume : pause);
-        expanded.setTextViewText(R.id.rest_minus, minus);
-        expanded.setTextViewText(R.id.rest_plus, plus);
-        expanded.setTextViewText(R.id.rest_skip, skip);
-        expanded.setOnClickPendingIntent(R.id.rest_pause, control(ctx, ACTION_PAUSE, 51));
-        expanded.setOnClickPendingIntent(R.id.rest_minus, control(ctx, ACTION_MINUS, 52));
-        expanded.setOnClickPendingIntent(R.id.rest_plus, control(ctx, ACTION_PLUS, 53));
-        expanded.setOnClickPendingIntent(R.id.rest_skip, control(ctx, ACTION_SKIP, 54));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(ctx, COUNTDOWN_CHANNEL_ID)
                 : new Notification.Builder(ctx);
@@ -556,7 +484,7 @@ public final class RestAlert {
                 .setLocalOnly(true);
         if (Build.VERSION.SDK_INT >= 24) {
             b.setCustomContentView(compact);
-            b.setCustomBigContentView(expanded);
+            b.setCustomBigContentView(compact);
             b.setStyle(new Notification.DecoratedCustomViewStyle());
         } else {
             b.setContentTitle(clock);
@@ -588,22 +516,6 @@ public final class RestAlert {
         if (Build.VERSION.SDK_INT >= 31) {
             views.setColorStateList(R.id.rest_bar, "setProgressTintList", ColorStateList.valueOf(accent));
         }
-    }
-
-    private static void applyAccent(RemoteViews views, int accent, int ink) {
-        views.setTextColor(R.id.rest_pause, accent);
-        views.setTextColor(R.id.rest_minus, accent);
-        views.setTextColor(R.id.rest_plus, accent);
-        views.setTextColor(R.id.rest_skip, ink);
-        if (Build.VERSION.SDK_INT >= 31) {
-            views.setColorStateList(R.id.rest_skip, "setBackgroundTintList", ColorStateList.valueOf(accent));
-        }
-    }
-
-    private static PendingIntent control(Context ctx, String action, int code) {
-        Intent i = new Intent(ctx, RestTimerService.class);
-        i.setAction(action);
-        return PendingIntent.getService(ctx, code, i, FLAGS);
     }
 
     static String clock(int sec) {

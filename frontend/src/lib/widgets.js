@@ -1,7 +1,5 @@
-// The phone app's Home Screen and Lock Screen widgets, the page's side. Native: on the iPhone
-// ios/App/App/WidgetBridgePlugin.swift writes what this builds to the App Group, and the widget
-// extension in ios/App/OpenGymWidgets reads it; on Android WidgetBridgePlugin.java keeps it in
-// SharedPreferences and redraws the widgets (OpenGymWidgetProvider.java).
+// The iPhone app's Home Screen and Lock Screen widgets, the page's side.
+// WidgetBridgePlugin.swift writes this snapshot to the App Group for widgets and voice shortcuts.
 //
 // A widget runs without the app, so the page hands it a small snapshot whenever something it shows
 // changes: the plan for today and the coming week (so the widget can turn the page at midnight on
@@ -263,10 +261,6 @@ export function buildWidgetSnapshot (S, { today = todayISO() } = {}) {
       nothingPlanned: t('Nothing planned'),
       noWeighIn: t('No weigh-ins yet'),
       startNow: t('Start'),
-      // Android's "What to show" screen, in the app's language (OpenGymWidgetConfigure.java).
-      whatToShow: t('What to show'),
-      secondThing: t('And beside it'),
-      kinds: { streak: t('Week streak'), weight: t('Weight goal'), week: t('This week'), next: t('Next workout'), records: t('Records'), volume: t('Volume'), challenges: t('Challenges') },
     },
   }
 }
@@ -278,7 +272,7 @@ let pluginP = null
 const widgetPlugin = () => pluginP || (pluginP = (async () => {
   if (!MOBILE) return null
   const platform = await nativePlatform()
-  if (platform !== 'ios' && platform !== 'android') return null
+  if (platform !== 'ios') return null
   const { registerPlugin } = await import('@capacitor/core')
   return { WidgetBridge: registerPlugin('WidgetBridge') }
 })().catch(() => null))

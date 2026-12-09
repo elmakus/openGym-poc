@@ -3050,7 +3050,6 @@ export default {
   "openGym isn’t allowed to use NFC here.": "Az openGym itt nem használhat NFC-t.",
   "“{0}” added": "„{0}” hozzáadva",
   // --- v1.4.4: the week streak upgrade and the configurable widgets ---
-  "And beside it": "És mellette",
   "Best: {0}": "Legjobb: {0}",
   "Every badge collected. Legend.": "Minden jelvény megvan. Legenda.",
   "Freezes full. A missed week uses one, no harm done.": "A fagyasztók megteltek. Egy kihagyott hét elhasznál egyet, semmi gond.",
@@ -3066,7 +3065,6 @@ export default {
   "Streak freezes: {0} of {1}": "Sorozat fagyasztók: {0} / {1}",
   "Week done. The flame lives on.": "Hét letudva. A láng ég tovább.",
   "Weight goal": "Testsúlycél",
-  "What to show": "Mit mutasson",
   "{0} vs last week": "{0} a múlt héthez képest",
   "{0} weeks in a row. New badge!": "{0} hét egymás után. Új jelvény!",
   "{0} weeks: not yet": "{0} hét: még nem",

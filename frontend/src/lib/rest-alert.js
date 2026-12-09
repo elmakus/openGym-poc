@@ -9,7 +9,7 @@
 //
 // iOS stops the page the moment the app leaves the screen. RestAlertPlugin.swift answers the same
 // calls with a local notification for the end of the rest, in the tone Settings → Sound picked;
-// there is no countdown card and no buttons there, so hold() just calls the notification off.
+// there is no countdown card there, so hold() just calls the notification off.
 //
 // The web build keeps Web Push (useUI). This file no-ops there; MOBILE is a build-time flag.
 import { t } from './i18n-core.js'
@@ -28,9 +28,8 @@ export const REST_QUIET_CHANNEL_ID = 'rest-over-quiet'
 // One object the native side schedules. Public + high is what the notification shade can show.
 // The lock screen follows the user's notification settings.
 // `key` is a preset's key or the user's own colour as '#rrggbb' (lib/accent.js accentValue).
-export function accentColors(key) {
-  const { accent, ink } = accentPair(key)
-  return { accent: argb(accent), ink: argb(ink) }
+function accentColor(key) {
+  return argb(accentPair(key).accent)
 }
 
 // `cues`: alerts that follow this one by themselves, `[{ dt, title }]` with `dt` in ms after `at`
@@ -38,7 +37,7 @@ export function accentColors(key) {
 // of each hold, rung by the phone while the page sleeps. The native side books each one when the
 // one before it rang, so a skip or a paused rest moves them all (RestAlert.java, RestAlertPlugin.swift).
 // `countdown: false` books the alert without the rest's countdown card (a count-in or a hold has
-// none: the card's buttons are the rest's).
+// none).
 const MAX_CUES = 16
 export function buildCues(cues) {
   if (!Array.isArray(cues)) return []
@@ -53,19 +52,12 @@ export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, so
   // Settings → Sound (#306): one of lib/sound.js REST_SOUNDS; without one, `classic` decides, as before.
   const kind = Object.hasOwn(REST_SOUNDS, tone) ? tone : classic === true ? 'classic' : 'chime'
   const totalMs = Math.max(1000, Math.round((totalSec > 0 ? totalSec : (at - now) / 1000) * 1000))
-  const colors = accentColors(accent)
   return {
     id: REST_ALERT_ID,
     channelId: vibrate ? REST_CHANNEL_ID : REST_QUIET_CHANNEL_ID,
     title: title || t('Rest’s over. Next set!'),
     countdownTitle: countdownTitle || t('Rest'),
-    pause: t('Pause'),
-    resume: t('Resume'),
-    minus: '− 15s',
-    plus: '+ 15s',
-    skip: t('Skip'),
-    accent: colors.accent,
-    ink: colors.ink,
+    accent: accentColor(accent),
     totalMs,
     at,
     allowWhileIdle: true,
@@ -110,6 +102,9 @@ const restPlugin = () => pluginP || (pluginP = (async () => {
   return { RestAlert: registerPlugin('RestAlert') }
 })().catch(() => null))
 
+// Register at startup as before, without a notification-control listener.
+if (MOBILE) restPlugin()
+
 // Resolves true only when the phone scheduled the end itself. Callers use false as
 // "fall back to the server push": the web, and a failed schedule.
 export function armRestAlert(at, opts = {}) {
@@ -137,8 +132,8 @@ export function disarmRestAlert() {
   })
 }
 
-// The rest was paused in the app (#193): the notification stops its clock at the time held and
-// offers Resume, and the alarm for the old end is called off. Resuming arms it again for the new
+// The rest was paused in the app (#193): the notification stops its clock at the time held, and
+// the alarm for the old end is called off. Resuming arms it again for the new
 // end like any other rest; time added or taken while paused holds it again at the new figure.
 export function holdRestAlert(leftSec, totalSec) {
   token++
@@ -147,18 +142,6 @@ export function holdRestAlert(leftSec, totalSec) {
     const p = await restPlugin()
     if (p) await p.RestAlert.hold({ id: REST_ALERT_ID, leftMs: Math.max(1, leftSec) * 1000, totalMs: Math.max(1, totalSec) * 1000 })
   })
-}
-
-// What the notification's own buttons did (pause, ±15s, skip), for useUI to mirror in the bar.
-let onNativeRest = null
-export function bindNativeRest(cb) { onNativeRest = cb }
-
-// Caught: in the iOS app before it had the plugin this listener rejected at startup with nobody
-// to catch it. The iPhone's notification has no buttons, so it never fires there.
-if (MOBILE) {
-  restPlugin()
-    .then(p => p && p.RestAlert.addListener('rest', ev => { if (onNativeRest) onNativeRest(ev) }))
-    .catch(() => {})
 }
 
 // A buzz that silent mode lets through (#375): the native side vibrates as an alarm. Resolves true
@@ -210,10 +193,10 @@ export function hushNative() {
 // The running countdown repaints with this swatch. No-op when no rest is on screen.
 export function setRestAccent(key) {
   if (!MOBILE) return
-  const { accent, ink } = accentColors(key)
+  const accent = accentColor(key)
   enqueue(async () => {
     const p = await restPlugin()
-    if (p) await p.RestAlert.setAccent({ accent, ink })
+    if (p) await p.RestAlert.setAccent({ accent })
   })
 }
 
@@ -278,13 +261,7 @@ async function deliver(alert) {
     localOnly: alert.localOnly,
     countdownTitle: alert.countdownTitle,
     totalMs: alert.totalMs,
-    pause: alert.pause,
-    resume: alert.resume,
-    minus: alert.minus,
-    plus: alert.plus,
-    skip: alert.skip,
     accent: alert.accent,
-    ink: alert.ink,
     cues: alert.cues,
     countdown: alert.countdown,
   })

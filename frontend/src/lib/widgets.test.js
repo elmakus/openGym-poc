@@ -169,15 +169,15 @@ describe('startWidgetSync', () => {
     stop()
   })
 
-  it('writes on Android too, and nothing on any other platform', async () => {
-    for (const [platform, n] of [['android', 1], ['web', 0]]) {
+  it('does not write on Android or web', async () => {
+    for (const platform of ['android', 'web']) {
       _resetWidgets()
       writes = []
       h.platform = platform
-      if (n) _setWidgetPluginForTest({ write: async ({ json }) => { writes.push(JSON.parse(json)) } })
       const stop = await startWidgetSync({ useStore })
       await vi.runAllTimersAsync()
-      expect(writes, platform).toHaveLength(n)
+      expect(writes, platform).toHaveLength(0)
+      expect(subs, platform).toHaveLength(0)
       stop()
     }
     h.platform = 'ios'

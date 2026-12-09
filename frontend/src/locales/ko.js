@@ -3047,7 +3047,6 @@ export default {
   "openGym isn’t allowed to use NFC here.": "여기서는 openGym이 NFC를 쓸 수 없어요.",
   "“{0}” added": "“{0}” 추가됨",
   // --- v1.4.4: the week streak upgrade and the configurable widgets ---
-  "And beside it": "그리고 옆에",
   "Best: {0}": "최고: {0}",
   "Every badge collected. Legend.": "배지를 모두 모았어요. 전설.",
   "Freezes full. A missed week uses one, no harm done.": "동결권이 가득 찼어요. 빠진 주가 있으면 하나 쓰니 걱정 마세요.",
@@ -3063,7 +3062,6 @@ export default {
   "Streak freezes: {0} of {1}": "연속 기록 동결권: {1}개 중 {0}개",
   "Week done. The flame lives on.": "이번 주 완료. 불꽃은 계속 타올라요.",
   "Weight goal": "체중 목표",
-  "What to show": "표시할 항목",
   "{0} vs last week": "지난주 대비 {0}",
   "{0} weeks in a row. New badge!": "{0}주 연속. 새 배지!",
   "{0} weeks: not yet": "{0}주: 아직",

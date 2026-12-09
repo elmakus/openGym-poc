@@ -3040,7 +3040,6 @@ export default {
   "openGym isn’t allowed to use NFC here.": "openGym 在這裡不能使用 NFC。",
   "“{0}” added": "已加入「{0}」",
   // --- v1.4.4: the week streak upgrade and the configurable widgets ---
-  "And beside it": "旁邊再放",
   "Best: {0}": "最佳：{0}",
   "Every badge collected. Legend.": "徽章全部集齊。傳奇。",
   "Freezes full. A missed week uses one, no harm done.": "凍結卡已滿。錯過一週會用掉一張，沒關係。",
@@ -3056,7 +3055,6 @@ export default {
   "Streak freezes: {0} of {1}": "連續凍結卡：{0}/{1}",
   "Week done. The flame lives on.": "本週完成。火苗還在燒。",
   "Weight goal": "體重目標",
-  "What to show": "顯示內容",
   "{0} vs last week": "比上週 {0}",
   "{0} weeks in a row. New badge!": "連續 {0} 週。新徽章！",
   "{0} weeks: not yet": "{0} 週：尚未達成",

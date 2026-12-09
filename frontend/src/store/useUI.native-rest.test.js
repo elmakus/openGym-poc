@@ -6,13 +6,11 @@
 // The native side is mocked at lib/rest-alert.js; MOBILE is on, so useUI takes the app's path.
 import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest'
 
-const h = vi.hoisted(() => ({ native: null }))
 vi.mock('../lib/mobile.js', async importOriginal => ({ ...(await importOriginal()), MOBILE: true }))
 vi.mock('../lib/rest-alert.js', () => ({
   armRestAlert: vi.fn(() => Promise.resolve(true)),
   holdRestAlert: vi.fn(),
   disarmRestAlert: vi.fn(),
-  bindNativeRest: vi.fn(cb => { h.native = cb }),
   toneNative: vi.fn(() => Promise.resolve(true)),
 }))
 vi.mock('../lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
@@ -31,10 +29,6 @@ const hide = hidden => {
   document.dispatchEvent(new Event('visibilitychange'))
 }
 const pushes = () => api.mock.calls.filter(([p]) => p === '/api/push/rest-timer').map(([, o]) => JSON.parse(o.body).seconds)
-// What the notification's buttons send (RestTimerService.emit).
-const fromNotification = (type, leftSec, totalSec, paused = false) =>
-  h.native({ type, leftMs: leftSec * 1000, totalMs: totalSec * 1000, endsAt: paused ? 0 : Date.now() + leftSec * 1000, paused })
-
 let originalSettings
 beforeEach(() => {
   vi.useFakeTimers()
@@ -169,64 +163,5 @@ describe('the server push in the Android app', () => {
     useUI.getState().stopRest()   // skipped before the schedule came back
     await vi.advanceTimersByTimeAsync(0)
     expect(pushes()).toEqual([])
-  })
-})
-
-describe('the notification’s own buttons', () => {
-  it('Pause holds the bar in the app, and Resume runs it out from the notification’s end', () => {
-    useUI.getState().startRest(90, 2)
-    vi.advanceTimersByTime(10_000)
-    fromNotification('pause', 80, 90, true)
-    expect(useUI.getState().timer).toMatchObject({ left: 80, total: 90, paused: true, forIdx: 2 })
-
-    vi.advanceTimersByTime(5 * 60_000)   // held: nothing counts, nothing ends
-    expect(useUI.getState().timer).toMatchObject({ left: 80, paused: true })
-    expect(chime).not.toHaveBeenCalled()
-
-    fromNotification('pause', 80, 90)
-    expect(useUI.getState().timer.paused).toBeUndefined()
-    vi.advanceTimersByTime(79_000)
-    expect(useUI.getState().timer).toMatchObject({ left: 1 })
-    vi.advanceTimersByTime(1000)
-    expect(useUI.getState().timer).toMatchObject({ left: 0, ready: true, forIdx: 2 })
-    // The app made none of these changes, so it sends none of them back.
-    expect(holdRestAlert).not.toHaveBeenCalled()
-    expect(armRestAlert).toHaveBeenCalledTimes(1)
-  })
-
-  it('±15 s moves the end the app counts to', () => {
-    useUI.getState().startRest(60)
-    vi.advanceTimersByTime(20_000)
-    fromNotification('adjust', 55, 75)
-    expect(useUI.getState().timer).toMatchObject({ left: 55, total: 75 })
-    vi.advanceTimersByTime(54_000)
-    expect(useUI.getState().timer).toMatchObject({ left: 1 })
-    vi.advanceTimersByTime(1000)
-    expect(useUI.getState().timer.ready).toBe(true)
-  })
-
-  it('+15 s on a rest the app already called Ready opens it again', () => {
-    useUI.getState().startRest(1)
-    vi.advanceTimersByTime(1500)
-    expect(useUI.getState().timer.ready).toBe(true)
-    fromNotification('adjust', 15, 16)
-    expect(useUI.getState().timer).toMatchObject({ left: 15, total: 16 })
-    expect(useUI.getState().timer.ready).toBeUndefined()
-    vi.advanceTimersByTime(2000)
-    expect(useUI.getState().timer.left).toBe(13)
-  })
-
-  it('a pause in the last half second still holds a second, so the bar does not end under it', () => {
-    useUI.getState().startRest(10)
-    vi.advanceTimersByTime(9_600)
-    h.native({ type: 'pause', leftMs: 400, totalMs: 10_000, endsAt: 0, paused: true })
-    vi.advanceTimersByTime(5_000)
-    expect(useUI.getState().timer).toMatchObject({ left: 1, paused: true })
-  })
-
-  it('Skip ends the rest in the app', () => {
-    useUI.getState().startRest(90)
-    h.native({ type: 'skip' })
-    expect(useUI.getState().timer).toBe(null)
   })
 })

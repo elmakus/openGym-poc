@@ -14,8 +14,8 @@ import android.os.Looper;
 import android.os.PowerManager;
 
 /**
- * Foreground while a rest is running. Shows one clock and one bar, and applies the same controls
- * as the in-app timer: pause, −15s, +15s, skip. The clock is a Chronometer the system runs; the
+ * Foreground while a rest is running. Shows one clock and one bar. The app controls the timer.
+ * The clock is a Chronometer the system runs; the
  * card is reposted every second only while the screen is on (for the bar), see RestCountdownPlan.
  */
 public class RestTimerService extends Service {
@@ -25,13 +25,7 @@ public class RestTimerService extends Service {
     private long pausedLeft;
     private boolean paused;
     private boolean running;
-    private String pauseLabel = "Pause";
-    private String resumeLabel = "Resume";
-    private String minusLabel = "\u2212 15s";
-    private String plusLabel = "+ 15s";
-    private String skipLabel = "Skip";
     private int accent = 0xFF30D158;
-    private int ink = 0xFF000000;
     private PowerManager.WakeLock cpu;
     private PowerManager power;
     private BroadcastReceiver screenOn;
@@ -96,30 +90,13 @@ public class RestTimerService extends Service {
                 return START_NOT_STICKY;
             }
             accent = intent.getIntExtra("accent", accent);
-            ink = intent.getIntExtra("ink", ink);
-            RestAlert.setAccentColor(accent, ink);
+            RestAlert.setAccentColor(accent);
             show();
             return START_NOT_STICKY;
         }
         if (RestAlert.ACTION_HOLD.equals(action)) {
             if (running) hold(intent.getLongExtra("leftMs", 0), intent.getLongExtra("totalMs", 0));
             else stopSelf(startId);
-            return START_NOT_STICKY;
-        }
-        if (RestAlert.ACTION_SKIP.equals(action)) {
-            finishSkip();
-            return START_NOT_STICKY;
-        }
-        if (RestAlert.ACTION_PAUSE.equals(action)) {
-            if (running) togglePause();
-            return START_NOT_STICKY;
-        }
-        if (RestAlert.ACTION_MINUS.equals(action)) {
-            if (running) nudge(-15_000);
-            return START_NOT_STICKY;
-        }
-        if (RestAlert.ACTION_PLUS.equals(action)) {
-            if (running) nudge(15_000);
             return START_NOT_STICKY;
         }
         long nextEnd = intent == null ? 0 : intent.getLongExtra("endsAt", 0);
@@ -134,13 +111,7 @@ public class RestTimerService extends Service {
         paused = false;
         running = true;
         holdCpuUntilEnd();
-        pauseLabel = text(intent, "pause", pauseLabel);
-        resumeLabel = text(intent, "resume", resumeLabel);
-        minusLabel = text(intent, "minus", minusLabel);
-        plusLabel = text(intent, "plus", plusLabel);
-        skipLabel = text(intent, "skip", skipLabel);
         if (intent != null && intent.hasExtra("accent")) accent = intent.getIntExtra("accent", accent);
-        if (intent != null && intent.hasExtra("ink")) ink = intent.getIntExtra("ink", ink);
         handler.removeCallbacks(tick);
         tick.run();
         // A foreground service must post its card now, whether or not the screen is on.
@@ -162,29 +133,9 @@ public class RestTimerService extends Service {
         super.onDestroy();
     }
 
-    private void togglePause() {
-        if (!paused) {
-            pausedLeft = Math.max(0, endsAt - System.currentTimeMillis());
-            paused = true;
-            handler.removeCallbacks(tick);
-            releaseCpu();
-            RestAlert.cancelAlarmOnly(this, RestAlert.NOTIFICATION_ID);
-        } else {
-            endsAt = System.currentTimeMillis() + pausedLeft;
-            paused = false;
-            holdCpuUntilEnd();
-            RestAlert.updateAlarm(this, endsAt);
-            handler.removeCallbacks(tick);
-            tick.run();
-        }
-        show();
-        emit("pause");
-    }
-
     /**
      * Paused in the app. The clock stops at the time the app holds, so the two read the same,
-     * and the button offers Resume. No event goes back: the app made this change. The plugin
-     * has already called off the alarm.
+     * and stays informational. The plugin has already called off the alarm.
      */
     private void hold(long leftMs, long total) {
         if (leftMs <= 0) return;
@@ -194,29 +145,6 @@ public class RestTimerService extends Service {
         handler.removeCallbacks(tick);
         releaseCpu();
         show();
-    }
-
-    private void nudge(long deltaMs) {
-        long now = System.currentTimeMillis();
-        // endsAt may already be in the past when +15 lands on the last second.
-        // Adding the delta to that old deadline would leave the clock stuck.
-        long left = paused ? pausedLeft : Math.max(0, endsAt - now);
-        left += deltaMs;
-        if (left > totalMs) totalMs = left;
-        if (left <= 0) {
-            finishSkip();
-            return;
-        }
-        if (paused) pausedLeft = left;
-        else {
-            endsAt = now + left;
-            holdCpuUntilEnd();
-            RestAlert.updateAlarm(this, endsAt);
-            handler.removeCallbacks(tick);
-            handler.post(tick);
-        }
-        show();
-        emit("adjust");
     }
 
     /**
@@ -272,31 +200,11 @@ public class RestTimerService extends Service {
         } catch (Exception ignored) { /* already released by its timeout */ }
     }
 
-    private void finishSkip() {
-        running = false;
-        handler.removeCallbacks(tick);
-        releaseCpu();
-        // Skipped before a hold that starts by itself: its count-in rings now, and the chain goes
-        // on from here (RestAlert.chainNext). The page hears when (endsAt is the skip's time).
-        boolean chained = RestAlert.hasCues();
-        long now = System.currentTimeMillis();
-        RestAlert.cancelAlarmOnly(this, RestAlert.NOTIFICATION_ID);
-        RestAlertPlugin.emit("skip", now, 0, 0, false);
-        if (chained) RestAlert.fireFromCountdown(getApplicationContext(), now);
-        stopForegroundCompat();
-        stopSelf();
-    }
-
-    private void emit(String type) {
-        long left = paused ? pausedLeft : Math.max(0, endsAt - System.currentTimeMillis());
-        RestAlertPlugin.emit(type, endsAt, totalMs, left, paused);
-    }
-
     private void show() {
         try {
             long left = paused ? pausedLeft : Math.max(0, endsAt - System.currentTimeMillis());
             Notification n = RestAlert.countdownNotification(
-                    this, left, totalMs, paused, pauseLabel, resumeLabel, minusLabel, plusLabel, skipLabel, accent, ink);
+                    this, left, totalMs, paused, accent);
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(RestAlert.COUNTDOWN_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             } else {
@@ -305,12 +213,6 @@ public class RestTimerService extends Service {
         } catch (Exception e) {
             stopSelf();
         }
-    }
-
-    private static String text(Intent intent, String key, String fallback) {
-        if (intent == null) return fallback;
-        String v = intent.getStringExtra(key);
-        return v == null || v.isEmpty() ? fallback : v;
     }
 
     @SuppressWarnings("deprecation")

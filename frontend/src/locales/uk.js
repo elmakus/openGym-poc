@@ -3044,7 +3044,6 @@ export default {
   "openGym isn’t allowed to use NFC here.": "openGym не може використовувати NFC тут.",
   "“{0}” added": "«{0}» додано",
   // --- v1.4.4: the week streak upgrade and the configurable widgets ---
-  "And beside it": "І поруч",
   "Best: {0}": "Найкраща: {0}",
   "Every badge collected. Legend.": "Усі значки зібрано. Легенда.",
   "Freezes full. A missed week uses one, no harm done.": "Заморозок досить. Пропущений тиждень витрачає одну, без драми.",
@@ -3060,7 +3059,6 @@ export default {
   "Streak freezes: {0} of {1}": "Заморозки серії: {0} з {1}",
   "Week done. The flame lives on.": "Тиждень закрито. Вогонь горить далі.",
   "Weight goal": "Мета з ваги",
-  "What to show": "Що показувати",
   "{0} vs last week": "{0} до минулого тижня",
   "{0} weeks in a row. New badge!": "{0} тиж. поспіль. Новий значок!",
   "{0} weeks: not yet": "{0} тиж.: ще ні",

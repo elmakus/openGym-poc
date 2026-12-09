@@ -473,7 +473,7 @@ export default function App() {
     }).then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
     return () => { gone = true; stop?.() }
   }, [])
-  // Phone app: the Home Screen and Lock Screen widgets (lib/widgets.js, iPhone and Android) and
+  // iPhone app: the Home Screen and Lock Screen widgets (lib/widgets.js) and
   // the workout's Live Activity (lib/live-activity.js, iPhone). Nothing at all on the web.
   useEffect(() => {
     if (!MOBILE) return

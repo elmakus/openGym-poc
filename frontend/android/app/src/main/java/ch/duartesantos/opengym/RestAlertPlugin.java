@@ -24,16 +24,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  */
 @CapacitorPlugin(name = "RestAlert")
 public class RestAlertPlugin extends Plugin {
-    private static RestAlertPlugin instance;
     // Started to stopped is when the page is visible (document.hidden flips with it), so it is
     // when the page's own countdown plays the end of a rest.
     private static volatile boolean inFront;
-
-    @Override
-    public void load() {
-        instance = this;
-        super.load();
-    }
 
     @Override
     protected void handleOnStart() {
@@ -49,17 +42,6 @@ public class RestAlertPlugin extends Plugin {
         return inFront;
     }
 
-    static void emit(String type, long endsAt, long totalMs, long leftMs, boolean paused) {
-        if (instance == null) return;
-        JSObject data = new JSObject();
-        data.put("type", type);
-        data.put("endsAt", endsAt);
-        data.put("totalMs", totalMs);
-        data.put("leftMs", leftMs);
-        data.put("paused", paused);
-        instance.notifyListeners("rest", data);
-    }
-
     @PluginMethod
     public void schedule(PluginCall call) {
         Context ctx = getContext();
@@ -72,14 +54,7 @@ public class RestAlertPlugin extends Plugin {
             call.reject("at must be in the future");
             return;
         }
-        RestAlert.setAccentColor((int) number(call, "accent", 0xFF30D158L), (int) number(call, "ink", 0xFF000000L));
-        RestAlert.setLabels(
-                call.getString("pause", "Pause"),
-                call.getString("resume", "Resume"),
-                call.getString("minus", "\u2212 15s"),
-                call.getString("plus", "+ 15s"),
-                call.getString("skip", "Skip")
-        );
+        RestAlert.setAccentColor((int) number(call, "accent", 0xFF30D158L));
         RestAlert.schedule(
                 ctx.getApplicationContext(),
                 at,
@@ -204,14 +179,12 @@ public class RestAlertPlugin extends Plugin {
     @PluginMethod
     public void setAccent(PluginCall call) {
         int color = (int) number(call, "accent", 0xFF30D158L);
-        int ink = (int) number(call, "ink", 0xFF000000L);
-        RestAlert.setAccentColor(color, ink);
+        RestAlert.setAccentColor(color);
         Context ctx = getContext();
         if (ctx != null) {
             Intent i = new Intent(ctx, RestTimerService.class);
             i.setAction(RestAlert.ACTION_ACCENT);
             i.putExtra("accent", color);
-            i.putExtra("ink", ink);
             try { ctx.startService(i); } catch (Exception ignored) { /* no rest running */ }
         }
         call.resolve();

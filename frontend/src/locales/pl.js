@@ -3047,7 +3047,6 @@ export default {
   "openGym isn’t allowed to use NFC here.": "openGym nie może tu używać NFC.",
   "“{0}” added": "Dodano „{0}”",
   // --- v1.4.4: the week streak upgrade and the configurable widgets ---
-  "And beside it": "A obok",
   "Best: {0}": "Najlepsza: {0}",
   "Every badge collected. Legend.": "Wszystkie odznaki. Legenda.",
   "Freezes full. A missed week uses one, no harm done.": "Zamrożenia w komplecie. Opuszczony tydzień zużywa jedno, bez dramatu.",
@@ -3063,7 +3062,6 @@ export default {
   "Streak freezes: {0} of {1}": "Zamrożenia serii: {0} z {1}",
   "Week done. The flame lives on.": "Tydzień zaliczony. Płomień dalej płonie.",
   "Weight goal": "Cel wagi",
-  "What to show": "Co pokazać",
   "{0} vs last week": "{0} wobec zeszłego tygodnia",
   "{0} weeks in a row. New badge!": "Tygodnie z rzędu: {0}. Nowa odznaka!",
   "{0} weeks: not yet": "Tygodnie: {0}, jeszcze nie",

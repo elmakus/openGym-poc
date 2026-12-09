@@ -109,7 +109,7 @@ dependencies {
     playImplementation "com.google.android.gms:play-services-wearable:$playServicesWearableVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
-    // The real org.json for the JVM tests (WidgetContentTest): android.jar only has stubs of it.
+    // The real org.json for the JVM tests (WatchEventQueueTest): android.jar only has stubs of it.
     testImplementation "org.json:json:20240303"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

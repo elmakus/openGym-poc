@@ -3126,7 +3126,6 @@ export default {
   "openGym isn’t allowed to use NFC here.": "openGym এখানে NFC ব্যবহার করতে পারে না।",
   "“{0}” added": "“{0}” যোগ হয়েছে",
   // --- v1.4.4: the week streak upgrade and the configurable widgets ---
-  "And beside it": "আর পাশে",
   "Best: {0}": "সেরা: {0}",
   "Every badge collected. Legend.": "সব ব্যাজ জমা। কিংবদন্তি।",
   "Freezes full. A missed week uses one, no harm done.": "ফ্রিজ ভরা। একটা ছুটে যাওয়া সপ্তাহ একটা নেবে, চিন্তা নেই।",
@@ -3142,7 +3141,6 @@ export default {
   "Streak freezes: {0} of {1}": "স্ট্রিক ফ্রিজ: {1}টির মধ্যে {0}",
   "Week done. The flame lives on.": "সপ্তাহ শেষ। শিখা জ্বলছে।",
   "Weight goal": "ওজনের লক্ষ্য",
-  "What to show": "কী দেখাবে",
   "{0} vs last week": "গত সপ্তাহের তুলনায় {0}",
   "{0} weeks in a row. New badge!": "টানা {0} সপ্তাহ। নতুন ব্যাজ!",
   "{0} weeks: not yet": "{0} সপ্তাহ: এখনো না",

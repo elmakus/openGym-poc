@@ -9,8 +9,7 @@
 //   opengym://start?today=1 today's plan as the app has it (Siri, Assistant, the long-press shortcut)
 //
 // iOS: the widget's widgetURL / Link (ios/App/App/WidgetViews.swift), the scheme registered in
-// Info.plist. Android: the widget's PendingIntent, an explicit intent to MainActivity carrying the
-// same link as its data (OpenGymWidgetProvider.java). Capacitor's App plugin hands it to the page
+// Info.plist. Voice shortcuts also use these links. Capacitor's App plugin hands them to the page
 // as appUrlOpen, or as the launch URL when the tap started the app.
 //
 // Any app could open such a link too. None of them does more than a tap in the app would: a

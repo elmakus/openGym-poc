@@ -6,7 +6,7 @@ import { api } from '../lib/api.js'
 import { t } from '../lib/i18n.js'
 import { deviceId } from '../lib/push.js'
 import { MOBILE } from '../lib/mobile.js'
-import { armRestAlert, bindNativeRest, disarmRestAlert, holdRestAlert, toneNative } from '../lib/rest-alert.js'
+import { armRestAlert, disarmRestAlert, holdRestAlert, toneNative } from '../lib/rest-alert.js'
 import { useStore } from './useStore.js'
 import { REST_MAX } from '../lib/duration.js'
 import { accentValue } from '../lib/accent.js'
@@ -422,26 +422,6 @@ export const useUI = create((set, get) => ({
     if (!tm || !(tm.forIdx >= at)) return
     set({ timer: { ...tm, forIdx: tm.forIdx + delta } })
   },
-  // Android: the rest notification's own Pause, −15 s and +15 s (#296) change the countdown there
-  // first, and this brings the bar in the app to the same place — a pause stops the ticking here
-  // too, a resume starts it again from the notification's end, and +15 s on a rest the app had
-  // already called Ready opens it again. Nothing is sent back: the notification already shows it.
-  followNativeRest({ endsAt, left, total, paused }) {
-    const tm = get().timer
-    const forIdx = tm?.forIdx
-    const kind = { ...(tm?.kind === 'switch' ? { kind: 'switch' } : {}), ...(tm?.forSet != null ? { forSet: tm.forSet } : {}), ...(tm?.autoNext ? { autoNext: tm.autoNext } : {}) }
-    if (paused) {
-      stopRestTicking()
-      set({ timer: { left, total, endsAt, forIdx, ...kind, paused: true } })
-      return
-    }
-    const ticking = !!timerInt && !!tm && !tm.paused && !tm.ready
-    set({ timer: { left, total, endsAt, forIdx, ...kind } })
-    if (ticking) return
-    // As in resumeRest: a hide from while it was held or over is no catch-up of this countdown.
-    pageHiddenAt = document.hidden ? Date.now() : null
-    runRest(set, get)
-  },
   // The rest a hold's tick just started began when the hold ended, which a phone that was locked
   // hears of late: its end moves back by that much, and one that is over already ends now.
   backdateRest(startedAt) {
@@ -814,18 +794,6 @@ export function restoreWork(now = Date.now()) {
 }
 useUI.subscribe((s, prev) => { if (s.work !== prev.work && (!s.work || !useStore.getState().tourSandbox) && (!s.work || !prev.work || s.work.owner !== prev.work.owner || s.work.endsAt !== prev.work.endsAt || s.work.alerted !== prev.work.alerted || s.work.paused !== prev.work.paused || s.work.auto !== prev.work.auto)) saveWork(s.work) })
 restoreWork()
-
-// Buttons on the rest notification (pause, ±15s, skip) change the countdown in the
-// service first, then mirror that into the in-app timer. skip ends it. Seconds round up, as the
-// notification's clock does, so a pause in the last half second still holds a second here.
-bindNativeRest(ev => {
-  if (!ev) return
-  if (ev.type === 'skip') { useUI.getState().skipRest(ev.endsAt > 0 ? ev.endsAt : Date.now()); return }
-  const left = Math.ceil((ev.leftMs || 0) / 1000)
-  if (!(left > 0)) return
-  const total = Math.max(left, Math.round((ev.totalMs || 0) / 1000))
-  useUI.getState().followNativeRest({ endsAt: ev.endsAt, left, total, paused: !!ev.paused })
-})
 
 // Spoken cues read the profile (on or off, the rate, the running workout) from the store.
 bindCueState(() => useStore.getState?.()?.S)

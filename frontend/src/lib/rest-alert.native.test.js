@@ -104,12 +104,11 @@ describe('the rest alert in the Android app', () => {
     alert.disarmRestAlert()
     await settle()
     expect(h.registerPlugin).toHaveBeenCalledTimes(1)
-    expect(h.calls).toContain('addListener')
-    expect(h.calls.filter(c => c !== 'addListener')).toEqual(['schedule', 'hold', 'setAccent', 'cancel'])
+    expect(h.calls).toEqual(['schedule', 'hold', 'setAccent', 'cancel'])
     expect(unhandled).toEqual([])
   })
 
-  it('passes what the notification needs: the end, the whole rest, the labels and the accent', async () => {
+  it('passes what the notification needs: the end, the whole rest and the accent', async () => {
     h.platform = 'android'
     const schedule = vi.fn(async () => {})
     h.registerPlugin = vi.fn(() => new Proxy({}, {
@@ -119,8 +118,8 @@ describe('the rest alert in the Android app', () => {
     const at = Date.now() + 90_000
     await alert.armRestAlert(at, { totalSec: 90, accent: 'red', sound: false })
     expect(schedule).toHaveBeenCalledWith(expect.objectContaining({
-      at, totalMs: 90_000, sound: false, title: 'Rest’s over. Next set!', pause: 'Pause', resume: 'Resume', skip: 'Skip',
-      accent: (0xff000000 | 0xff453a) >>> 0, ink: 0xffffffff,
+      at, totalMs: 90_000, sound: false, title: 'Rest’s over. Next set!',
+      accent: (0xff000000 | 0xff453a) >>> 0,
     }))
   })
 
@@ -214,9 +213,9 @@ describe('the Android side of Vibrate off', () => {
     expect(alert.match(/\.setVibrate\(/g)).toHaveLength(1)
   })
 
-  it('keeps the flag for an end the countdown or a moved alarm fires', () => {
-    // fireFromCountdown and updateAlarm build their own intents from the last schedule.
-    expect(alert.match(/intent\.putExtra\("vibrate", lastVibrate\);/g)).toHaveLength(2)
+  it('keeps the flag for an end the countdown fires', () => {
+    // fireFromCountdown builds its own intent from the last schedule.
+    expect(alert.match(/intent\.putExtra\("vibrate", lastVibrate\);/g)).toHaveLength(1)
     expect(alert).toMatch(/intent\.putExtra\("vibrate", vibrate\);/)
   })
 })
@@ -239,7 +238,7 @@ describe('the Android side of the alarm buzz (#375)', () => {
   it('posts the notification on the quiet channel then, so the ringer-on phone buzzes once', () => {
     expect(alert).toMatch(/boolean vibrate = intent\.getBooleanExtra\("vibrate", true\) && !alarmBuzz;/)
     expect(alert).toMatch(/if \(alarmBuzz\) buzz\(ctx, VIBRATE\);/)
-    expect(alert.match(/intent\.putExtra\("alarmBuzz", lastAlarmBuzz\);/g)).toHaveLength(2)
+    expect(alert.match(/intent\.putExtra\("alarmBuzz", lastAlarmBuzz\);/g)).toHaveLength(1)
   })
 })
 
@@ -402,5 +401,18 @@ describe('spoken cues through the phone', () => {
     expect(swift).toMatch(/CAPPluginMethod\(name: "speak"/)
     expect(swift).toMatch(/CAPPluginMethod\(name: "hush"/)
     expect(swift).toMatch(/AVSpeechSynthesizer/)
+  })
+})
+
+describe('informational Android rest countdown', () => {
+  it('retains the ongoing clock and app-opening intent, without notification controls', () => {
+    const root = new URL('../../android/app/src/main/java/ch/duartesantos/opengym/', import.meta.url)
+    const alert = readFileSync(new URL('RestAlert.java', root), 'utf8')
+    const service = readFileSync(new URL('RestTimerService.java', root), 'utf8')
+    expect(alert).toContain('.setOngoing(true)')
+    expect(alert).toContain('.setContentIntent(openApp(ctx))')
+    expect(alert).toContain('R.layout.rest_countdown')
+    expect(service).toContain('RestAlert.fireFromCountdown')
+    expect(alert + service).not.toMatch(/ACTION_(PAUSE|MINUS|PLUS|SKIP)|rest_countdown_big|setOnClickPendingIntent/)
   })
 })
