@@ -1,5 +1,4 @@
-// The Capacitor side of the rest alert (#296). Both phone apps have a RestAlert plugin
-// (RestAlertPlugin.java, RestAlertPlugin.swift); anywhere else nothing may be registered, and the
+// Android has a RestAlert plugin (RestAlertPlugin.java); anywhere else nothing may be registered, and the
 // plugin registration at startup must not reject with nothing to catch it. On Android
 // the plugin is a Capacitor proxy that answers `then` with a native call that never settles, so
 // it must never become the value of a promise (the Coach hang, #42): here that would hang every
@@ -22,7 +21,7 @@ const pluginProxy = () => new Proxy({}, {
     if (prop === 'then') return () => new Promise(() => {})
     return (...args) => {
       h.calls.push(String(prop))
-      if (h.platform !== 'android' && h.platform !== 'ios') return Promise.reject(new Error(`"RestAlert.${String(prop)}()" is not implemented on ${h.platform}`))
+      if (h.platform !== 'android') return Promise.reject(new Error(`"RestAlert.${String(prop)}()" is not implemented on ${h.platform}`))
       return Promise.resolve(prop === 'addListener' ? { remove: async () => {} } : undefined)
     }
   },
@@ -65,23 +64,9 @@ beforeEach(() => {
 afterEach(() => { process.off('unhandledRejection', onUnhandled) })
 afterAll(() => { vi.unstubAllEnvs() })
 
-describe('the rest alert in the iOS app', () => {
-  it('schedules the end on the phone, like Android, and rejects nothing', async () => {
-    h.platform = 'ios'
-    const alert = await import('./rest-alert.js')
-    await expect(alert.armRestAlert(Date.now() + 90_000, { totalSec: 90 })).resolves.toBe(true)
-    alert.holdRestAlert(60, 90)
-    alert.disarmRestAlert()
-    await settle()
-    expect(h.registerPlugin).toHaveBeenCalledTimes(1)
-    expect(h.calls).toEqual(expect.arrayContaining(['schedule', 'hold', 'cancel']))
-    expect(unhandled).toEqual([])
-  })
-})
-
 describe('the rest alert in a browser shell', () => {
-  it('registers nothing, rejects nothing and leaves the end to the server push', async () => {
-    h.platform = 'web'
+  it.each(['web', 'ios'])('registers nothing on %s and leaves the end to the server push', async platform => {
+    h.platform = platform
     const alert = await import('./rest-alert.js')
     await expect(alert.armRestAlert(Date.now() + 90_000, { totalSec: 90 })).resolves.toBe(false)
     alert.holdRestAlert(60, 90)
@@ -352,26 +337,6 @@ describe('the notification permission never holds the rest alarm back', () => {
   })
 })
 
-// Discord (baodor): the iPhone app paused the music when the rest sound played. The app's session
-// must always be a mixing one: .ambient at rest, and .playback (for "Play even on silent") only
-// with .mixWithOthers and .duckOthers, back to .ambient after the tone.
-describe('iPhone: the rest tone never stops the music', () => {
-  const swift = readFileSync(new URL('../../ios/App/App/RestAlertPlugin.swift', import.meta.url), 'utf8')
-
-  it('sets the mixing .ambient session at load and after every tone', () => {
-    expect(swift).toMatch(/static func mixWithMusic\(\)\s*\{\s*try\? AVAudioSession\.sharedInstance\(\)\.setCategory\(\.ambient/)
-    // at load, after a tone, and after a spoken cue (v1.4.5)
-    expect(swift.match(/RestAlertPlugin\.mixWithMusic\(\)/g)).toHaveLength(3)
-  })
-
-  it('takes .playback only mixed and ducking, and reads the onSilent flag', () => {
-    expect(swift).toMatch(/call\.getBool\("onSilent"\) \?\? false/)
-    for (const m of swift.matchAll(/setCategory\(\.playback[^)]*\)/g)) expect(m[0]).toMatch(/\.mixWithOthers/)
-    expect(swift).not.toMatch(/setCategory\(\.soloAmbient/)
-    expect(swift).toMatch(/setActive\(false, options: \[\.notifyOthersOnDeactivation\]\)/)
-  })
-})
-
 // Spoken cues (v1.4.5, lib/spoken-cues.js): the phone's own voice, ducking the music like the tone.
 describe('spoken cues through the phone', () => {
   it('hands the line to the plugin and answers true, false in a browser shell', async () => {
@@ -396,12 +361,6 @@ describe('spoken cues through the phone', () => {
     expect(manifest).toMatch(/android\.intent\.action\.TTS_SERVICE/)
   })
 
-  it('the iPhone speaks in the mixing, ducking session and offers speak and hush', () => {
-    const swift = readFileSync(new URL('../../ios/App/App/RestAlertPlugin.swift', import.meta.url), 'utf8')
-    expect(swift).toMatch(/CAPPluginMethod\(name: "speak"/)
-    expect(swift).toMatch(/CAPPluginMethod\(name: "hush"/)
-    expect(swift).toMatch(/AVSpeechSynthesizer/)
-  })
 })
 
 describe('informational Android rest countdown', () => {
