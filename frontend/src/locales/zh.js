@@ -1422,8 +1422,6 @@ export default {
   'Teal': '青色',
   'Yellow': '黄色',
   'Enter how long it took (at least 1 minute).': '请输入用时（至少 1 分钟）。',
-  'Something went wrong on the server.': '服务器出了点问题。',
-  'Something went wrong on this phone.': '此手机上出了点问题。',
   'Coach week': '教练周',
   'Your loop': '你的循环',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

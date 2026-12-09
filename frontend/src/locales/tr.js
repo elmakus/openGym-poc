@@ -1422,8 +1422,6 @@ export default {
   'Teal': 'Turkuaz',
   'Yellow': 'Sarı',
   'Enter how long it took (at least 1 minute).': 'Ne kadar sürdüğünü gir (en az 1 dakika).',
-  'Something went wrong on the server.': 'Sunucuda bir şeyler ters gitti.',
-  'Something went wrong on this phone.': 'Bu telefonda bir şeyler ters gitti.',
   'Coach week': 'Koç haftası',
   'Your loop': 'Döngün',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

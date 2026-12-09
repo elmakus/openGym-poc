@@ -1412,8 +1412,6 @@ export default {
   'Teal': 'Бірюзовий',
   'Yellow': 'Жовтий',
   'Enter how long it took (at least 1 minute).': 'Вкажи, скільки це тривало (щонайменше 1 хвилину).',
-  'Something went wrong on the server.': 'Щось пішло не так на сервері.',
-  'Something went wrong on this phone.': 'Щось пішло не так на цьому телефоні.',
   // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'Далі: {0}, сьогодні',
   'Next: {0}': 'Далі: {0}',

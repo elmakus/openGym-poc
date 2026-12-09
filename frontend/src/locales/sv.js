@@ -1443,8 +1443,6 @@ export default {
   'Teal': 'Turkos',
   'Yellow': 'Gul',
   'Enter how long it took (at least 1 minute).': 'Ange hur lång tid det tog (minst 1 minut).',
-  'Something went wrong on the server.': 'Något gick fel på servern.',
-  'Something went wrong on this phone.': 'Något gick fel på den här telefonen.',
   'Coach week': 'Coachvecka',
   'Your loop': 'Din loop',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

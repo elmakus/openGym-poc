@@ -1422,8 +1422,6 @@ export default {
   'Teal': 'Turquoise',
   'Yellow': 'Jaune',
   'Enter how long it took (at least 1 minute).': 'Indique combien de temps ça a duré (au moins 1 minute).',
-  'Something went wrong on the server.': 'Une erreur est survenue sur le serveur.',
-  'Something went wrong on this phone.': 'Une erreur est survenue sur ce téléphone.',
   'Coach week': 'Semaine du coach',
   'Your loop': 'Ta boucle',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

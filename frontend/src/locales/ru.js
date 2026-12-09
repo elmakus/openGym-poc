@@ -1386,8 +1386,6 @@ export default {
   'Teal': 'Бирюзовый',
   'Yellow': 'Жёлтый',
   'Enter how long it took (at least 1 minute).': 'Укажите, сколько это длилось (не меньше 1 минуты).',
-  'Something went wrong on the server.': 'На сервере что-то пошло не так.',
-  'Something went wrong on this phone.': 'На этом телефоне что-то пошло не так.',
   'Coach week': 'Неделя тренера',
   'Your loop': 'Ваш круг',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

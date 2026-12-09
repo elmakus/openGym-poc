@@ -1477,8 +1477,6 @@ export default {
   'The quieter three-beep sound from before 1.3.9, instead of the louder chime.': '使用 1.3.9 版之前較輕柔的三聲嗶聲，而不是較響亮的提示音。',
   'Workout options': '訓練選項',
   'That card was removed on another device': '這張卡片已在其他裝置上移除',
-  'Something went wrong on the server.': '伺服器發生問題。',
-  'Something went wrong on this phone.': '此手機上發生問題。',
   'Move out of the superset': '移出超級組',
   'Your server was reached, but it refused the app’s request (CORS). If a reverse proxy such as Traefik adds CORS headers, let requests from {0} through to openGym unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.': '已連線到你的伺服器，但它拒絕了 App 的請求（CORS）。如果 Traefik 等反向代理會加入 CORS 標頭，請讓來自 {0} 的請求原封不動地轉送到 openGym。請參閱 docs/SELF_HOSTING.md 中的「Phone app and CORS」。',
   'Could not reach {0}. Check the address and that this phone can reach it.': '無法連線到 {0}。請檢查網址，以及這支手機能否連到它。',

@@ -1435,8 +1435,6 @@ export default {
   'Teal': 'เขียวน้ำทะเล',
   'Yellow': 'เหลือง',
   'Enter how long it took (at least 1 minute).': 'ใส่ระยะเวลาที่ใช้ (อย่างน้อย 1 นาที)',
-  'Something went wrong on the server.': 'มีบางอย่างผิดพลาดบนเซิร์ฟเวอร์',
-  'Something went wrong on this phone.': 'มีบางอย่างผิดพลาดบนโทรศัพท์นี้',
   'Coach week': 'สัปดาห์ของโค้ช',
   'Your loop': 'การวนรอบของคุณ',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

@@ -1485,8 +1485,6 @@ export default {
   'Teal': 'টিল',
   'Yellow': 'হলুদ',
   'Enter how long it took (at least 1 minute).': 'কত সময় লেগেছে লিখুন (অন্তত 1 মিনিট)।',
-  'Something went wrong on the server.': 'সার্ভারে কিছু একটা ভুল হয়েছে।',
-  'Something went wrong on this phone.': 'এই ফোনে কিছু একটা ভুল হয়েছে।',
   'Coach week': 'কোচের সপ্তাহ',
   'Your loop': 'আপনার লুপ',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

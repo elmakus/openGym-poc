@@ -852,8 +852,6 @@ export const PT_BR_OVERRIDES = {
   'Teal': 'Turquesa',
   'Yellow': 'Amarelo',
   'Enter how long it took (at least 1 minute).': 'Informe quanto tempo levou (pelo menos 1 minuto).',
-  'Something went wrong on the server.': 'Algo deu errado no servidor.',
-  'Something went wrong on this phone.': 'Algo deu errado neste celular.',
   // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'Próximo: {0}, hoje',
   'Next: {0}': 'Próximo: {0}',

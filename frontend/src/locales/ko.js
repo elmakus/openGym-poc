@@ -1422,8 +1422,6 @@ export default {
   'Teal': '청록',
   'Yellow': '노랑',
   'Enter how long it took (at least 1 minute).': '걸린 시간을 입력하세요(최소 1분).',
-  'Something went wrong on the server.': '서버에서 문제가 발생했습니다.',
-  'Something went wrong on this phone.': '이 휴대폰에서 문제가 발생했습니다.',
   'Coach week': '코치 주간',
   'Your loop': '내 순환',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.

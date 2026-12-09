@@ -1473,8 +1473,6 @@ export default {
   'Teal': 'أزرق مخضر',
   'Yellow': 'أصفر',
   'Enter how long it took (at least 1 minute).': 'أدخل المدة التي استغرقها (دقيقة واحدة على الأقل).',
-  'Something went wrong on the server.': 'حدث خطأ ما على الخادم.',
-  'Something went wrong on this phone.': 'حدث خطأ ما على هذا الهاتف.',
   // --- coach week (Home progress row, components/QueueRow.jsx; day sheet, sheets.jsx) ---
   'Next: {0}, today': 'التالي: {0}، اليوم',
   'Next: {0}': 'التالي: {0}',

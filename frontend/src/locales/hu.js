@@ -1427,8 +1427,6 @@ export default {
   'Teal': 'Türkiz',
   'Yellow': 'Sárga',
   'Enter how long it took (at least 1 minute).': 'Add meg, meddig tartott (legalább 1 perc).',
-  'Something went wrong on the server.': 'Hiba történt a szerveren.',
-  'Something went wrong on this phone.': 'Hiba történt ezen a telefonon.',
   'Coach week': 'Edzői hét',
   'Your loop': 'A te köröd',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
