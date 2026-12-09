@@ -168,7 +168,7 @@ public class AnimationPacksPlugin extends Plugin {
     public void available(PluginCall call) {
         JSObject ret = new JSObject();
         ret.put("available", !parts.isEmpty());
-        ret.put("testflight", BuildConfig.DEBUG);
+        ret.put("debug", BuildConfig.DEBUG);
         // The packs this build has: the page offers only those (a quality may not be encoded yet).
         JSArray ids = new JSArray();
         for (String id : parts.keySet()) ids.put(id);

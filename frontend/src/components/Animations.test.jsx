@@ -32,6 +32,7 @@ vi.mock('@capacitor/core', () => {
     available: async () => ({ available: mocks.available }),
     status: async ({ packId }) => (mocks.ready.has(packId) ? { state: 'ready', bytes: 42 * 1024 * 1024 } : { state: 'none' }),
     localPath: async ({ packId }) => ({ path: '/packs/' + packId }),
+    info: async ({ packId }) => packId === 'anim-480-female' ? { downloadSize: 742 * 1024 * 1024 } : {},
     download: async ({ packId }) => { mocks.downloads.push(packId) },
     remove: async ({ packId }) => { mocks.ready.delete(packId) },
     addListener: () => ({ remove() {} }),
@@ -148,6 +149,7 @@ describe('sizes and details', () => {
     await mount(<AnimationQualitySheet close={() => {}} />)
     const row = rowByTitle('480 px')
     expect(row.textContent).toMatch(/Not downloaded · ~742 MB/)
+    expect(rowByTitle('720 px').textContent).toBe('720 pxNot downloaded')
   })
   it('shows the packs’ details after five taps on the title', async () => {
     await packs.refresh()
