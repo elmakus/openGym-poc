@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { nextTrainingDay, modeOf, isTimed, fmtSec, setLabel, defaultConfig, pickedExerciseConfig, buildSets, freestyleConfig, exLine, workoutVolume, bestWeightFor, bestWeightForEntry, completedRepsOf, metricRowsForEntry, effortOf, stepEffort, capEffort, isBw, isPerSide, sideReps, repStep, cascadeWeight, insertWarmupRow, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, workSetsDone, setsDone, setsDoneActive, setUnits, doneUnits, setUnitsTotal, pairAdjacent, unpairSuperset, supersetUnits, sessionSections, applyIntensifierPlan, pinnedNoteFor, exNoteFor, effectiveRoutineIds, effectiveRoutines, effectiveRoutineId, effectiveRoutine, lastEntryFor, entryExcluded, entryRoutineId, setsRepsOf } from './history.js'
+import { nextTrainingDay, modeOf, isTimed, fmtSec, setLabel, defaultConfig, pickedExerciseConfig, buildSets, freestyleConfig, exLine, workoutVolume, bestWeightFor, bestWeightForEntry, completedRepsOf, metricRowsForEntry, effortOf, isBw, isPerSide, sideReps, repStep, cascadeWeight, insertWarmupRow, makeWarmupAt, canBeWarmup, makeWorkAt, removeRowAt, removeLastSet, setSpanAt, workSetsDone, setsDone, setsDoneActive, setUnits, doneUnits, setUnitsTotal, pairAdjacent, unpairSuperset, supersetUnits, sessionSections, applyIntensifierPlan, pinnedNoteFor, exNoteFor, effectiveRoutineIds, effectiveRoutines, effectiveRoutineId, effectiveRoutine, lastEntryFor, entryExcluded, entryRoutineId, setsRepsOf } from './history.js'
 import { makeSideSet, setSideField, toggleSide, WEIGHT_ORIGIN_MANUAL } from './workout-model.js'
 import { EXDB } from './exercises.js'
 import { todayISO, isoOf } from './format.js'
@@ -213,95 +213,10 @@ describe('effortOf', () => {
   })
 })
 
-describe('stepEffort', () => {
-  it('starts at the bottom of the scale and walks up', () => {
-    // the first + on an empty cell lands on the lowest value, not on some "typical" middle:
-    // the stepper counts up from the floor the way every other stepper in the app does
-    expect(stepEffort('rir', null, 1)).toBe(0)
-    expect(stepEffort('rpe', null, 1)).toBe(6)
-    // and then in even steps
-    expect(stepEffort('rir', 0, 1)).toBe(0.5)
-    expect(stepEffort('rir', 0.5, 1)).toBe(1)
-    expect(stepEffort('rpe', 6, 1)).toBe(6.5)
-  })
-
-  it('leaves an untouched cell unlogged when stepped down', () => {
-    // one stray − on a fresh row must not stamp "(RIR 0)" — went to failure — on the set
-    expect(stepEffort('rir', null, -1)).toBe(null)
-    expect(stepEffort('rpe', null, -1)).toBe(null)
-    expect(stepEffort('rir', undefined, -1)).toBe(null)
-  })
-
-  it('clears the cell again when stepped back off the floor', () => {
-    // so a mistap is undoable rather than sticking at the floor for good
-    expect(stepEffort('rir', 0, -1)).toBe(null)
-    expect(stepEffort('rpe', 6, -1)).toBe(null)
-    // but a step that stays inside the scale is an ordinary step
-    expect(stepEffort('rir', 0.5, -1)).toBe(0)
-    expect(stepEffort('rpe', 6.5, -1)).toBe(6)
-  })
-
-  it('stops at the top of the scale', () => {
-    expect(stepEffort('rir', 9.5, 1)).toBe(10)
-    expect(stepEffort('rir', 10, 1)).toBe(10)
-    expect(stepEffort('rpe', 10, 1)).toBe(10)
-  })
-
-  it('keeps halves clean instead of drifting into float dust', () => {
-    let v = null
-    for (let i = 0; i < 6; i++) v = stepEffort('rpe', v, 1)
-    expect(v).toBe(8.5)
-    expect(stepEffort('rir', 0.1 + 0.2, 1)).toBe(0.8)
-  })
-
-  it('steps evenly from a value typed below the floor rather than snapping', () => {
-    // nothing stops someone typing RPE 3; the stepper must not jump them to 6 on one tap
-    expect(stepEffort('rpe', 3, 1)).toBe(3.5)
-    // stepping down out of the scale from there just clears it
-    expect(stepEffort('rpe', 3, -1)).toBe(null)
-  })
-
-  it('does nothing when the profile logs no effort at all', () => {
-    expect(stepEffort('none', null, 1)).toBe(null)
-    expect(stepEffort('none', 2, 1)).toBe(2)
-    expect(stepEffort(undefined, 2, -1)).toBe(2)
-  })
-})
-
-describe('capEffort', () => {
-  it('caps a typed value at the top of the scale', () => {
-    expect(capEffort('rir', 12)).toBe(10)
-    expect(capEffort('rpe', 99)).toBe(10)
-    expect(capEffort('rpe', 8)).toBe(8)
-  })
-
-  it('does not floor a typed value, so typing "10" survives its first keystroke', () => {
-    // clamping up would turn the "1" of "10" into 6 and fight the input
-    expect(capEffort('rpe', 1)).toBe(1)
-    expect(capEffort('rir', 0)).toBe(0)
-  })
-
-  it('passes an emptied field through untouched', () => {
-    expect(capEffort('rir', null)).toBe(null)
-    expect(capEffort('rpe', undefined)).toBe(undefined)
-    expect(capEffort('none', 12)).toBe(12)
-  })
-})
-
-// End-to-end on the data, not the pixels: what a set carries after the taps a real session
-// makes, and what it reads back as afterwards.
-describe('logging effort across a session', () => {
-  it('logs a working set on the chosen scale', () => {
-    // four + taps from empty on an RPE profile: 6, 6.5, 7, 7.5
-    let v = null
-    for (let i = 0; i < 4; i++) v = stepEffort('rpe', v, 1)
-    expect(setLabel(LIFT, { w: 80, r: 5, rpe: v })).toBe('80×5 (RPE 7.5)')
-  })
-
-  it('a set taken to failure is logged, not left blank', () => {
-    const v = stepEffort('rir', null, 1)      // one + on an RIR profile
-    expect(v).toBe(0)
-    expect(setLabel(LIFT, { w: 100, r: 3, rir: v })).toBe('100×3 (RIR 0)')
+describe('historical effort data', () => {
+  it('preserves fractional RPE and zero RIR in saved set labels', () => {
+    expect(setLabel(LIFT, { w: 80, r: 5, rpe: 7.5 })).toBe('80×5 (RPE 7.5)')
+    expect(setLabel(LIFT, { w: 100, r: 3, rir: 0 })).toBe('100×3 (RIR 0)')
   })
 
   it('switching the setting mid-history rewrites nothing', () => {
