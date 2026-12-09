@@ -11,7 +11,8 @@
 # The stage order matters: Docker builds the *last* stage when none is named, so `default` is
 # deliberately last and `coach` sits above it.
 
-FROM node:22.23.4-alpine AS base
+FROM node:26.14.0-alpine AS base
+RUN node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
 
 # Declared on the base stage so both targets inherit the labels and the healthcheck.
 ARG VERSION=dev

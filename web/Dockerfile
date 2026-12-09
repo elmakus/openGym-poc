@@ -7,7 +7,8 @@
 # QEMU — and QEMU-emulated npm installs are known to corrupt esbuild/rollup's platform-
 # specific native binaries, which is what breaks `vite build` with unrelated-looking
 # module-resolution errors.
-FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26.14.0-alpine AS build
+RUN node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
 # The frontend sits at /app/frontend, not /app: the Coach's runtime-neutral core lives in
 # api/coach/core and is imported from frontend/src as ../../../api/coach/core/*, so the two
 # have to keep the same relative position they have in the repository. Copying frontend/ alone

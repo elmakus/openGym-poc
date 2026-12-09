@@ -27,8 +27,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The images are node:22-alpine (web/Dockerfile, api/Dockerfile): CI matches production.
-  NODE_VERSION: 22
+  # Keep the PoC CI and its Docker builds on the same runtime.
+  NODE_VERSION: '26.14.0'
   FORCE_COLOR: '1'
 
 jobs:
@@ -132,6 +132,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Verify Node runtime and ICU
+        run: >-
+          node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
       # --ignore-scripts: nothing the tests or the web build need runs an install script.
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: frontend
@@ -207,6 +210,9 @@ jobs:
           cache-dependency-path: |
             api/package-lock.json
             package-lock.json
+      - name: Verify Node runtime and ICU
+        run: >-
+          node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
       # The Coach tests drive the in-repo fixture provider and a local mock of the Chat
       # Completions shape: no AI account, no network. The Agent SDK is optional and stays out.
       - run: npm ci --omit=optional --no-audit --no-fund
@@ -262,6 +268,9 @@ jobs:
           cache-dependency-path: |
             mcp/package-lock.json
             api/package-lock.json
+      - name: Verify Node runtime and ICU
+        run: >-
+          node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
       - run: npm ci --no-audit --no-fund
         working-directory: mcp
       # log_workout's end-to-end test drives the real api/server.js, so the api's own
@@ -307,6 +316,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - name: Verify Node runtime and ICU
+        run: >-
+          node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
       - name: Validate the catalogue
         run: node scripts/catalogue/validate.mjs
       - name: Generated files are up to date
@@ -438,6 +450,9 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Verify Node runtime and ICU
+        run: >-
+          node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
@@ -491,6 +506,13 @@ jobs:
           pattern: stats-*
           merge-multiple: true
           path: dl
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Verify Node runtime and ICU
+        run: >-
+          node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
       - name: Test report
         run: |
           set -- $(find dl -name '*.json' | sort)
@@ -511,6 +533,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: Verify Node runtime and ICU
+        run: >-
+          node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
       - name: Every job passed or had nothing to check
         env:
           RESULTS: ${{ toJSON(needs) }}
