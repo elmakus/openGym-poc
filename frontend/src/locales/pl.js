@@ -3175,7 +3175,7 @@ export default {
   "Target range": "Zakres docelowy",
   "Period": "Okres",
   "Average sets a week": "Średnio serii w tygodniu",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health lub Health Connect, tętno i wskazówki dotyczące regeneracji.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, tętno i wskazówki dotyczące regeneracji.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "Od Początkującego do Elity w twoich głównych ćwiczeniach, w odniesieniu do masy ciała.",
   "Body and health": "Ciało i zdrowie",
   "Change it anytime in Settings → Modules.": "Zmienisz to w każdej chwili w Ustawienia → Moduły.",

@@ -9,11 +9,6 @@ export const CATEGORIES = [
 // `syncs`: the lines of "What it does" in the detail sheet.
 export const CARDS = [
   {
-    id: 'apple-health', cat: 'health', name: 'Apple Health', icon: 'heart', tint: 'var(--red)',
-    desc: 'Workouts and weigh-ins out, heart rate and scale readings in.',
-    syncs: ['Finished workouts and weigh-ins go to Apple Health.', 'Heart rate from your watch fills in each set.', 'Weigh-ins from your smart scale land here.'],
-  },
-  {
     id: 'health-connect', cat: 'health', name: 'Health Connect', icon: 'heart', tint: 'var(--red)',
     desc: 'Workouts and weigh-ins out, heart rate and scale readings in.',
     syncs: ['Finished workouts and weigh-ins go to Health Connect.', 'Heart rate from your watch fills in each set.', 'Weigh-ins from your smart scale land here.'],
@@ -68,11 +63,8 @@ const healthTrouble = h => !!(h && ((h.on && h.error === 'permission') || (healt
 export function cardState(id, ctx) {
   const phone = ctx.mobile ? ctx.platform : null
   switch (id) {
-    case 'apple-health':
     case 'health-connect': {
-      const mine = id === 'apple-health' ? 'ios' : 'android'
-      // The other platform's store is no use here: not shown at all on a phone.
-      if (ctx.mobile && phone && phone !== mine) return null
+      if (ctx.mobile && phone && phone !== 'android') return null
       if (!ctx.mobile) return { status: 'device', action: null }
       const h = ctx.health
       if (!h || h.status === 'unsupported') return { status: 'device', action: null }
@@ -91,7 +83,7 @@ export function cardState(id, ctx) {
 }
 
 // The module (lib/modules.js) a card belongs to: with it off, the card is not in the directory.
-export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health' }
+export const CARD_MODULE = { 'health-connect': 'health' }
 
 /** The directory for this device: categories with their visible cards, empty ones left out.
  *  `ctx.mod(id)` says whether a module is on (absent: all on). */

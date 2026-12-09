@@ -19,13 +19,6 @@ const COPY = {
     body: t('openGym can tap you on the shoulder when a rest is over, even with the phone locked in your pocket.'),
     lines: [t('Rest timer, right on the lock screen'), t('Training reminders, only if you switch them on')],
   }),
-  appleHealth: () => ({
-    icon: 'heart',
-    title: t('Your workouts in Apple Health'),
-    body: t('Workouts and weigh-ins go to Apple Health when you finish or change them.'),
-    lines: [t('Workouts and weigh-ins saved to Apple Health'), t('Switch it off anytime in Settings')],
-    foot: t('You can change it anytime in Settings.'),
-  }),
 }
 
 export default function PermissionSteps() {

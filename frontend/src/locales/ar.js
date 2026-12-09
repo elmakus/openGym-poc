@@ -3230,7 +3230,7 @@ export default {
   "Target range": "النطاق المستهدف",
   "Period": "المدة",
   "Average sets a week": "متوسط المجموعات في الأسبوع",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health أو Health Connect، والنبض ونصائح التعافي.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect، والنبض ونصائح التعافي.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "من مبتدئ إلى نخبة في تمارينك الأساسية، مقارنةً بوزن جسمك.",
   "Body and health": "الجسم والصحة",
   "Change it anytime in Settings → Modules.": "غيّرها متى شئت من الإعدادات → الوحدات.",

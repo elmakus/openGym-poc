@@ -3175,7 +3175,7 @@ export default {
   "Target range": "목표 범위",
   "Period": "기간",
   "Average sets a week": "주당 평균 세트",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health 또는 Health Connect, 심박수와 회복 팁.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, 심박수와 회복 팁.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "주요 리프트의 입문자부터 엘리트까지, 체중 대비로 측정해요.",
   "Body and health": "몸과 건강",
   "Change it anytime in Settings → Modules.": "언제든 설정 → 모듈에서 바꿀 수 있어요.",

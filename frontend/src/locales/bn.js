@@ -3254,7 +3254,7 @@ export default {
   "Target range": "লক্ষ্য পরিসর",
   "Period": "সময়কাল",
   "Average sets a week": "সপ্তাহে গড় সেট",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health বা Health Connect, হার্ট রেট আর রিকভারির টিপস।",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, হার্ট রেট আর রিকভারির টিপস।",
   "Beginner to Elite for your main lifts, measured against your body weight.": "আপনার মূল লিফটগুলোতে শিক্ষানবিশ থেকে এলিট, আপনার শরীরের ওজনের তুলনায়।",
   "Body and health": "শরীর ও স্বাস্থ্য",
   "Change it anytime in Settings → Modules.": "যেকোনো সময় সেটিংস → মডিউল থেকে বদলাতে পারেন।",

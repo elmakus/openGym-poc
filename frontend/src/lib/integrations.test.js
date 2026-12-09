@@ -7,7 +7,7 @@ const ids = ctx => directory(ctx).flatMap(c => c.cards.map(x => x.id))
 
 describe('the directory', () => {
   it('a guest in a browser sees the phone-only stores as such, and no outgoing integrations', () => {
-    expect(cardState('apple-health', web)).toEqual({ status: 'device', action: null })
+    expect(cardState('apple-health', web)).toBeNull()
     expect(cardState('health-connect', web)).toEqual({ status: 'device', action: null })
     expect(cardState('webhook', web)).toBeNull()
     expect(ids(web)).not.toContain('webhook')
@@ -27,7 +27,7 @@ describe('the directory', () => {
     expect(cardState('health-connect', { ...android, health: { status: 'unsupported' } }).status).toBe('device')
     const ios = { ...web, mobile: true, platform: 'ios', health: { status: 'available', on: true } }
     expect(cardState('health-connect', ios)).toBeNull()
-    expect(cardState('apple-health', ios).status).toBe('connected')
+    expect(cardState('apple-health', ios)).toBeNull()
     expect(cardState('webhook', ios)).toBeNull()
     expect(cardState('coach', { ...ios, coachMode: 'byok' })).toBeNull()
     expect(cardState('coach', ios)).toBeNull()

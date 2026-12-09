@@ -3175,7 +3175,7 @@ export default {
   "Target range": "Hedef aralık",
   "Period": "Dönem",
   "Average sets a week": "Haftada ortalama set",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health veya Health Connect, nabız ve toparlanma ipuçları.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, nabız ve toparlanma ipuçları.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "Ana hareketlerinde Başlangıç’tan Elit’e, vücut ağırlığına göre.",
   "Body and health": "Vücut ve sağlık",
   "Change it anytime in Settings → Modules.": "İstediğin zaman Ayarlar → Modüller’den değiştirebilirsin.",

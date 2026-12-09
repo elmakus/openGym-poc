@@ -3179,7 +3179,7 @@ export default {
   "Target range": "Целевой диапазон",
   "Period": "Период",
   "Average sets a week": "Подходов в неделю в среднем",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health или Health Connect, пульс и советы по восстановлению.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, пульс и советы по восстановлению.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "От начинающего до элиты в основных упражнениях, относительно веса тела.",
   "Body and health": "Тело и здоровье",
   "Change it anytime in Settings → Modules.": "Можно поменять в любой момент: Настройки → Модули.",

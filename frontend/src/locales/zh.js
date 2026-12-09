@@ -3175,7 +3175,7 @@ export default {
   "Target range": "目标范围",
   "Period": "时间段",
   "Average sets a week": "每周平均组数",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health 或 Health Connect、心率和恢复建议。",
+  "Health Connect, heart rate and recovery tips.": "Health Connect、心率和恢复建议。",
   "Beginner to Elite for your main lifts, measured against your body weight.": "主项从入门到精英，按你的体重衡量。",
   "Body and health": "身体与健康",
   "Change it anytime in Settings → Modules.": "随时可以在 设置 → 模块 中更改。",

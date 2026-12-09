@@ -3175,7 +3175,7 @@ export default {
   "Target range": "Rango objetivo",
   "Period": "Periodo",
   "Average sets a week": "Series por semana, de media",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health o Health Connect, pulso y consejos de recuperación.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, pulso y consejos de recuperación.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "De Principiante a Élite en tus ejercicios principales, según tu peso corporal.",
   "Body and health": "Cuerpo y salud",
   "Change it anytime in Settings → Modules.": "Cámbialo cuando quieras en Ajustes → Módulos.",

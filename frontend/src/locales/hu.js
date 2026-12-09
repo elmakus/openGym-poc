@@ -3178,7 +3178,7 @@ export default {
   "Target range": "Célsáv",
   "Period": "Időszak",
   "Average sets a week": "Átlagos sorozat hetente",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health vagy Health Connect, pulzus és regenerációs tippek.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, pulzus és regenerációs tippek.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "Kezdőtől Elitig a fő gyakorlataidban, a testsúlyodhoz mérve.",
   "Body and health": "Test és egészség",
   "Change it anytime in Settings → Modules.": "Bármikor módosíthatod: Beállítások → Modulok.",

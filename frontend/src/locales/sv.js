@@ -3222,7 +3222,7 @@ export default {
   "Target range": "Målintervall",
   "Period": "Period",
   "Average sets a week": "Set per vecka i snitt",
-  "Apple Health or Health Connect, heart rate and recovery tips.": "Apple Health eller Health Connect, puls och återhämtningstips.",
+  "Health Connect, heart rate and recovery tips.": "Health Connect, puls och återhämtningstips.",
   "Beginner to Elite for your main lifts, measured against your body weight.": "Nybörjare till Elit i dina huvudlyft, mätt mot din kroppsvikt.",
   "Body and health": "Kropp och hälsa",
   "Change it anytime in Settings → Modules.": "Ändra när du vill i Inställningar → Moduler.",

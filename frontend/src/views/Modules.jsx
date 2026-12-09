@@ -22,7 +22,7 @@ function useConnections() {
     const put = patch => { if (!gone) setFound(f => ({ ...f, ...patch })) }
     if (MOBILE) {
       import('../lib/health-sync.js').then(m => m.loadHealth()).then(h => {
-        if (h && (h.on || h.readHr || h.readWeight)) put({ health: platformNow() === 'android' ? 'Health Connect' : 'Apple Health' })
+        if (h && (h.on || h.readHr || h.readWeight)) put({ health: 'Health Connect' })
       }).catch(() => {})
     }
     return () => { gone = true }
