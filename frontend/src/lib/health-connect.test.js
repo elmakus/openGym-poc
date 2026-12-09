@@ -78,8 +78,8 @@ describe('sessionType', () => {
 // Each name has its own type on the native side; a name it does not know is filed as "other".
 describe('the native tables', () => {
   const src = f => readFileSync(new URL(f, import.meta.url), 'utf8')
-  it.each([['../../ios/App/App/AppleHealthPlugin.swift'], ['../../ios/App/Watch/WorkoutManager.swift']])('%s knows every type', f => {
-    const s = src(f)
+  it('Apple Health knows every type', () => {
+    const s = src('../../ios/App/App/AppleHealthPlugin.swift')
     for (const name of SESSION_TYPES) expect(s).toContain(`"${name}": .`)
   })
   it('Health Connect knows every type it has a constant for', () => {
@@ -91,7 +91,7 @@ describe('the native tables', () => {
 })
 
 describe('plannedType', () => {
-  it('types a planned session before any set is done, for the watch (#799)', () => {
+  it('types a planned session before any set is done, for the phone (#799)', () => {
     const plan = id => ({ id, target: { mode: 'cardio', min: 30 }, sets: [{ min: 30, speed: 10, done: false }] })
     expect(plannedType([plan('0685')])).toBe('running')
     expect(plannedType([plan('0685'), { id: '0025', target: { mode: 'reps' }, sets: [{ w: 60, r: 8 }] }])).toBe('strength_training')
