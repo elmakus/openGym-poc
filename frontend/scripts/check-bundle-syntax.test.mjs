@@ -49,7 +49,7 @@ describe('unsupportedSyntax', () => {
 })
 
 describe('the built web bundle', () => {
-  it('has nothing Safari 15.5, the iOS deployment target, cannot run', () => {
+  it('has nothing Safari 15.5, the browser floor, cannot run', () => {
     const out = mkdtempSync(join(tmpdir(), 'og-bundle-syntax-'))
     try {
       execFileSync(process.execPath, [join(frontend, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'],
