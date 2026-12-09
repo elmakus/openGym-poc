@@ -21,11 +21,10 @@ cannot be switched off.
 | **Plates and warm-ups** | The plate line under each set, and automatic warm-ups. Warm-ups you planned yourself stay. Your plates, bars and dumbbells in Equipment stay, as they also round weights. |
 | **Strength levels** | The Strength levels card in Stats, the level in an exercise's detail, the About you row. |
 | **Form videos** | Filming a set, the video badge on a set row, the form videos in an exercise's detail. Videos you filmed stay. |
-| **Watch** | The Apple Watch and Zepp OS pages. A paired Apple Watch, Wear OS or Zepp watch is told there is nothing to show, as with the watch's own off switch. It stays paired. |
 | **Gym check-in** | The check-in card on Home, the check-in screen with your membership codes, NFC stickers. Your cards stay. Before 1.4.4 this had its own switch in Look & Home, which still counts until you set the module. |
 | **Body** | The body weight card on Home, the Body part of Stats (weight chart, goal, measurements, progress photos) and its Weight 30d figure, the weigh-in before a workout, the measurements and photos screens, the weight block of the widgets, the body weight settings. |
 | **Health** | The Apple Health and Health Connect pages and cards, the Works with list, live heart rate during a workout, recovery tips on Home. Syncing with the health app pauses (see below). |
-| **Motivation** | The streak card on Home and in Stats, monthly challenges and the trophy shelf, the week and month recap, Your year (its Home card, its Stats rows and its December notification), Share as image, the streak on the watch. With it off, Weekly sets on Home gets a small card of its own. |
+| **Motivation** | The streak card on Home and in Stats, monthly challenges and the trophy shelf, the week and month recap, Your year (its Home card, its Stats rows and its December notification), Share as image. With it off, Weekly sets on Home gets a small card of its own. |
 | **AI Coach** | The Coach button on Plan, Ask the Coach in a workout, the Coach screens, its Settings row and Integrations card, scheduled reviews. |
 | **Seasonal themes** | Halloween, Christmas and the advent calendar, their colours and decorations, the Seasonal themes page. |
 
@@ -37,7 +36,7 @@ would send, widget fields.
 
 The row at the top picks a preset for every module at once:
 
-- **Just training**: Effort, Plates and warm-ups, Watch. Everything else off.
+- **Just training**: Effort, Plates and warm-ups. Everything else off.
 - **Training and body**: Just training plus Strength levels, Body and Health.
 - **Everything**: every module on.
 - **Custom** is what the row says once you flip a switch away from a preset.
@@ -55,7 +54,6 @@ A module that is connected to something asks once before it goes off and says wh
 
 - **Health**: the sync with Apple Health or Health Connect pauses, in both directions. Nothing is
   disconnected; switched back on, it catches up with what changed meanwhile.
-- **Watch**: the watch gets no workouts while it's off. It stays paired.
 - **AI Coach**: scheduled reviews pause, on your server and on a phone with its own key. Your setup
   and chats stay.
 
@@ -80,7 +78,7 @@ advice you get.
   per-key field in `lib/sync-merge.js` and `api/sync-stamps.js` (`PER_KEY`).
 - Central gates rather than checks in every view where a helper already decides: `effortOf`
   (history.js), `warmupAutoOf` (warmup-ramp.js), `activeSeason` (seasonal.js), `challengesOn`,
-  `recapOn`, Wrapped `notifyOn`, `syncHealth` / `readHealth`, the watch snapshot, the Coach gate and
+  `recapOn`, Wrapped `notifyOn`, `syncHealth` / `readHealth`, the Coach gate and
   schedule, `directory()` in lib/integrations.js, and the settings index (`mod` on `PAGES` and
   `SEARCH` entries in views/settings-pages.js).
 - The server reads `S.modules` in the Wrapped push (`api/wrapped.js`) and scheduled Coach

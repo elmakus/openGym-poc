@@ -15,7 +15,7 @@ export const AREAS = [
   { name: 'Progression, 1RM & stats', re: /progress|onerm|1rm|e1rm|effort|fatigue|recovery|strength|structural|stats|history|finish-compare|pyramid|rep-range|heatmap|linechart|measurements|bodyweight|check-?in/ },
   { name: 'Workout logging', re: /workout|session|set|superset|queue|rotation|routine|plan|week|day-|starter|home|active-|swap|per-set|duration|speed|backfill|swipe/ },
   { name: 'Exercise catalogue & media', re: /exercise|catalogue|muscle|anim|media|library|similar|favour|glyph|body-paths|bodymap|instr/ },
-  { name: 'Phone, watch & health apps', re: /native|android|ios|mobile|channel|capacitor|watch|health|widget|system-bars|keyboard|edge-swipe|onboarding|platform|heart-rate|update\./ },
+  { name: 'Phone & health apps', re: /native|android|ios|mobile|channel|capacitor|health|widget|system-bars|keyboard|edge-swipe|onboarding|platform|heart-rate|update\./ },
   { name: 'App state & API server', re: /^usestore|^useui|^server\.js$|^store\.|^api\.js$|^boot\.js$/ },
   { name: 'Languages', re: /i18n|locale|lang|plural|pt-br|translat|exercise-names|source-strings|empty-placeholder/ },
 ]

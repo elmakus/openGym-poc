@@ -6,7 +6,7 @@ import { isOwnRecord, mergeHeartRate, mergeWeighIns, lacksHeartRate, hubReadingI
 import { removeWeighIn } from './weigh-ins.js'
 import { healthRecords, planSync } from './health-connect.js'
 import { mergeBodyweight, mergeStates, stampChange } from './sync-merge.js'
-import { logWeighIn } from './bodyweight.js'
+import { addWeighIn } from './weigh-ins.js'
 
 const T0 = Date.UTC(2026, 9, 15, 17, 0, 0)
 const s = sec => T0 + sec * 1000
@@ -164,14 +164,14 @@ describe('a typed weigh-in beats an imported one in a sync merge', () => {
 
   it('typing a weigh-in on an imported day adds a typed one beside it', () => {
     const S = { bodyweight: [{ d: '2026-10-15', w: 80, t: at(15, 7), src: 'hc' }] }
-    logWeighIn(S, 81, at(15, 9))
+    addWeighIn(S, { d: '2026-10-15', at: '09:00', w: 81, t: at(15, 9) })
     expect(S.bodyweight[0].ins.map(r => [r.at, r.w, r.src || null])).toEqual([['07:00', 80, 'hc'], ['09:00', 81, null]])
     expect(S.bodyweight[0].src).toBeUndefined()
   })
 
   it('typing at the minute of an imported weigh-in adds it beside, never over it', () => {
     const S = { bodyweight: [{ d: '2026-10-15', w: 80, t: at(15, 7), src: 'hc' }] }
-    logWeighIn(S, 81, at(15, 7))
+    addWeighIn(S, { d: '2026-10-15', at: '07:00', w: 81, t: at(15, 7) })
     expect(S.bodyweight[0].ins.map(r => [r.at, r.w, r.src || null])).toEqual([['07:00', 80, 'hc'], ['07:00', 81, null]])
   })
 })

@@ -15,10 +15,8 @@ media are licensed separately (NOTICE.md).
 
 ```
 frontend/   React 19 + Vite app (src/views, src/components, src/store, src/lib, src/sheets.jsx).
-            android/ + ios/ are the Capacitor shells (docs/MOBILE.md); ios/ also holds the watch
-            app (Watch, WatchCore, WatchWidgets), the widgets and the animation-pack downloader.
-            android/wear is the Wear OS watch app (Kotlin, Compose; docs/WEAR_OS.md), on the same
-            watch protocol as the Apple Watch (lib/watch-sync.js).
+            android/ + ios/ are the Capacitor shells (docs/MOBILE.md); ios/ also holds
+            the widgets and the animation-pack downloader.
 api/        Backend: server.js (plain node:http) plus small testable modules beside it.
             coach/ is the optional AI coach; coach/core/ is shared with the phone apps.
             openapi.yaml documents every route.
@@ -92,7 +90,7 @@ machine, never in CI (see "Exercise media" below and docs/APP_STORES.md).
     generated from `catalogue/` by `scripts/catalogue/build.mjs`; never edit them by hand.
   - `api.js`: the only place that talks to the backend (`fetch` wrapper, session flows).
   - Native bridges: `mobile.js` (the `MOBILE` flag, file persistence, notifications),
-    `channel.js` (APK or store build), `watch-sync.js`, `widgets.js`, `health-sync.js`,
+    `channel.js` (APK or store build), `widgets.js`, `health-sync.js`,
     `anim-quality.js` / `anim-packs.js` (animation sizes in the store apps).
   - CONTRIBUTING.md is explicit: **anything that decides what you lift next, or reads a logged
     session back, is a pure helper here with a unit test beside it.**

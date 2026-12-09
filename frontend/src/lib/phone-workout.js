@@ -2,18 +2,12 @@
 //
 // AirPods Pro 3 and Powerbeats Pro 2 measure the heart rate, but iOS only turns their sensor on
 // while an app on the phone runs a workout session, which apps may do since iOS 26. So the phone
-// runs one, the same kind the Apple Watch app runs, when all of this holds:
+// runs one when all of this holds:
 //
 //   - the iPhone app on iOS 26 or later (the plugin says `supported`),
 //   - Apple Health switched on (Settings → Data; no switch of its own),
 //   - a live workout on this phone (not one being logged after the fact, not the tour's practice),
-//   - and no Apple Watch app taking it: the watch has not said it has the workout, and is not
-//     there right now with Apple Health on. A watch that could take it gets a few seconds to show
-//     up first (the phone opens the watch app at the start), and the watch taking it later still
-//     wins: the phone's session is then dropped, unsaved, so Apple Health gets one workout.
-//
-// Its readings land in the very fields the watch fills (set.hr, set.restHr; lib/heart-rate.js),
-// worked out the way the watch does it: a set from the end of the rest before it (or the tick
+// Its readings land in set.hr and set.restHr (lib/heart-rate.js): a set from the end of the rest before it (or the tick
 // before it, when that rest was cut short) up to its own tick, a rest from the tick until the rest
 // timer ended or the next set was ticked. Only a set without a reading gets one, so merge and
 // display stay as they are. The page can sleep in between (phone locked in a pocket): the native
@@ -29,8 +23,6 @@ import { plannedType } from './health-connect.js'
 
 /** A workout older than this when the page first sees it gets no fresh session (only a recovered one). */
 export const FRESH_START_MS = 10 * 60e3
-/** How long a watch that could take the workout gets to show up before the phone starts its own. */
-export const WATCH_GRACE_MS = 15e3
 // Shorter than this is no window to measure: a rest cut short by the next tick, ticks caught up.
 const MIN_WINDOW_MS = 5000
 // A last rest nobody ended stops counting here, or at the workout's end.
@@ -44,32 +36,30 @@ export function isLiveWorkout(A, { tourSandbox = false } = {}) {
   return !!(A && A.id && Array.isArray(A.entries) && !A.backfill && !A.editingWorkoutId && !tourSandbox)
 }
 
-/**
- * Whether the phone runs its own session for the running workout:
- * { run, wait, reason }. `wait` (ms) when a watch may still take it; `reason` one of
- * 'unsupported' | 'health' | 'none' | 'watch' | 'wait' | 'stale' | 'run'.
- *
- *   supported    the plugin can (iOS 26+)          healthOn   Apple Health switched on
- *   S, tourSandbox, now
- *   watch        { linked, enabled, health, reachable }: paired with the app, Settings → Apple
- *                Watch on, what the watch said about its Apple Health, the watch app there right now
- *   watchClaimed the watch said it has this workout   running  the phone's session runs for it
- */
-export function phoneSessionPlan({ supported = false, healthOn = false, S = null, tourSandbox = false, now = Date.now(), watch = {}, watchClaimed = false, running = false } = {}) {
-  const off = reason => ({ run: false, wait: 0, reason })
+export function phoneSessionPlan({ supported = false, healthOn = false, S = null, tourSandbox = false, now = Date.now(), running = false } = {}) {
+  const off = reason => ({ run: false, reason })
   if (!supported) return off('unsupported')
   if (!healthOn) return off('health')
   const A = S && S.active
   if (!isLiveWorkout(A, { tourSandbox })) return off('none')
-  if (watchClaimed) return off('watch')
-  const watchMay = !!(watch.linked && watch.enabled !== false && watch.health === 'on')
-  if (watchMay && watch.reachable) return off('watch')
-  if (running) return { run: true, wait: 0, reason: 'run' }
+  if (running) return { run: true, reason: 'run' }
   const start = Number(A.start)
   const age = Number.isFinite(start) && start > 0 ? now - start : Infinity
-  if (watchMay && age >= 0 && age < WATCH_GRACE_MS) return { run: false, wait: WATCH_GRACE_MS - age, reason: 'wait' }
   if (!(age <= FRESH_START_MS)) return off('stale')
-  return { run: true, wait: 0, reason: 'run' }
+  return { run: true, reason: 'run' }
+}
+
+// Apply measured HR to the identified set, and stamp saved workouts for sync.
+export function patchSetHr(s, { wid, exId, entryIdx, setIdx }, fields, stamp) {
+  const active = s.active?.id === wid
+  const workout = active ? s.active : (s.workouts || []).find(w => w?.id === wid)
+  if (!Array.isArray(workout?.entries)) return false
+  const entry = workout.entries[entryIdx]?.id === exId ? workout.entries[entryIdx] : workout.entries.find(e => e?.id === exId)
+  const set = entry?.sets?.[setIdx]
+  if (!set) return false
+  for (const key of ['hr', 'restHr']) if (fields[key]) set[key] = fields[key]
+  if (!active) stamp?.(workout)
+  return true
 }
 
 const stampOf = v => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null)
@@ -200,12 +190,7 @@ export function onLiveHeartRate (fn) { liveListeners.add(fn); return () => liveL
 const readRests = () => { try { const v = JSON.parse(localStorage.getItem(RESTS_KEY) || 'null'); return v && typeof v === 'object' ? v : null } catch { return null } }
 const writeRests = v => { try { localStorage.setItem(RESTS_KEY, JSON.stringify(v)) } catch { /* for this run */ } }
 
-/**
- * Started once by the iPhone app. `apply(patches)` writes heart-rate patches into the store (the
- * same patchSetIn the watch's setHr goes through). `watch` gives the watch's side:
- * { status(), claimed(wid), onClaim(fn), prefs(), reported() }.
- */
-export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
+export async function startPhoneWorkout ({ useStore, useUI, apply }) {
   const p = await phonePlugin()
   if (!p) return () => {}
   let supported = false
@@ -224,18 +209,11 @@ export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
   let rests = {}
   const saved = readRests()
   const keepRests = () => { if (running) writeRests({ wid: running.wid, rests }) }
-  let waitTm = null, settleTm = null, busy = Promise.resolve()
+  let settleTm = null, busy = Promise.resolve()
   let recovered = false
 
   const getS = () => useStore.getState().S
   const ready = () => useStore.getState().ready !== false
-
-  const watchInfo = async () => {
-    try {
-      const st = (await watch?.status?.()) || {}
-      return { linked: !!(st.paired && st.installed), reachable: !!st.reachable, enabled: watch?.prefs?.().enabled !== false, health: watch?.reported?.()?.health || null }
-    } catch { return { linked: false } }
-  }
 
   const measure = async (run, w, endedAt = null) => {
     if (!run || !w) return
@@ -247,7 +225,7 @@ export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
 
   // `save`: the workout is over, saved when it is in the history. Not there, it was discarded:
   // dropped, and the native side takes out a copy that reached Apple Health anyway. `save` false
-  // (the watch took it, Apple Health went off): only the phone's session goes.
+  // (Apple Health went off): only the phone's session goes.
   const stop = async save => {
     const r = running
     if (!r) return
@@ -266,7 +244,6 @@ export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
 
   const evaluate = () => { busy = busy.then(evaluateNow).catch(() => {}); return busy }
   const evaluateNow = async () => {
-    clearTimeout(waitTm)
     // Not before the store has its copy, and never over the tour's practice workout (the real one,
     // if any, is set aside meanwhile and comes back after).
     if (!ready() || useStore.getState().tourSandbox) return
@@ -284,15 +261,10 @@ export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
       } catch { /* nothing to recover */ }
     }
     if (running && A?.id !== running.wid) { await stop(true); return evaluateNow() }
-    const info = await watchInfo()
-    const plan = phoneSessionPlan({
-      supported, healthOn, S, now: Date.now(),
-      watch: info, watchClaimed: !!(A?.id && watch?.claimed?.(A.id)), running: !!running,
-    })
+    const plan = phoneSessionPlan({ supported, healthOn, S, running: !!running })
     if (!plan.run) {
-      // The watch took it, or Apple Health went off: the phone's session goes, unsaved.
+      // Apple Health went off: the phone's session goes, unsaved.
       if (running) await stop(false)
-      if (plan.wait > 0) waitTm = setTimeout(evaluate, plan.wait + 250)
       return
     }
     if (!running) {
@@ -333,7 +305,6 @@ export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
     keepRests()
     settle()
   })
-  const offClaim = watch?.onClaim?.(() => evaluate()) || (() => {})
   const sub = await Promise.resolve(p.PW.addListener('heartRate', e => {
     const bpm = Math.round(Number(e?.bpm)), at = Number(e?.at) || Date.now()
     if (!running || !(bpm >= 25 && bpm <= 250)) return
@@ -343,7 +314,7 @@ export async function startPhoneWorkout ({ useStore, useUI, apply, watch }) {
   const onVisible = () => { if (document.visibilityState === 'visible') { evaluate(); settle() } }
   document.addEventListener('visibilitychange', onVisible)
   evaluate()
-  return () => { offStore(); offUI(); offHealth(); offClaim(); sub?.remove?.(); document.removeEventListener('visibilitychange', onVisible); clearTimeout(waitTm); clearTimeout(settleTm) }
+  return () => { offStore(); offUI(); offHealth(); sub?.remove?.(); document.removeEventListener('visibilitychange', onVisible); clearTimeout(settleTm) }
 }
 
 // Test seams.

@@ -34,7 +34,6 @@ vi.mock('@capacitor/core', () => ({
       return h.left ? { left: h.left } : undefined
     },
     openSettings: async () => {},
-    setEnabled: async ({ on }) => { h.calls.push(['setEnabled', on]) },
   }),
 }))
 
@@ -231,7 +230,7 @@ describe('turning it off', () => {
 })
 
 // The iPhone app: the same switch, the same records and file, through Apple Health
-// (AppleHealthPlugin.swift), which also tells the Apple Watch app whether it is on.
+// (AppleHealthPlugin.swift).
 describe('on the iPhone', () => {
   beforeEach(async () => {
     vi.resetModules()
@@ -242,24 +241,25 @@ describe('on the iPhone', () => {
     expect(await hs.healthStatus()).toMatchObject({ status: 'available', platform: 'ios' })
     expect(h.plugins).toEqual(['AppleHealth'])
   })
-  it('writes the same records, and tells the watch when it goes on and off', async () => {
+  it('writes the same records and preserves them when switched off', async () => {
     await hs.enableHealth(state([workout('w1', 17)]))
     expect(writes()[0].sessions.map(r => r.id)).toEqual(['opengym-w-w1'])
-    expect(h.calls.filter(c => c[0] === 'setEnabled')).toEqual([['setEnabled', true]])
+    expect(file().on).toBe(true)
     await hs.disableHealth({ removeWritten: false })
-    expect(h.calls.filter(c => c[0] === 'setEnabled')).toEqual([['setEnabled', true], ['setEnabled', false]])
+    expect(file().on).toBe(false)
+    expect(Object.keys(file().written)).toContain('opengym-w-w1')
   })
-  it('tells the watch nothing when asking was refused', async () => {
+  it('stays off when Apple Health permission was refused', async () => {
     h.grant = false
     expect(await hs.enableHealth(state([]))).toMatchObject({ ok: false, reason: 'denied' })
-    expect(h.calls.filter(c => c[0] === 'setEnabled')).toEqual([])
+    expect(writes()).toEqual([])
   })
-  it('Android has no watch to tell', async () => {
+  it('uses Health Connect on Android', async () => {
     vi.resetModules()
     h.platform = 'android'
     hs = await import('./health-sync.js')
     await hs.enableHealth(state([workout('w1', 17)]))
-    expect(h.calls.filter(c => c[0] === 'setEnabled')).toEqual([])
+    expect(writes()[0].sessions.map(r => r.id)).toEqual(['opengym-w-w1'])
     expect((await hs.healthStatus()).platform).toBe('android')
   })
 })

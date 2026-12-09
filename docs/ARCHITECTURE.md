@@ -16,7 +16,6 @@ flowchart LR
     B[Browser / PWA]
     A[Android app<br/>APK or Google Play]
     I[iPhone app]
-    W[Apple Watch]
     WG[Widgets and<br/>Live Activity]
   end
 
@@ -31,7 +30,6 @@ flowchart LR
   I -- HTTPS, bearer token --> N
   N -- /api --> API
   API --> D
-  W <-- WatchConnectivity --> I
   I -- App Group snapshot --> WG
 
   AI["AI provider<br/>(optional Coach)"]
@@ -51,7 +49,7 @@ in a file in the app's private storage (MOBILE.md explains the modes).
 | `frontend/src/lib/` | Pure helpers, each with a `*.test.js` beside it: progression, 1RM, recovery, sync merge, imports, media, the native bridges |
 | `frontend/src/locales/` | One pack per language. The key is the English text, English itself has no pack |
 | `frontend/src/{instr,exercise-names,exercise-desc}/`, `lib/exercises-data.js` | Generated from `catalogue/` by `scripts/catalogue/build.mjs`. Don't edit by hand |
-| `frontend/android/`, `frontend/ios/` | The Capacitor shells and the native plugins (rest alarm, Health Connect, Apple Health, watch, widgets, animation packs) |
+| `frontend/android/`, `frontend/ios/` | The Capacitor shells and the native plugins (rest alarm, Health Connect, Apple Health, widgets, animation packs) |
 | `api/` | `server.js` (routes, sessions, storage), plus small modules split out so they can be tested alone: `media.js`, `sync-stamps.js`, `queue.js`, `nudge.js`, `rate-limit.js`, `durable.js`, `password.js`, `passkeys-store.js`, `device-link.js` |
 | `api/coach/` | The optional AI Coach. `core/` has no server state and is shared with the phone apps |
 | `web/` | The nginx image: builds the frontend, adds `catalogue/media`, proxies `/api` |
@@ -165,13 +163,8 @@ packages are put together and signed on the release machine (`scripts/android/bu
 
 ## Native extras (iPhone)
 
-- **Apple Watch** (`ios/App/Watch`, logic in the `WatchCore` Swift package with its own tests):
-  the phone sends a snapshot of the running workout (`lib/watch-sync.js` →
-  `WatchBridgePlugin.swift`), the watch runs the session on its own, and sends back small events
-  ("set done") that the phone applies through the workout screen's own actions.
-- **AirPods heart rate** (iOS 26, `PhoneWorkoutPlugin.swift`, `lib/phone-workout.js`): without an
-  Apple Watch taking the workout, the iPhone runs the workout session itself so AirPods Pro 3 measure
-  the heart rate, which fills the same per-set fields the watch does.
+- **AirPods heart rate** (iOS 26, `PhoneWorkoutPlugin.swift`, `lib/phone-workout.js`): the iPhone runs
+  the workout session so AirPods Pro 3 measure heart rate, filling the per-set fields.
 - **Widgets and the Live Activity** (`ios/App/OpenGymWidgets`): the page writes a small snapshot to
   the App Group (`lib/widgets.js` → `WidgetBridgePlugin.swift`), the widgets and voice shortcuts read it.
   A tap opens an `opengym://` link the page routes (`lib/widget-links.js`).

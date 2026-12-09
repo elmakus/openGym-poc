@@ -1,5 +1,4 @@
-// Heart rate per set, from the Apple Watch (lib/watch-sync.js, ios/App/Watch). Two optional
-// fields on a logged set, written only when the watch measured something:
+// Heart rate per set. Two optional fields on a logged set, written only when measured:
 //
 //   hr      { avg, max }  beats per minute while the set was done (from its start to its tick)
 //   restHr  { avg, max }  during the rest after it
@@ -8,8 +7,7 @@
 // that does not know them (older apps, the server, the exports) carries them along untouched.
 //
 // Since v1.4.3 the same fields can also come from the phone's health hub (hrFromSamples below),
-// for every other watch; they only ever fill a set that has none, so the Apple Watch's own
-// reading is never replaced. A finished workout may carry the session's too:
+// they only ever fill a set that has none, so an existing reading is never replaced. A finished workout may carry the session's too:
 //
 //   hr      { avg, max, src, n }  src: 'watch' | 'hc' (Health Connect) | 'ah' (Apple Health),
 //                                 n: how many samples it was worked out from

@@ -6,9 +6,9 @@ import HealthKit
  * A workout session on the iPhone itself (iOS 26 and later, #818): what makes AirPods Pro 3 and
  * Powerbeats Pro 2 measure the heart rate, since iOS only turns their sensor on while an app on the
  * phone runs a workout session. The page (lib/phone-workout.js) decides when it runs: Apple Health
- * on, a live workout on this phone, and no Apple Watch app taking that workout. The heart rate it
- * gathers goes into the same per-set fields the watch fills (set.hr / set.restHr), worked out on the
- * page from the samples' own times, and the workout is saved to Apple Health once, here, with the
+ * on and a live workout on this phone. The heart rate it gathers goes into the same per-set fields
+ * a health-hub reading fills (set.hr / set.restHr), worked out on the page from the samples' own
+ * times, and the workout is saved to Apple Health once, here, with the
  * same sync identifier the post-hoc write would use ('opengym-w-<id>'), so that one is skipped
  * (AppleHealthPlugin.saveSession asks PhoneWorkoutLedger).
  *
@@ -321,7 +321,7 @@ final class PhoneWorkoutSession: NSObject, HKWorkoutSessionDelegate, HKLiveWorko
     }
 
     /// A discarded workout's copy, should one have reached Apple Health all the same: this app's
-    /// own workouts with its sync id are deleted (never the watch app's, never another app's).
+    /// own workouts with its sync id are deleted (never a legacy watch copy, never another app's).
     private func removeLater(_ sid: String) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
             let predicate = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeySyncIdentifier, allowedValues: [sid])

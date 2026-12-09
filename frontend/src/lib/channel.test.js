@@ -88,7 +88,7 @@ describe('install channel', () => {
     const app = new URL('../../android/app/', import.meta.url)
     const gradle = readFileSync(new URL('build.gradle', app), 'utf8')
     expect(gradle).toMatch(/play \{[\s\S]*?buildConfigField "String", "CHANNEL", '"play"'/)
-    const main = readFileSync(new URL('src/main/AndroidManifest.xml', app), 'utf8')
+    const main = readFileSync(new URL('../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')
     expect(main).not.toContain('REQUEST_INSTALL_PACKAGES')
     expect(existsSync(new URL('src/main/java/ch/duartesantos/opengym/InstallPlugin.java', app))).toBe(false)
     const play = readFileSync(new URL('src/play/java/ch/duartesantos/opengym/FlavorPlugins.java', app), 'utf8')
@@ -110,11 +110,13 @@ describe('install channel', () => {
     expect(existsSync(new URL('WatchBridgePlugin.java', main))).toBe(false)
     expect(existsSync(new URL('WatchListenerService.java', main))).toBe(false)
     const fd = new URL('src/fdroid/java/ch/duartesantos/opengym/', app)
-    for (const f of ['FlavorPlugins.java', 'AnimationPacksPlugin.java', 'WatchBridgePlugin.java']) {
+    for (const f of ['FlavorPlugins.java', 'AnimationPacksPlugin.java']) {
       const src = readFileSync(new URL(f, fd), 'utf8')
       expect(src).not.toMatch(/import com\.google|InstallPlugin/)
     }
     const manifest = readFileSync(new URL('src/fdroid/AndroidManifest.xml', app), 'utf8')
-    expect(manifest).toMatch(/WatchListenerService" tools:node="remove"/)
+    expect(manifest).not.toContain('WatchListenerService')
+    expect(manifest).toMatch(/com\.google\.mlkit\.vision\.DEPENDENCIES" tools:node="remove"/)
+    expect(readFileSync(new URL('../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')).not.toContain('WatchListenerService')
   })
 })

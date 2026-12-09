@@ -41,7 +41,6 @@ vi.mock('@capacitor/core', () => ({
     write: async () => { h.calls.push(['write']) },
     remove: async () => {},
     openSettings: async () => {},
-    setEnabled: async () => {},
   }),
 }))
 

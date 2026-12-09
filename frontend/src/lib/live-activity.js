@@ -261,7 +261,7 @@ const livePlugin = () => pluginP || (pluginP = (async () => {
 
 let getStateRef = null
 let draining = null
-// As in lib/watch-sync.js: nothing is applied, acknowledged or sent before the store has its copy
+// Nothing is applied, acknowledged or sent before the store has its copy
 // back (boot's finishBoot), so a tap is never dropped against an empty, not yet restored state.
 const storeReady = () => getStateRef?.()?.ready !== false
 

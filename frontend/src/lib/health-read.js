@@ -7,7 +7,7 @@
 //
 // Pure: lib/health-sync.js reads the hub and hands the records over; this decides what goes into
 // the log. The rules:
-//   - a set that already has a heart rate keeps it (the Apple Watch measured it live);
+//   - a set that already has a heart rate keeps it (a live session measured it);
 //   - a weigh-in read in joins the day's others with its own time (lib/weigh-ins.js), never
 //     replacing one typed into openGym; the daily-value setting picks the day's number;
 //   - openGym's own records in the hub (what it wrote there itself) are never read back as new;
@@ -22,7 +22,8 @@ export const LB_PER_KG = 2.2046226218
 // Weigh-ins outside this are a typo or another person's profile in the hub, not a body weight.
 const KG_MIN = 20
 const KG_MAX = 400
-// Packages and bundle ids that are openGym: the app, its test build, the Apple Watch app.
+// Packages and bundle ids that are openGym: the app, its test build, and the retired Apple Watch
+// app whose historical health records keep their origin.
 const OWN = /^ch\.duartesantos\.opengym(\.|$)/
 
 /** Whether a record in the hub is one openGym wrote itself (by its client id or by its origin). */

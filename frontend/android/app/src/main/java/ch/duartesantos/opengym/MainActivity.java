@@ -38,7 +38,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GymReminderPlugin.class);
         registerPlugin(AppIconPlugin.class);
         registerPlugin(NfcTagsPlugin.class);
-        registerPlugin(WatchBridgePlugin.class);
         super.onCreate(savedInstanceState);
         passSystemBarsToPage();
     }

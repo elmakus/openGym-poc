@@ -11,7 +11,6 @@ TestFlight beta) on an iPhone, the APK on Android. Then read
 | | Where | Updates |
 |---|---|---|
 | **iPhone and iPad** | The [App Store](https://apps.apple.com/app/id6822275400). To test the next version early: the [public TestFlight beta](https://testflight.apple.com/join/RKATb61k) | the App Store or TestFlight |
-| **Apple Watch** | Comes with the iPhone app | with the iPhone app |
 | **Android, APK** | [GitHub release](https://github.com/DuarteSantos8/openGym/releases/latest) or [opengym.ch](https://opengym.ch). From v1.4.2 in three sizes: Standard (animations at 180 px), Plus (240 px) and HD (360 px, the biggest download) | the app itself, each size to its own kind |
 | **Android, Google Play** | Coming: the account has to run a closed test first | Google Play, sharper animations as downloads |
 
@@ -277,8 +276,8 @@ default, each independent of writing and of the other:
   `{ samples: [[ms, bpm]] }`. `lib/heart-rate.js` `hrFromSamples` splits them over the sets: a set
   ends at its tick (`at`) and lasts as long as its reps (3 s each, 15-120 s), seconds or minutes
   take, never starting before the previous tick; its rest
-  runs to the next set. A set gets `hr` / `restHr` (`{ avg, max }`, the Apple Watch fields) only
-  when it has none yet, so the Apple Watch's live reading is never replaced. Sparse sources (median
+  runs to the next set. A set gets `hr` / `restHr` (`{ avg, max }`) only
+  when it has none yet, so an existing reading is never replaced. Sparse sources (median
   gap over 20 s, a band that saves once a minute) and workouts without ticks get only the session's
   reading, `w.hr = { avg, max, src: 'hc' | 'ah', n }`, replaced later only by a fuller read from
   the same hub (Garmin and Fitbit sync late) and never when `src` is `'watch'`. Re-read at most
@@ -310,21 +309,17 @@ default, each independent of writing and of the other:
 
 AirPods Pro 3 and Powerbeats Pro 2 measure the heart rate, but iOS turns their sensor on only while
 an app on the iPhone runs a workout session, which third-party apps may do since iOS 26. So the
-iPhone runs one, the same `HKWorkoutSession` + `HKLiveWorkoutBuilder` the Apple Watch app runs:
+iPhone runs one using `HKWorkoutSession` and `HKLiveWorkoutBuilder`:
 
 - **When:** the iPhone app on iOS 26 or later, the Apple Health switch on (no switch of its own), a
-  live workout (not one logged afterwards, not the tour's practice), and no Apple Watch app taking
-  it. "Taking it" means the watch sent a heart rate or any event for that workout while its Apple
-  Health is on, or the watch app is reachable right now with Apple Health on. A watch that could
-  take it gets 15 s after the start to show up (the phone opens the watch app then); if it takes
-  the workout later anyway, the phone's session is dropped unsaved. One workout in Apple Health,
-  never two. `lib/phone-workout.js` `phoneSessionPlan` decides, its tests pin it.
+  live workout (not one logged afterwards, not the tour's practice). `lib/phone-workout.js`
+  `phoneSessionPlan` decides, its tests pin it.
 - **Per set:** the native side (`ios/App/App/PhoneWorkoutPlugin.swift`) keeps every reading with its
   own time (builder statistics, an anchored query, and a fresh `HKSampleQuery` whenever the page
   asks, for readings saved while the phone was locked). The page works out `set.hr` / `set.restHr`
-  as the watch does: a set from the end of the rest before it (or the tick before it, when that rest
+  as follows: a set from the end of the rest before it (or the tick before it, when that rest
   was cut short) to its own tick, a rest from the tick until the rest timer ran out or the next set
-  was ticked (`liveHrPatches`). They go through the same `patchSetIn` as the watch's `setHr`, and
+  was ticked (`liveHrPatches`). They go through `patchSetHr` and
   only into sets without a reading, so merge and display are unchanged. The page may sleep in
   between; the sets are worked out when it wakes.
 - **Live readout:** a small "♥ 128" in the workout header while a reading is under a minute old.

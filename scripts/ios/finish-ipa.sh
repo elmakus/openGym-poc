@@ -12,8 +12,6 @@
 #   scripts/ios/finish-ipa.sh <App-unsigned.ipa> <dist.p12> <p12-password-file> <profile.mobileprovision> [out.ipa]
 #   EXT_PROFILE=<extension.mobileprovision> ...   once the IPA carries the asset pack downloader
 #   WIDGETS_PROFILE=<widgets.mobileprovision> ...  once it carries the widget extension
-#   WATCH_PROFILE=<watch.mobileprovision> ...     once the IPA carries the Apple Watch app
-#   WATCH_WIDGET_PROFILE=<widget.mobileprovision>  once the watch app carries its widget
 #
 # Before: the phone build with the app's animations, from the same commit as the IPA:
 #   cd frontend && VITE_CLIP_EXT=webp APP_MEDIA_DIR=/mnt/build-fast/from-hdd/opengym-media/build-appwebp npm run build:mobile
@@ -128,46 +126,8 @@ PY
   WIDGETS_SIGN=(--entitlements-xml-file "PlugIns/OpenGymWidgets.appex/OpenGymWidgets:$WORK/widgets-entitlements.plist")
 fi
 
-# The Apple Watch app (App.app/Watch/OpenGymWatch.app) is signed with its own App Store profile,
-# given as WATCH_PROFILE: its bundle id and its entitlements (HealthKit) come from that profile.
-WATCH_SIGN=()
-WATCH="$APP/Watch/OpenGymWatch.app"
-if [ -d "$WATCH" ]; then
-  [ -n "${WATCH_PROFILE:-}" ] || { echo "the IPA carries the watch app: set WATCH_PROFILE to its App Store profile" >&2; exit 1; }
-  cp "$WATCH_PROFILE" "$WATCH/embedded.mobileprovision"
-  openssl smime -inform der -verify -noverify -in "$WATCH_PROFILE" -out "$WORK/watch-profile.plist" 2>/dev/null
-  python3 - "$WORK/watch-profile.plist" "$WORK/watch-entitlements.plist" <<'PY'
-import plistlib, sys
-p = plistlib.load(open(sys.argv[1], 'rb'))
-e = dict(p['Entitlements'])
-e['get-task-allow'] = False
-assert e['application-identifier'].endswith('.ch.opengym.app.watchkitapp'), e['application-identifier']
-plistlib.dump(e, open(sys.argv[2], 'wb'))
-print('watch profile:', p['Name'], '| expires', p['ExpirationDate'])
-PY
-  WATCH_SIGN=(--entitlements-xml-file "Watch/OpenGymWatch.app/OpenGymWatch:$WORK/watch-entitlements.plist")
-  # Its complications / Smart Stack widget (OpenGymWatch.app/PlugIns), with its own profile.
-  WIDGET="$WATCH/PlugIns/OpenGymWatchWidgets.appex"
-  if [ -d "$WIDGET" ]; then
-    [ -n "${WATCH_WIDGET_PROFILE:-}" ] || { echo "the watch app carries its widget: set WATCH_WIDGET_PROFILE to its App Store profile" >&2; exit 1; }
-    cp "$WATCH_WIDGET_PROFILE" "$WIDGET/embedded.mobileprovision"
-    openssl smime -inform der -verify -noverify -in "$WATCH_WIDGET_PROFILE" -out "$WORK/widget-profile.plist" 2>/dev/null
-    python3 - "$WORK/widget-profile.plist" "$WORK/widget-entitlements.plist" <<'PY'
-import plistlib, sys
-p = plistlib.load(open(sys.argv[1], 'rb'))
-e = dict(p['Entitlements'])
-e['get-task-allow'] = False
-assert e['application-identifier'].endswith('.ch.opengym.app.watchkitapp.widgets'), e['application-identifier']
-assert 'group.ch.opengym.app' in e.get('com.apple.security.application-groups', []), 'the widget profile has no App Group'
-plistlib.dump(e, open(sys.argv[2], 'wb'))
-print('watch widget profile:', p['Name'], '| expires', p['ExpirationDate'])
-PY
-    WATCH_SIGN+=(--entitlements-xml-file "Watch/OpenGymWatch.app/PlugIns/OpenGymWatchWidgets.appex/OpenGymWatchWidgets:$WORK/widget-entitlements.plist")
-  fi
-fi
-
 "$RCODESIGN" sign --p12-file "$P12" --p12-password-file "$P12PASS" \
-  --entitlements-xml-file "App:$WORK/entitlements.plist" "${EXT_SIGN[@]}" "${WIDGETS_SIGN[@]}" "${WATCH_SIGN[@]}" "$APP"
+  --entitlements-xml-file "App:$WORK/entitlements.plist" "${EXT_SIGN[@]}" "${WIDGETS_SIGN[@]}" "$APP"
 
 (cd "$WORK/ipa" && rm -f "$OUT" && python3 -m zipfile -c "$OUT" Payload)
 echo "signed: $OUT ($(du -h "$OUT" | cut -f1), $CLIPS animations)"

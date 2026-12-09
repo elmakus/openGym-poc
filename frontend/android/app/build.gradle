@@ -68,13 +68,6 @@ android {
             buildConfigField "boolean", "BACKGROUND_LOCATION", "true"
         }
     }
-    // The Wear OS link (WatchBridgePlugin, WatchListenerService) talks to the watch through the
-    // Wearable Data Layer of Google Play services: in the APK and the Play build only. The F-Droid
-    // build has its own WatchBridgePlugin that answers "no watch" (src/fdroid).
-    sourceSets {
-        sideload.java.srcDirs += 'src/gms/java'
-        play.java.srcDirs += 'src/gms/java'
-    }
     // Plan B for Google Play's background-location review (docs/APP_STORES.md): with
     // -PplayWithoutBackgroundLocation the Play build leaves out ACCESS_BACKGROUND_LOCATION, so no
     // declaration is needed. The app then hides the gym reminder (ChannelPlugin says
@@ -101,16 +94,8 @@ dependencies {
     // The sharper animations as Play asset packs (AnimationPacksPlugin in src/play): the Play
     // build only. The sideloaded APK has no Play Store behind it and keeps its built-in ones.
     playImplementation "com.google.android.play:asset-delivery:$assetDeliveryVersion"
-    // The Wear OS watch app's link (WatchBridgePlugin, WatchListenerService in src/gms): the
-    // Wearable Data Layer of Google Play services. The APK and the Play build have it; on a phone
-    // without Play services or without a watch every call just answers "no watch" and nothing
-    // else changes. Not in the F-Droid build.
-    sideloadImplementation "com.google.android.gms:play-services-wearable:$playServicesWearableVersion"
-    playImplementation "com.google.android.gms:play-services-wearable:$playServicesWearableVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
-    // The real org.json for the JVM tests (WatchEventQueueTest): android.jar only has stubs of it.
-    testImplementation "org.json:json:20240303"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

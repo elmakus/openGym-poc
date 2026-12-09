@@ -1,5 +1,5 @@
-# The check every change goes through: pull requests, main, the release branches (stores,
-# watch) and ci-* branches. One workflow, one result: the last job, `tests-ok`, is the one to
+# The check every change goes through: pull requests, main, the release branch (stores) and
+# ci-* branches. One workflow, one result: the last job, `tests-ok`, is the one to
 # mark as required in a ruleset. It is green when every job that had something to check passed;
 # jobs with nothing to check (a docs-only change) are skipped, not red, so a required check
 # never hangs waiting for a run that a path filter swallowed.
@@ -15,7 +15,7 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main, stores, watch, 'ci-*']
+    branches: [main, stores, 'ci-*']
   workflow_dispatch:
 
 permissions:
@@ -51,9 +51,9 @@ jobs:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: f
         with:
-          # A push compares with the commit before it (its own branch), not with main: stores and
-          # watch are hundreds of commits ahead of main, so against main everything "changed" and
-          # every job ran on every push. Pull requests compare with their base, as always.
+          # A push compares with the commit before it (its own branch), not with main: stores is
+          # hundreds of commits ahead of main, so against main everything "changed" and every job
+          # ran on every push. Pull requests compare with their base, as always.
           base: ${{ github.event_name == 'push' && github.ref_name || '' }}
           filters: |
             frontend:

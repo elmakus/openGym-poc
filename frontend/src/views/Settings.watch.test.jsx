@@ -7,9 +7,7 @@ import Settings, { SettingsRoute } from './Settings.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-// Settings → Apple Watch opens on the iPhone app. The route used to decide before it knew the
-// platform (an async check) and sent every visit to /settings/watch back to the root: the page
-// could never be opened ("Apple Watch settings is not working"). Mocks as in Settings.health.test.
+// Retired watch settings cannot be opened, including old bookmarked routes.
 const mocks = vi.hoisted(() => {
   const state = { S: null, MOBILE: true, android: true, status: { status: 'available', granted: false }, health: { on: false, written: {}, error: null } }
   state.snapshot = () => ({
@@ -35,7 +33,6 @@ vi.mock('../store/useUI.js', () => {
   useUI.getState = snap
   return { useUI }
 })
-vi.mock('./WatchSettings.jsx', () => ({ default: () => <div id="watch-page">watch page</div> }))
 vi.mock('../lib/api.js', () => ({ api: vi.fn(), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false }))
 vi.mock('../lib/push.js', () => ({ pushSupported: () => false, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn() }))
 vi.mock('../lib/wakelock.js', () => ({ wakeLockSupported: () => false }))
@@ -86,33 +83,15 @@ const open = async path => {
   await act(async () => { await Promise.resolve(); await Promise.resolve() })
 }
 
-describe('Settings → Apple Watch', () => {
-  it('opens on the iPhone app, on the first render', async () => {
+describe('retired watch settings', () => {
+  it.each(['/settings/watch', '/settings/zepp'])('redirects %s on iPhone', async path => {
     globalThis.Capacitor = { getPlatform: () => 'ios' }
-    await open('/settings/watch')
-    expect(host.querySelector('#watch-page')).toBeTruthy()
-    expect(host.querySelector('#root-page')).toBeNull()
-  })
-
-  it('opens too when the platform is not known yet inside the app (the page then says what it finds)', async () => {
-    await open('/settings/watch')
-    expect(host.querySelector('#watch-page')).toBeTruthy()
-  })
-
-  it('goes back to the root on Android and on the web', async () => {
-    globalThis.Capacitor = { getPlatform: () => 'android' }
-    mocks.android = true
-    await open('/settings/watch')
-    expect(host.querySelector('#root-page')).toBeTruthy()
-    delete globalThis.Capacitor
-    mocks.MOBILE = false
-    await open('/settings/watch')
+    await open(path)
     expect(host.querySelector('#root-page')).toBeTruthy()
   })
-
-  it('has its row on the root at once on the iPhone app', async () => {
+  it('has no watch or Zepp row in Settings', async () => {
     globalThis.Capacitor = { getPlatform: () => 'ios' }
     await act(async () => { root.render(<MemoryRouter><Settings /></MemoryRouter>) })
-    expect([...host.querySelectorAll('.lrow')].some(r => r.textContent.includes('Apple Watch'))).toBe(true)
+    expect([...host.querySelectorAll('.lrow')].some(r => /Apple Watch|Zepp OS watch/.test(r.textContent))).toBe(false)
   })
 })

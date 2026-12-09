@@ -44,8 +44,10 @@ async function startServer(t, { users: which = ['admin', 'user'], env = {} } = {
     creds: [{ id: 'c-user', userId: USER, publicKey: 'x' }, { id: 'c-admin', userId: ADMIN, publicKey: 'y' }],
     subs: [{ endpoint: 'https://push/user', userId: USER }, { endpoint: 'https://push/admin', userId: ADMIN }],
     invites: [{ code: 'CODE1', usedBy: USER, usedAt: new Date().toISOString() }],
+    watchLinks: [{ id: 'old-user', userId: USER }, { id: 'old-admin', userId: ADMIN }],
   }));
   for (const uid of [USER, ADMIN]) fs.writeFileSync(path.join(dataDir, `state-${uid}.json`), JSON.stringify({ unit: 'kg', workouts: [], _rev: 3 }));
+  for (const uid of [USER, ADMIN]) fs.writeFileSync(path.join(dataDir, 'watch-' + uid + '.json'), JSON.stringify({ snapshot: 'retired fixture' }));
   const child = spawn(process.execPath, ['server.js'], {
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', PASSWORD_LOGIN: '1', AUDIT_LOG: '1', ...env },
@@ -80,6 +82,9 @@ test('removes the account and everything attached to it, and ends the session', 
   assert.equal(fs.existsSync(path.join(h.dataDir, `state-${USER}.json`)), false, 'their history is gone');
   assert.equal(fs.existsSync(path.join(h.dataDir, `state-${ADMIN}.json`)), true, 'nobody else’s is touched');
   assert.equal(db.invites[0].usedBy, USER, 'the code they joined with stays burned');
+  assert.deepEqual(db.watchLinks, [{ id: 'old-admin', userId: ADMIN }]);
+  assert.equal(fs.existsSync(path.join(h.dataDir, 'watch-' + USER + '.json')), false);
+  assert.equal(fs.readFileSync(path.join(h.dataDir, 'watch-' + ADMIN + '.json'), 'utf8'), JSON.stringify({ snapshot: 'retired fixture' }));
 
   const me = await fetch(`${h.api}/api/me`, { headers: as(USER) });
   assert.equal(me.status, 401, 'a cookie for a deleted account is worthless');

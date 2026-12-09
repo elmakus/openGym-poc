@@ -7,7 +7,7 @@ openGym ships to phones three ways, all from the same code and the same version 
 | Android APK | GitHub release, opengym.ch | the app itself (Settings → About) | release machine |
 | Android, Google Play | Play Store | Google Play | release machine |
 | Android, F-Droid | F-Droid (planned, see below) | F-Droid | F-Droid's build server, from the public source |
-| iPhone (+ Apple Watch) | App Store, TestFlight beta | the App Store | Mac runner (compile) + release machine (finish, sign, upload) |
+| iPhone | App Store, TestFlight beta | the App Store | Mac runner (compile) + release machine (finish, sign, upload) |
 
 The two Android builds are flavours of one Gradle project (`frontend/android/app/build.gradle`):
 `sideload` keeps the updater (InstallPlugin, `REQUEST_INSTALL_PACKAGES`), `play` leaves both out,
@@ -48,8 +48,8 @@ ever sees the repo's 180 px media.
 Bump the version in the usual places, plus the iPhone app's `MARKETING_VERSION` (= `versionName`)
 and `CURRENT_PROJECT_VERSION` in `frontend/ios/App/App.xcodeproj/project.pbxproj`. The iPhone build
 number counts on its own (every TestFlight build takes the next one, App Store Connect refuses a
-number it has seen), so it runs ahead of the Android `versionCode`. The extensions and the watch
-app take both numbers from the app target.
+number it has seen), so it runs ahead of the Android `versionCode`. The extensions take both
+numbers from the app target.
 
 ### Android
 
@@ -90,9 +90,9 @@ language from a folder (`--notes`). `alpha` is Play's name for the closed testin
 
 ### iPhone
 
-The IPA carries the app, the asset pack downloader extension (`AnimationPacksDownloader`), the
-widget extension (`OpenGymWidgets`: widgets and the Live Activity) and the Apple Watch app with its
-own widget. Each is a separate bundle id with its own App Store provisioning profile.
+The IPA carries the app, the asset pack downloader extension (`AnimationPacksDownloader`) and the
+widget extension (`OpenGymWidgets`: widgets and the Live Activity). Each is a separate bundle id
+with its own App Store provisioning profile.
 
 1. **Compile (CI).** The `iOS` workflow (`.github/workflows/ios.yml`, job `device-archive`) runs
    on every push to `main` and `stores` and archives the app for devices, unsigned, without the
@@ -103,7 +103,6 @@ own widget. Each is a separate bundle id with its own App Store provisioning pro
 3. **Finish and sign** (`scripts/ios/finish-ipa.sh`, no Mac needed, `rcodesign` signs on Linux):
    ```sh
    EXT_PROFILE=downloader.mobileprovision WIDGETS_PROFILE=widgets.mobileprovision \
-   WATCH_PROFILE=watch.mobileprovision WATCH_WIDGET_PROFILE=watch-widget.mobileprovision \
    scripts/ios/finish-ipa.sh App-unsigned.ipa dist.p12 dist.pass openGym_AppStore.mobileprovision
    ```
    It puts the phone bundle into the app, signs every bundle with its own profile's entitlements
@@ -153,7 +152,6 @@ server. F-Droid accepts only free software, so this build carries nothing from G
 
 | In the APK and the Play build | In the F-Droid build |
 |---|---|
-| Wear OS link (`play-services-wearable`, the Wearable Data Layer) | left out: `WatchBridgePlugin` and `WatchListenerService` live in `src/gms` (sideload + play only); `src/fdroid` has a `WatchBridgePlugin` that answers "no watch", and Settings → About says why |
 | Gym card scanner: ML Kit (`@capacitor-mlkit/barcode-scanning`, with Play services code scanner, Firebase components, datatransport) | left out (excluded from the flavour's configurations and from its copy of `capacitor.plugins.json`); the scanner and photo import go the browser's way, the WebView's camera with jsQR / `BarcodeDetector` (`lib/scan.js`, `components/CameraScan.jsx`) |
 | Play Asset Delivery (play) | none; the repository's 180 px animations are built in, as in a self-hosted server |
 | In-app updater (sideload) | none; F-Droid updates the app (`lib/channel.js` → `fdroid`) |
@@ -244,10 +242,9 @@ on the phone (Settings → Reset, or uninstall).
      upload the CSR under Certificates → Apple Distribution, download `distribution.cer`, then
      `openssl x509 -inform der -in distribution.cer -out dist.pem && openssl pkcs12 -export -legacy -inkey dist.key -in dist.pem -out dist.p12`.
    - Profiles → an App Store Connect profile for `ch.opengym.app` → `openGym_AppStore.mobileprovision`,
-     and one each for `ch.opengym.app.AnimationPacksDownloader`, `ch.opengym.app.widgets`,
-     `ch.opengym.app.watchkitapp` and `ch.opengym.app.watchkitapp.widgets`. The app, the downloader,
-     the widgets and the watch widget share the App Group `group.ch.opengym.app`; the app and the
-     watch app have HealthKit.
+     and one each for `ch.opengym.app.AnimationPacksDownloader` and `ch.opengym.app.widgets`. The
+     app, the downloader and the widgets share the App Group `group.ch.opengym.app`; the app has
+     HealthKit.
    - Users and Access → Integrations → App Store Connect API key (Admin) for uploads; with it the
      bundle id, certificate and profile can also be created through the API instead of the portal.
    - Keep all of it next to the Android keystore (`/root/.config/opengym/`, never in a repo).

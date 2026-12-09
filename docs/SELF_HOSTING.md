@@ -796,6 +796,11 @@ needs backing up: if you lose it, sign the provider in again.
 
 This personal POC does not support outgoing Webhooks or migration of their former data.
 
+It also no longer runs the watch relay. Older archives may contain `data/watch-<uid>.json` mailbox
+files and `db.watchLinks` entries; this POC does not read or activate them, and ordinary backups
+keep them as they are. Deleting a profile removes that profile's retired mailbox and links; nothing
+else migrates them or removes them automatically.
+
 API keys for the HTTPS providers (Anthropic, OpenAI, Gemini, a compatible endpoint) are the
 other way round: they are in `./data/coach.json`, encrypted with `./data/secret`, so they *are*
 in this archive — and unreadable without the secret next to them, like everything else in it.

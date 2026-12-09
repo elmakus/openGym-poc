@@ -3,8 +3,8 @@ import { t } from '../lib/i18n.js'
 import { liveHeartRate, onLiveHeartRate } from '../lib/phone-workout.js'
 
 // " · ♥ 128" in the workout header while the iPhone's own workout session (#818) has a fresh
-// reading from AirPods that measure it. Nothing at all without one: on the web, on Android, with an
-// Apple Watch doing the measuring (the watch shows its own), or with the buds back in their case.
+// reading from AirPods that measure it. Nothing at all without one: on the web, on Android,
+// or with the buds back in their case.
 export default function LiveHeartRate() {
   const [hr, setHr] = useState(() => liveHeartRate())
   useEffect(() => {

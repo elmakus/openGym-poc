@@ -108,3 +108,16 @@ test('retired outgoing integrations cannot be activated by old environment setti
   assert.equal((await fetch(`${h.api}/api/integrations`, { headers })).status, 404);
   assert.equal(fs.existsSync(path.join(h.dataDir, 'integrations')), false);
 });
+
+test('retired watch relay routes are absent', async t => {
+  const h = await startServer(t);
+  const headers = { Cookie: 'gymsid=' + mint(UID), Origin: 'http://localhost:8080', 'Content-Type': 'application/json' };
+  for (const [method, route] of [
+    ['POST', 'pair'], ['POST', 'redeem'], ['GET', 'links'], ['POST', 'unlink'],
+    ['PUT', 'snapshot'], ['GET', 'events'], ['POST', 'ack'], ['GET', 'box'], ['POST', 'box'],
+  ]) {
+    const res = await fetch(h.api + '/api/watch/' + route, { method, headers, ...(method === 'GET' ? {} : { body: '{}' }) });
+    assert.equal(res.status, 404, method + ' ' + route);
+  }
+  assert.equal(fs.existsSync(path.join(h.dataDir, 'watch-' + UID + '.json')), false);
+});

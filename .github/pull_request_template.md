@@ -6,7 +6,6 @@
 ### Where did you try it?
 - [ ] Web app (browser / home-screen PWA)
 - [ ] iPhone app (simulator, your own device, or TestFlight)
-- [ ] Apple Watch app
 - [ ] Android app (APK or emulator)
 - [ ] Self-hosted server (docker compose)
 - [ ] Only tests, no UI change

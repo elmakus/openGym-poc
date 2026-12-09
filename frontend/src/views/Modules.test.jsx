@@ -58,6 +58,7 @@ describe('the Modules page', () => {
       expect(sw(m.title).getAttribute('aria-checked')).toBe('true')
     }
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Everything')
+    expect(row('Watch')).toBeUndefined()
   })
 
   it('a switch writes that one module, and the preset turns Custom', () => {
@@ -67,7 +68,7 @@ describe('the Modules page', () => {
     mount()
     expect(sw('Seasonal themes').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('10 of 11 modules on.')
+    expect(host.textContent).toContain('9 of 10 modules on.')
     act(() => sw('Seasonal themes').click())
     expect(isOn(mocks.S, 'seasonal')).toBe(true)
   })
@@ -105,7 +106,7 @@ describe('the Modules page', () => {
 
   it('names what pauses for each connected module, and nothing for the rest', () => {
     const notes = connectionNotes(['health', 'watch', 'integrations', 'coach', 'body'], { health: 'Health Connect', watch: true, webhooks: 2, coach: true })
-    expect(notes).toHaveLength(3)
+    expect(notes).toHaveLength(2)
     expect(notes[0]).toBe('Health Connect stops syncing while Health is off. Nothing is disconnected, and it catches up once Health is back.')
     expect(connectionNotes(['health', 'watch'], {})).toEqual([])
     for (const n of notes) expect(n).not.toMatch(/—/)
@@ -118,11 +119,13 @@ describe('Settings follows the modules', () => {
 
   it('a module that is off takes its pages away', () => {
     const phone = { ...web, user: { id: 'u' }, mobile: true, ios: true }
-    for (const [page, mod] of [['coach', 'coach'], ['watch', 'watch'], ['zepp', 'watch'], ['apple-health', 'health'], ['themes', 'seasonal']]) {
+    for (const [page, mod] of [['coach', 'coach'], ['apple-health', 'health'], ['themes', 'seasonal']]) {
       expect(pageVisible(page, phone), page).toBe(true)
       expect(pageVisible(page, { ...phone, mod: id => id !== mod }), page).toBe(false)
     }
     expect(pageVisible('modules', web)).toBe(true)
+    expect(pageVisible('watch', phone)).toBe(false)
+    expect(pageVisible('zepp', phone)).toBe(false)
   })
 
   it('the search drops the rows and pages of a module that is off, and finds them when on', () => {

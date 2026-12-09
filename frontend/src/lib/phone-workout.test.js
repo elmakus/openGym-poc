@@ -1,7 +1,5 @@
 // @vitest-environment happy-dom
-// The iPhone's own workout session (#818): when it runs (AirPods heart rate, no Apple Watch taking
-// the workout), how its readings become each set's heart rate, and the session's life with the
-// workout (started, measured, saved once, dropped when the watch takes over).
+// The iPhone's own workout session (#818): AirPods heart rate, per-set readings and session lifecycle.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const health = vi.hoisted(() => ({ on: true, listeners: new Set() }))
@@ -10,17 +8,15 @@ vi.mock('./health-sync.js', () => ({
   onHealthChange: cb => { health.listeners.add(cb); return () => health.listeners.delete(cb) },
 }))
 
-import { phoneSessionPlan, liveHrPatches, noteRest, isLiveWorkout, startPhoneWorkout, liveHeartRate, _setPhonePluginForTest, FRESH_START_MS, WATCH_GRACE_MS } from './phone-workout.js'
-import { applyEvents, watchClaimed, _resetWatchSync } from './watch-sync.js'
-import { writeWatchStatus } from './watch-settings.js'
+import { phoneSessionPlan, liveHrPatches, noteRest, isLiveWorkout, startPhoneWorkout, liveHeartRate, _setPhonePluginForTest, FRESH_START_MS } from './phone-workout.js'
 
 const now = 1_800_000_000_000
 const live = (over = {}) => ({ id: 'w1', start: now - 2000, entries: [], ...over })
-const plan = over => phoneSessionPlan({ supported: true, healthOn: true, S: { active: live() }, now, watch: {}, ...over })
+const plan = over => phoneSessionPlan({ supported: true, healthOn: true, S: { active: live() }, now, ...over })
 
 describe('when the phone runs its own session', () => {
   it('a live workout, Apple Health on, iOS 26, no watch: yes', () => {
-    expect(plan()).toEqual({ run: true, wait: 0, reason: 'run' })
+    expect(plan()).toEqual({ run: true, reason: 'run' })
   })
   it('not below iOS 26, not with Apple Health off, not without a live workout', () => {
     expect(plan({ supported: false }).reason).toBe('unsupported')
@@ -29,25 +25,6 @@ describe('when the phone runs its own session', () => {
     expect(plan({ S: { active: live({ backfill: { durationMin: 60 } }) } }).reason).toBe('none')
     expect(plan({ S: { active: live({ editingWorkoutId: 'old' }) } }).reason).toBe('none')
     expect(plan({ tourSandbox: true }).reason).toBe('none')
-  })
-  it('the watch has the workout: never, even with a session running (it is handed over)', () => {
-    expect(plan({ watchClaimed: true }).run).toBe(false)
-    expect(plan({ watchClaimed: true, running: true })).toEqual({ run: false, wait: 0, reason: 'watch' })
-    const there = { linked: true, enabled: true, health: 'on', reachable: true }
-    expect(plan({ watch: there, running: true }).reason).toBe('watch')
-  })
-  it('a watch that could take it gets a moment first, then the phone starts', () => {
-    const away = { linked: true, enabled: true, health: 'on', reachable: false }
-    const p = plan({ watch: away })
-    expect(p.run).toBe(false)
-    expect(p.reason).toBe('wait')
-    expect(p.wait).toBe(WATCH_GRACE_MS - 2000)
-    expect(plan({ watch: away, now: now + WATCH_GRACE_MS }).run).toBe(true)
-  })
-  it('a watch without Apple Health, switched off in Settings, or just paired: the phone measures', () => {
-    expect(plan({ watch: { linked: true, enabled: true, health: 'off', reachable: true } }).run).toBe(true)
-    expect(plan({ watch: { linked: true, enabled: false, health: 'on', reachable: true } }).run).toBe(true)
-    expect(plan({ watch: { linked: true, enabled: true, health: null, reachable: false } }).run).toBe(true)
   })
   it('an old workout found at launch gets no fresh session, a running one keeps going', () => {
     const old = { active: live({ start: now - FRESH_START_MS - 1 }) }
@@ -154,24 +131,6 @@ describe('the rests, from the rest timer', () => {
   })
 })
 
-describe('which workouts the watch has', () => {
-  beforeEach(() => { localStorage.clear(); _resetWatchSync() })
-  const S = () => ({ S: { active: { id: 'w1', entries: [] } } })
-  it('a heart rate from the watch for it', () => {
-    applyEvents([{ id: 'h1', type: 'setHr', wid: 'w1', exId: 'x', entryIdx: 0, setIdx: 0, hr: { avg: 120, max: 130 } }], S)
-    expect(watchClaimed('w1')).toBe(true)
-    expect(watchClaimed('w2')).toBe(false)
-  })
-  it('any event about it while the watch has Apple Health on, none while off', () => {
-    writeWatchStatus({ health: 'off' })
-    applyEvents([{ id: 'f1', type: 'finish', wid: 'w1' }], S)
-    expect(watchClaimed('w1')).toBe(false)
-    writeWatchStatus({ health: 'on' })
-    applyEvents([{ id: 'f2', type: 'discard', wid: 'w1' }], () => ({ S: { active: null } }))
-    expect(watchClaimed('w1')).toBe(true)
-  })
-})
-
 /* ---------- the session with the workout ---------- */
 
 function store(initial) {
@@ -200,7 +159,7 @@ function fakePlugin({ recovered = {} } = {}) {
 const flush = async () => { for (let i = 0; i < 20; i++) await Promise.resolve() }
 
 describe('the session with the workout', () => {
-  let p, S, UI, apply, watch, stop
+  let p, S, UI, apply, stop
   beforeEach(() => {
     localStorage.clear()
     health.on = true
@@ -211,9 +170,8 @@ describe('the session with the workout', () => {
     S = store({ ready: true, S: { active: null, workouts: [] } })
     UI = store({ timer: null })
     apply = vi.fn()
-    watch = { status: async () => ({ paired: false, installed: false }), claimed: () => false, onClaim: () => () => {}, prefs: () => ({ enabled: true }), reported: () => null }
   })
-  const begin = async () => { stop = await startPhoneWorkout({ useStore: S, useUI: UI, apply, watch }); await flush() }
+  const begin = async () => { stop = await startPhoneWorkout({ useStore: S, useUI: UI, apply }); await flush() }
 
   it('starts with a workout, measures a set after its tick, saves once at the finish', async () => {
     await begin()
@@ -284,42 +242,6 @@ describe('the session with the workout', () => {
     await flush()
     expect(p.end).toHaveBeenCalledWith({ wid: 'w1', save: false, discarded: true })
     expect(p.start.mock.calls.at(-1)[0].wid).toBe('w2')
-    stop()
-  })
-
-  it('the watch taking it is no discard: the workout goes on, nothing taken out', async () => {
-    let claimed = false, onClaim = null
-    watch = { ...watch, claimed: () => claimed, onClaim: fn => { onClaim = fn; return () => {} } }
-    await begin()
-    S.setState({ S: { active: { id: 'w1', start: now, entries: [] }, workouts: [] } })
-    await flush()
-    claimed = true
-    onClaim('w1')
-    await flush()
-    expect(p.end.mock.calls.map(([a]) => a)).toEqual([{ wid: 'w1', save: false }])
-    stop()
-  })
-
-  it('the watch takes the workout: the phone\'s session is dropped unsaved', async () => {
-    let claimed = false, onClaim = null
-    watch = { ...watch, claimed: () => claimed, onClaim: fn => { onClaim = fn; return () => {} } }
-    await begin()
-    S.setState({ S: { active: { id: 'w1', start: now, entries: [] }, workouts: [] } })
-    await flush()
-    expect(p.start).toHaveBeenCalled()
-    claimed = true
-    onClaim('w1')
-    await flush()
-    expect(p.end).toHaveBeenCalledWith({ wid: 'w1', save: false })
-    stop()
-  })
-
-  it('a watch with Apple Health on and its app open: no phone session at all', async () => {
-    watch = { ...watch, status: async () => ({ paired: true, installed: true, reachable: true }), reported: () => ({ health: 'on' }) }
-    await begin()
-    S.setState({ S: { active: { id: 'w1', start: now, entries: [] }, workouts: [] } })
-    await flush()
-    expect(p.start).not.toHaveBeenCalled()
     stop()
   })
 

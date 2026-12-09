@@ -3,15 +3,13 @@
 // A preset row on top (Just training, Training and body, Everything, or Custom once the switches
 // below make a mix of their own), then one row per module in three groups, each with its switch.
 // Off hides; it never deletes. A module that is connected to something (the phone's health app,
-// a watch, scheduled Coach reviews) says what pauses and asks once before it goes off.
+// scheduled Coach reviews) says what pauses and asks once before it goes off.
 import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { MOBILE } from '../lib/mobile.js'
-import { DEMO } from '../lib/demo.js'
 import { platformNow } from '../lib/platform-now.js'
 import { MODULES, GROUPS, PRESETS, isOn, presetOf, presetModules, applyPreset, setModule, turnedOff, onCount } from '../lib/modules.js'
-import { readWatchStatus } from '../lib/watch-settings.js'
 import { moduleCopy, groupCopy, presetCopy } from '../lib/modules-copy.js'
 import { confirmSheet } from '../sheets.jsx'
 import { Section, Row, SelectRow, Switch } from '../components/ui.jsx'
@@ -20,7 +18,6 @@ import { Section, Row, SelectRow, Switch } from '../components/ui.jsx'
    rejects: a check that fails counts as nothing connected, and the switch simply goes off. */
 function useConnections() {
   const S = useStore(s => s.S)
-  const user = useStore(s => s.user)
   const coachMode = useStore(s => s.coachLocal?.mode)
   const [found, setFound] = useState({})
   useEffect(() => {
@@ -30,14 +27,9 @@ function useConnections() {
       import('../lib/health-sync.js').then(m => m.loadHealth()).then(h => {
         if (h && (h.on || h.readHr || h.readWeight)) put({ health: platformNow() === 'android' ? 'Health Connect' : 'Apple Health' })
       }).catch(() => {})
-      // An Apple Watch that has reported in.
-      if (readWatchStatus()) put({ watch: true })
-    }
-    if (user && !DEMO) {
-      import('../lib/watch-relay.js').then(m => m.relayLinks()).then(links => { if (links.length) put({ watch: true }) }).catch(() => {})
     }
     return () => { gone = true }
-  }, [user]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
   const cadence = S.coach?.cadence
   return { ...found, coach: !!coachMode || (!!S.coach?.consent?.agreedAt && !!cadence && cadence !== 'off') }
 }
@@ -47,7 +39,6 @@ export function connectionNotes(ids, conn) {
   const out = []
   for (const id of ids) {
     if (id === 'health' && conn.health) out.push(t('{0} stops syncing while Health is off. Nothing is disconnected, and it catches up once Health is back.', conn.health))
-    if (id === 'watch' && conn.watch) out.push(t('Your watch stops getting workouts while Watch is off. It stays paired.'))
     if (id === 'coach' && conn.coach) out.push(t('Scheduled Coach reviews take a break while the AI Coach is off. Your setup and chats stay.'))
   }
   return out

@@ -7,9 +7,7 @@ import UIKit
  * Apple Health on the iPhone, the same calls as HealthConnectPlugin.java (lib/health-sync.js):
  * finished workouts and weigh-ins go to Apple Health, each with a sync identifier of its own
  * ('opengym-w-<id>', 'opengym-bw-<day>'), so writing one again replaces it and removing finds
- * exactly what openGym wrote. It asks to read the heart rate and the body weight too, for the
- * Apple Watch app's workout session, and keeps the switch where the watch link reads it
- * (App Group "healthEnabled").
+ * exactly what openGym wrote. It asks to read the heart rate and body weight too.
  *
  * A workout the Apple Watch app already saved for the same session (same sync identifier, the
  * watch as its source) is left as it is: it has the heart rate in it, and a second copy would count
@@ -33,12 +31,10 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "write", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setEnabled", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readHeartRate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readWeights", returnType: CAPPluginReturnPromise),
     ]
 
-    static let enabledKey = "healthEnabled"
     private let store = HKHealthStore()
     private var bodyMass: HKQuantityType { HKQuantityType.quantityType(forIdentifier: .bodyMass)! }
 
@@ -74,11 +70,6 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         store.requestAuthorization(toShare: shareTypes, read: readTypes) { _, _ in
             call.resolve(["granted": self.granted])
         }
-    }
-
-    @objc func setEnabled(_ call: CAPPluginCall) {
-        OpenGymGroup.defaults.set(call.getBool("on") ?? false, forKey: AppleHealthPlugin.enabledKey)
-        call.resolve()
     }
 
     @objc func openSettings(_ call: CAPPluginCall) {
@@ -177,7 +168,7 @@ public class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         [HKMetadataKeySyncIdentifier: id, HKMetadataKeySyncVersion: NSNumber(value: Int64(Date().timeIntervalSince1970 * 1000))]
     }
 
-    /// lib/health-connect.js SESSION_TYPES; also the watch's workout type (WatchBridgePlugin).
+    /// lib/health-connect.js SESSION_TYPES.
     static let activityTypes: [String: HKWorkoutActivityType] = [
         "strength_training": .traditionalStrengthTraining, "walking": .walking, "running": .running,
         "biking_stationary": .cycling, "biking": .cycling, "elliptical": .elliptical, "stair_climbing_machine": .stairClimbing,

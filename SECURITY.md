@@ -59,8 +59,8 @@ in the thread; there's no objection, and no request to sit on it indefinitely.
   a default that exposes something a self-hoster wouldn't expect to be exposed.
 - **The published images** `registry.gitlab.com/duartesantos8/opengym/{api,web}` and
   `ghcr.io/duartesantos8/opengym-{api,web}`.
-- **The phone apps** (Android APK and Google Play, the iPhone app with its Apple Watch app and
-  widgets): getting the pairing token or a Coach API key out of the phone's secure storage
+- **The phone apps** (Android APK and Google Play, the iPhone app with its widgets): getting the
+  pairing token or a Coach API key out of the phone's secure storage
   (Android Keystore, iOS Keychain), another app or a web page reaching into openGym's data, or the
   APK's self-updater installing something that isn't a signed openGym release.
 
