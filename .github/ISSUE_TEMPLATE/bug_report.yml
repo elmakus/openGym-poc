@@ -36,7 +36,6 @@ body:
       description: Pick all that apply, e.g. the iPhone app connected to your own server.
       multiple: true
       options:
-        - iPhone app (App Store or TestFlight)
         - Android app (APK from GitHub or opengym.ch)
         - Android app (Google Play)
         - Phone app on its own, no server ("Use on this device")

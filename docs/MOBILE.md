@@ -1,7 +1,7 @@
-# The phone app (Android and iOS)
+# The Android app
 
-**Just want the app?** See [getting the app](#getting-the-app): the App Store (and the public
-TestFlight beta) on an iPhone, the APK on Android. Then read
+**Just want the app?** See [getting the app](#getting-the-app) for upstream Android builds.
+This personal POC does not publish its own binaries. Then read
 [how the phone app works](#how-the-phone-app-works) and
 [connecting it to your server](#connecting-the-app-to-your-own-server). Everything from
 [Prerequisites](#prerequisites) on is for building the app yourself.
@@ -10,7 +10,6 @@ TestFlight beta) on an iPhone, the APK on Android. Then read
 
 | | Where | Updates |
 |---|---|---|
-| **iPhone and iPad** | The [App Store](https://apps.apple.com/app/id6822275400). To test the next version early: the [public TestFlight beta](https://testflight.apple.com/join/RKATb61k) | the App Store or TestFlight |
 | **Android, APK** | [GitHub release](https://github.com/DuarteSantos8/openGym/releases/latest) or [opengym.ch](https://opengym.ch). From v1.4.2 in three sizes: Standard (animations at 180 px), Plus (240 px) and HD (360 px, the biggest download) | the app itself, each size to its own kind |
 | **Android, Google Play** | Coming: the account has to run a closed test first | Google Play, sharper animations as downloads |
 
@@ -24,7 +23,7 @@ openGym ships in two flavors from the same codebase:
 
 | | **Self-hosted** (this repo's default) | **Mobile app** (`VITE_MOBILE=1`) |
 |---|---|---|
-| Runs | in any browser, against your own server | natively on iPhone / Android (Capacitor shell) |
+| Runs | in any browser, against your own server | natively on Android (Capacitor shell) |
 | Accounts | passkey sign-in, one profile per person | none, the phone *is* the account |
 | Data | synced to your server, readable on desktop | stays on the device (file in the app's private storage) |
 | Reminders | Web Push from your server | native local notifications, no server involved |
@@ -32,8 +31,8 @@ openGym ships in two flavors from the same codebase:
 
 The mobile flavor never talks to a backend by default: no sign-in screen, no sync, no
 telemetry. State is mirrored from `localStorage` into `opengym-state.json` in the app's
-private data directory on every change (iOS is allowed to evict WebView storage under
-pressure; the file mirror is the durable copy and is restored on launch). Backups go out
+private data directory on every change (the file mirror is the durable copy and is restored
+on launch). Backups go out
 through the OS share sheet instead of a browser download.
 
 ### Connecting the app to your own server
@@ -102,8 +101,8 @@ If your server sits behind [Cloudflare Access](https://developers.cloudflare.com
 The app then sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` with every request to
 the server address they were entered for (scheme, host and port), including the pairing itself,
 and with nothing else: a pairing with any other address goes without them. Disconnecting from
-the server removes them. Both are kept in the phone's secure storage (Android Keystore / iOS
-Keychain), never in synced data or backups.
+the server removes them. Both are kept in the phone's secure storage (Android Keystore),
+never in synced data or backups.
 
 ### Connection states
 
@@ -165,8 +164,7 @@ survive), a GIF loses its comment and metadata blocks, and an MP4/MOV keeps its 
 sound while its metadata and any GPS or sensor track are zeroed. The original file name is
 never stored.
 
-- **Where it lives:** `Library/opengym-media/` in the app's own storage (iOS's Library folder,
-  Android's files directory), one file per photo or video named by its SHA-256, plus a small
+- **Where it lives:** `opengym-media/` in the app's own files directory, one file per photo or video named by its SHA-256, plus a small
   `index.json`. The state keeps only a reference of a few hundred bytes. A MOV is stored with
   an `.mp4` name so the WebView plays it.
 - **Local mode:** that folder is the only copy. **Export with photos & videos (.zip)** in
@@ -179,11 +177,7 @@ never stored.
 - **Backups:** Android's cloud backup leaves `opengym-media/` out
   (`res/xml/backup_rules.xml`, `res/xml/data_extraction_rules.xml`): Auto Backup drops an
   app's whole backup past 25 MB, and a few videos would take the state file down with them. A
-  device-to-device transfer keeps it. iOS includes Library in iCloud and computer backups.
-- **Permissions:** Android already has the camera. iOS asks for the camera
-  (`NSCameraUsageDescription`, now also for photos and videos of exercises and for filming a
-  set) and, to record a video with sound from the picker, the microphone
-  (`NSMicrophoneUsageDescription`).
+  device-to-device transfer keeps it.
 
 ### Filming a set
 
@@ -191,15 +185,14 @@ During a workout, **Film this set** in a set's menu (and **Film a set** under Mo
 exercise's ⋯ menu) records a short video for that set, or picks one from the phone's videos. It
 uses the same file input, ingest, folder and sync as the photos above; what is particular:
 
-- **Recording:** a file input with `accept="video/*" capture="environment"`. iOS opens its camera
-  in video mode; Android's WebView (Capacitor's `BridgeWebChromeClient`) sends
+- **Recording:** a file input with `accept="video/*" capture="environment"`. Android's WebView (Capacitor's `BridgeWebChromeClient`) sends
   `MediaStore.ACTION_VIDEO_CAPTURE` to the camera app, which needs the `<queries>` entry for that
   action in the manifest since Android 11 (without it the button opens the file picker). On
   Android the camera app may also keep its own copy in the gallery; that copy is the camera
   app's, not openGym's.
 - **Length and size:** the server's `videoSec` and `videoMB` from `/api/config`, or 60 s and
   40 MB in local mode. A longer or bigger video is refused before it is kept. There is no
-  transcoding or compression: neither platform offers it to the WebView without a native plugin,
+  transcoding or compression: Android does not offer it to the WebView without a native plugin,
   and the app does not add one, so the camera's own file is what is kept. A long clip filmed in
   4K can hit the size cap; 1080p is plenty to judge depth.
 - **Where it lives:** on the set, `set.media = [ref]`, one per set and at most 24 per workout. In
@@ -216,8 +209,7 @@ uses the same file input, ingest, folder and sync as the photos above; what is p
 
 Worth checking on a real device after changes here, since no test runs a WebView: a short
 video autoplays muted in the Android WebView; a long video seeks from its `_capacitor_file_`
-URL on both platforms; an iPhone photo arrives as JPEG and an iPhone video (HEVC or H.264 MOV)
-plays; the zip export opens the share sheet.
+URL; the zip export opens the share sheet.
 
 ### Health Connect (Android)
 
@@ -268,7 +260,7 @@ in openGym removes it there; turning it off with "remove" leaves no openGym reco
 
 #### Reading back: heart rate and weigh-ins (v1.4.3, #544, #127)
 
-Two more switches in the same card (Android: Health Connect, iPhone: Apple Health), each off by
+Two more switches in the Health Connect card, each off by
 default, each independent of writing and of the other:
 
 - **Heart rate from your watch.** For each workout finished in the last 24 hours, the heart-rate
@@ -296,51 +288,10 @@ default, each independent of writing and of the other:
   No `READ_HEALTH_DATA_IN_BACKGROUND`, no `READ_HEALTH_DATA_HISTORY`; old workouts are not filled in.
 - **Device-local state** in `opengym-health.json`: `readHr`, `readWeight`, `wCursor`, `seen` (what
   was imported, per hub sample), `hrTried` (when each recent workout was last read), `readError`.
-- **iPhone:** `AppleHealthPlugin.swift` `readHeartRate` / `readWeights` through `HKSampleQuery`;
-  the plain-value conversion is `WatchCore/Sources/WatchCore/HealthReadCore.swift` (compiled into
-  the app, tested by `swift test`). Apple Health never says whether reading was allowed, so a
-  refusal reads nothing. The usage string (`NSHealthShareUsageDescription`) says what is read.
 - **Synced fields:** `set.hr`, `set.restHr`, `w.hr`, `bodyweight[].src` are plain optional fields;
   the server keeps them through every writer (`api/test/sync-hr.test.js`).
 - **Emulator check:** Google's Health Connect Toolbox can insert heart-rate and weight records on an
   API 34+ emulator; see the v1.4.3 notes for the run.
-
-#### Heart rate from AirPods on the iPhone (iOS 26, #818)
-
-AirPods Pro 3 and Powerbeats Pro 2 measure the heart rate, but iOS turns their sensor on only while
-an app on the iPhone runs a workout session, which third-party apps may do since iOS 26. So the
-iPhone runs one using `HKWorkoutSession` and `HKLiveWorkoutBuilder`:
-
-- **When:** the iPhone app on iOS 26 or later, the Apple Health switch on (no switch of its own), a
-  live workout (not one logged afterwards, not the tour's practice). `lib/phone-workout.js`
-  `phoneSessionPlan` decides, its tests pin it.
-- **Per set:** the native side (`ios/App/App/PhoneWorkoutPlugin.swift`) keeps every reading with its
-  own time (builder statistics, an anchored query, and a fresh `HKSampleQuery` whenever the page
-  asks, for readings saved while the phone was locked). The page works out `set.hr` / `set.restHr`
-  as follows: a set from the end of the rest before it (or the tick before it, when that rest
-  was cut short) to its own tick, a rest from the tick until the rest timer ran out or the next set
-  was ticked (`liveHrPatches`). They go through `patchSetHr` and
-  only into sets without a reading, so merge and display are unchanged. The page may sleep in
-  between; the sets are worked out when it wakes.
-- **Live readout:** a small "♥ 128" in the workout header while a reading is under a minute old.
-- **Apple Health:** finishing saves the live workout (`finishWorkout`, sync id `opengym-w-<id>`,
-  version 1, the workout's name as `OpenGymTitle`). `AppleHealthPlugin.saveSession` asks
-  `PhoneWorkoutLedger` and skips its post-hoc write for it, as it does for the watch's copy (it waits
-  up to 20 s for a save still in flight). Discarding drops it (`discardWorkout`).
-- **AirPods out:** readings stop, the session keeps going, they resume when the buds go back in.
-- **Crash or kill:** iOS keeps the session and hands it back on the next launch
-  (`UIScene.ConnectionOptions.shouldHandleActiveWorkoutRecovery` in `AppDelegate`,
-  `recoverActiveWorkoutSession`); the page adopts it for its workout by the sync id it was started
-  with, rest windows included (kept in `localStorage`).
-- **Background mode:** `processing` in `UIBackgroundModes`, as in Apple's iPhone sample ("Building
-  a workout app for iPhone and iPad", WWDC25 session 322). Not watchOS's `workout-processing`, which
-  Apple lists for the watch only.
-- **Permissions:** nothing new. The Apple Health switch already asks to save workouts and read the
-  heart rate; the usage strings say AirPods too.
-- **Below iOS 26** the plugin answers `{ supported: false }` and nothing runs.
-
-Worth checking on a real iPhone on iOS 26 with AirPods Pro 3: buds in from the start; put in
-mid-workout; taken out and put back; the screen locked across rests; one workout in Apple Health.
 
 ### Animation quality and the animation packs (store apps)
 
@@ -352,20 +303,14 @@ and **Delete**.
 
 - **Licence first.** The animations are licensed from Gym visual. The repository, the web build
   and every self-hosted server only ever have the 180 px files. Anything larger reaches people
-  only inside the official store apps: built into the package, or as an **Apple-hosted asset pack**
-  (Background Assets, iOS 26) or a **Play asset pack** (Play Asset Delivery) that the store
-  delivers. Never from a server of
+  only inside the official store apps: built into the package, or as a **Play asset pack**
+  (Play Asset Delivery) that the store delivers. Never from a server of
   ours, never at a URL anyone can fetch. No tool here opens a media file; packs are planned from
   file names alone.
 - **The packs.** One per quality and figure: `anim-<px>-male`, `anim-<px>-female` for 240, 360,
   480, 720 and 1080, all on demand. A figure's pack holds every drawing that figure shows: per
   catalogue exercise its drawing for that figure, or its own when it is drawn once (those are in
-  both packs). Inside a pack a drawing sits at `<packId>/<drawing id>.webp`, so the male and the
-  female pack of a quality (which share every drawing made once), or two qualities, never claim
-  the same path in the one tree Background Assets reads all packs as.
-  `node scripts/media/make-pack-manifests.mjs <out>` writes, per pack, the ids and the manifest
-  `xcrun ba-package` takes (`fileSource` `<px>/<id>.webp`, relative to a source root with one
-  folder per quality), plus a summary. `--layout clip` writes `clip/<id>.webp` instead.
+  both packs). The Play asset pack generator keeps each pack's files separate.
 - **What shows** (`src/lib/anim-quality.js`, `clipSources`): the chosen quality's pack for the
   figure shown if it is installed, else the next smaller installed pack of that figure, else the
   built-in file, then the still. Never a blank, and never the other figure's drawing. Custom
@@ -374,17 +319,9 @@ and **Delete**.
   shown, and the built-in animations show meanwhile; switching the figure (Look & Home → Exercise
   drawings) fetches the other figure's pack of that quality. Auto does the same, over Wi-Fi.
 - **This device only.** The choice is kept in the WebView's localStorage (`gym_anim_v1`), never in
-  the synced profile: packs are downloaded per device, and a phone and an iPad want different
+  the synced profile: packs are downloaded per device, and a phone and a tablet want different
   sizes. Switching quality or figure never writes the profile; `src/lib/anim-data-safety.test.js`
   holds that, and that every exercise a profile refers to keeps a picture at every quality.
-- **iOS:** `AnimationPacksPlugin.swift` (`AssetPackManager`: status, download with progress,
-  remove, the folder of a pack's files). Before iOS 26 it answers "unavailable" and the setting
-  offers only Still only and Built in. Apple-hosted packs need the downloader extension
-  `ios/App/AnimationPacksDownloader` (a `StoreDownloaderExtension`), added and embedded by
-  `ios/ci/add-asset-downloader.rb` (run once and commit the project; CI runs it until then), the
-  Info.plist keys `BAAppGroupID`, `BAHasManagedAssetPacks`, `BAUsesAppleHosting`, and the App
-  Group `group.ch.opengym.app` on the app and the extension. `scripts/ios/finish-ipa.sh` signs the
-  extension with its own profile (`EXT_PROFILE`).
 - **Android:** in the `play` flavour the same interface goes through Play Asset Delivery (status,
   download with progress, Wi-Fi only with Play's own prompt for mobile data, remove) for the packs
   its `assets/anim-packs.json` lists, and serves their files to the page at
@@ -393,11 +330,6 @@ and **Delete**.
   committed. The `sideload` flavour (the APKs) answers "unavailable" and only ever has its
   built-in animations: 180 px in the Standard APK, 240 px in Plus, 360 px in HD. Each APK's updater
   stays with its own kind (`pickApk` in `lib/update.js`, told by `VITE_APK_VARIANT`).
-
-App Store Connect, once: the App Group `group.ch.opengym.app`; the bundle id
-`ch.opengym.app.AnimationPacksDownloader` (an app extension); the App Groups capability on
-`ch.opengym.app` and on the extension, both with that group; an App Store provisioning profile
-for each; then the ten packs uploaded as Apple-hosted background assets for the app.
 
 Worth checking on a device: picking 720 px starts a download that shows its progress; the
 animation sharpens once it is done; Delete frees the space and the animation falls back; on
@@ -414,27 +346,21 @@ question wins) with distance, a kind hint and the address. A pick opens the edit
 (`GymEditPage`): a small map card with the pin fixed in the middle and the map moving under it,
 the radius as a circle, a "show where I am" button; then Name, an on/off switch, the radius as
 Small 75 m / Medium 120 m / Large 200 m (a saved gym with another radius keeps it as a fourth
-choice), the notification text, Save, "Open in Apple Maps / Google Maps" and Remove.
+choice), the notification text, Save, "Open in Google Maps" and Remove.
 
-- **iPhone search: Apple Maps.** `ios/App/App/GymMapPickerPlugin.swift` answers `complete`
-  (two MKLocalSearchCompleters, one filtered to fitness centres, those first), `resolve` (one
-  MKLocalSearch for the row picked) and `reverse` (CLGeocoder, the address of a spot). It keeps
-  nothing and needs no API key. A build without these calls (1.4.4 build 45 had a full-screen
-  picker instead) answers `UNIMPLEMENTED`, and `lib/gym-places.js` uses OpenStreetMap from then on.
-- **Android search (and the iPhone fallback): OpenStreetMap data.** The type-ahead asks Photon
+- **Search: OpenStreetMap data.** The type-ahead asks Photon
   (`photon.komoot.io`, built for search-as-you-type; fair use): at least two letters, at most one
   request every 500 ms, answers cached for the session, repeats in flight not sent again, a
   User-Agent naming the app, biased to where you are, gyms ranked first, `lang` only where Photon
   has it (en, de, fr). If Photon fails, Nominatim answers within its policy (one request a second,
   cached). The address of a moved pin is Photon's reverse lookup, once per spot.
-- **The map, both phones:** Leaflet (`components/GymMap.jsx`) with standard OSM tiles and
+- **The map:** Leaflet (`components/GymMap.jsx`) with standard OSM tiles and
   attribution (tile usage policy), darkened by a CSS filter in dark mode (no second provider:
-  CARTO's dark basemaps need an API key now). "Open in Google Maps" / "Open in Apple Maps" open
-  plain links, no key, no SDK.
+  CARTO's dark basemaps need an API key now). "Open in Google Maps" opens a
+  plain link, no key, no SDK.
 
 Each gym has a radius (100 m by default, 50 to 500), an optional text and an `off` flag (kept on
-the list, not watched: both native sides skip it when they arm the regions). Up to 20 gyms (iOS watches at
-most 20 regions per app). Walking into one posts "Gym spotted. Ready for your workout? 💪"; a tap
+the list, not watched when the app arms the regions). Up to 20 gyms. Walking into one posts "Gym spotted. Ready for your workout? 💪"; a tap
 opens the Start screen (or the running workout).
 
 - **Equipment here (#808).** With equipment profiles set up, the editor has an "Equipment here"
@@ -447,23 +373,22 @@ opens the Start screen (or the running workout).
   does that, after a question.
 
 - **No nagging** (`src/lib/gym-reminder.js` `skipReason`, the same rule in
-  `GymReminderRules.java` and `ios/App/GymReminderCore`): at most once a day, not after a workout
+  `GymReminderRules.java`): at most once a day, not after a workout
   logged today, not on a day note that excuses today, not while a session started in the last
   12 hours runs, and only inside the optional time window (an overnight one wraps). The phone
   decides when the gym is entered, from what the page last told it (`GymReminder.status`, sent
   after every save of the profile and on every return to the app).
 - **Trained on another device?** A workout logged on the web or another phone that this phone has
   not synced yet: before posting, a paired phone asks its server (`GET /api/nudge-check`, the same
-  few bytes the missed-day check uses) whether today is done, bounded to **3 seconds** (Android:
-  a future with a timeout around `HttpURLConnection`, so a hanging DNS lookup cannot stretch it;
-  iOS: an ephemeral `URLSession` with 3 s timeouts plus a hard stop). "Done" keeps it quiet and is
+  few bytes the missed-day check uses) whether today is done, bounded to **3 seconds** (a future with a timeout around `HttpURLConnection`, so a hanging DNS
+  lookup cannot stretch it). "Done" keeps it quiet and is
   remembered for the rest of the day. No server (local only), offline, an error or no answer in
   time: the phone's own status decides, as before. The page hands over the server and its headers
   with `GymReminder.server` (`lib/gym-reminder.js` `pushGymServer`); Android keeps them encrypted
-  with the app's Keystore key (`NudgeCheck.seal`), iOS in the Keychain (this device only).
+  with the app's Keystore key (`NudgeCheck.seal`) on this device only.
 - **Locations stay on the phone.** The gyms live only in the native side's own storage: Android
   `shared_prefs/opengym_gym_reminder.xml`, left out of cloud backup and device transfer
-  (`res/xml/*_rules.xml`); iOS `Application Support/gym-reminder.json`, excluded from backups. The
+  (`res/xml/*_rules.xml`). The
   WebView's storage keeps only an on/off flag (it is part of phone backups), the synced profile
   and backup files never see any of it.
 - **Android:** the platform's proximity alerts (`LocationManager.addProximityAlert`), no Google
@@ -498,12 +423,6 @@ opens the Start screen (or the running workout).
   arrival. Google Play: the `play` flavour now also declares a `location` foreground service type,
   which needs the foreground-service declaration in the Play Console next to the background
   location one (same feature, same video).
-- **iOS:** region monitoring (`CLLocationManager`, `GymReminderPlugin.swift`). Needs **Always**
-  location and Precise Location; no background location mode is declared (region monitoring does
-  not need one). iOS relaunches the app in the background on arrival; `AppDelegate` makes
-  `GymReminderCenter` the location delegate at launch so the event lands. On an iPhone with an
-  Apple Watch the notification shows on the watch as usual.
-
 Testing on the Android emulator: `scripts/android/gym-reminder-emulator.sh <debug apk>` saves a
 gym, moves the phone far away and then inside the radius, and checks the notification, the tap
 (lands on `#/workout`) and the no-nag rules. `adb emu geo fix` alone is not enough there: it feeds
@@ -540,11 +459,8 @@ created like a plan file's. A newer link format than the app reads asks for an u
 | --- | --- | --- |
 | Website | `https://opengym.ch/r#P` | `website/r/index.html` (served at /r/): the routine by name and sets, Open in openGym, Get the app, Open in the web app (your server or the demo) |
 | Android | same link | VIEW filter on `MainActivity` (https, opengym.ch, path `/r` and `/r/`, `autoVerify`), so it opens the app directly once opengym.ch serves `/.well-known/assetlinks.json` with the app's signing certificates (Play and sideload). Until then Android may show the page or ask |
-| App | `opengym://r#P` | the website's Open in openGym; the `opengym` scheme is already registered (CFBundleURLTypes, the VIEW filter for `opengym:`). Read through `@capacitor/app`'s `appUrlOpen` and `getLaunchUrl` (`useRoutineLinks`, waits until the app is set up) |
+| App | `opengym://r#P` | the website's Open in openGym; the `opengym` scheme is already registered (the VIEW filter for `opengym:`). Read through `@capacitor/app`'s `appUrlOpen` and `getLaunchUrl` (`useRoutineLinks`, waits until the app is set up) |
 | Web app | `<server>/#/r/P` | read before the router sends the unknown route to /home, then the address goes back to `#/plan` |
-
-iPhone: without associated domains the https link opens the page in Safari, one more tap to the
-app. Adding `applinks:opengym.ch` (see the NFC notes below) would cover `/r*` too.
 
 ### NFC stickers (v1.4.4)
 
@@ -566,24 +482,11 @@ too. Machine stickers come from an exercise's details → **Write NFC sticker fo
 - **Why an https link:** that is what a phone reads with the app closed. Android routes it to the
   app by the `NDEF_DISCOVERED` filter on `MainActivity` (scheme https, host opengym.ch, path
   `/nfc`), no App Links verification needed; `NfcTagsPlugin.java` passes it on as its `open`
-  event (kept until the page listens). iOS background tag reading (iPhone XS and newer) only routes
-  web links and universal links, never custom schemes. The app has **no associated domains yet**,
-  so on an iPhone the tap shows a banner that opens `opengym.ch/nfc` in Safari, and that page
-  (`website/nfc/index.html`, served at /nfc) hands the query to the app as `opengym://nfc?...` (CFBundleURLTypes in
-  Info.plist, delivered through `@capacitor/app`'s `appUrlOpen`). A phone without openGym lands on
-  the same page. To make it one tap on iPhone later: enable Associated Domains on the app id, add
-  `applinks:opengym.ch` to `App.entitlements`, and serve `/.well-known/apple-app-site-association`
-  for `/nfc*` on opengym.ch.
+  event (kept until the page listens). Other devices open the web link.
 - **Writing, Android:** `NfcAdapter.enableReaderMode` while the sheet waits (so the system's tag
   dispatch stays out of it), `Ndef.writeNdefMessage`, or `NdefFormatable.format` for an
   unformatted sticker. `android.permission.NFC` (normal, no prompt) and
   `uses-feature android.hardware.nfc required=false`, so phones without NFC still install it.
-- **Writing, iOS:** `NfcTagsPlugin.swift`, an `NFCNDEFReaderSession` with Core NFC's own sheet
-  (`queryNDEFStatus`, `writeNDEF`). Needs the **NFC Tag Reading** capability on the app id
-  (`com.apple.developer.nfc.readersession.formats` = `TAG`; App Store Connect refuses `NDEF`
-  there, `scripts/ios/finish-ipa.sh` drops it from the profile's entitlements) and
-  `NFCReaderUsageDescription` in Info.plist. There is no permission prompt: the system sheet is
-  the consent, so the app shows no explainer before it.
 - **Web:** Web NFC (`NDEFReader`), which only Chrome on Android has. It writes, and reads while
   the page is open once the site has the NFC permission (asked at the first write). Every other
   browser, and phones without NFC, never see the NFC rows (`nfcSupport()`).
@@ -591,43 +494,11 @@ too. Machine stickers come from an exercise's details → **Write NFC sticker fo
   link, nothing that copies or imitates a gym's access card. The membership code stays the QR or
   barcode the check-in screen draws.
 
-### Siri, Shortcuts and Google Assistant (v1.4.4)
+### Assistant and launcher shortcuts
 
-Nothing to switch on: the phrases and shortcuts are there once the app is installed. Settings →
-Look & Home → **Siri & Shortcuts** (Android: **Assistant & shortcuts**) lists them
-(`components/VoiceShortcuts.jsx`). The app side is `src/lib/voice.js`.
-
-**iPhone, iOS 16 and up** (`ios/App/App/VoiceIntents.swift`, App Intents; the deployment target
-stays 15.5 and everything is `@available(iOS 16.0, *)`). One `AppShortcutsProvider`, so the four
-show up in Siri, Spotlight and the Shortcuts app with no setup:
-
-| Phrase | Intent | What happens |
-| --- | --- | --- |
-| "Start my workout in openGym" | `StartWorkoutIntent` (opens the app) | hands `opengym://start?today=1` to Capacitor like any link: today's plan through the widget's Start path (`lib/widget-links.js`, weigh-in step included), the running workout if there is one, Home on a rest day |
-| "Log my weight in openGym" | `LogWeightIntent` (stays closed) | asks for the number, in the profile's unit from the widget snapshot, 20 to 700 kg or 44 to 1500 lb; writes `{ id, w, unit, at, d }` to `voice.pendingWeighIns` in the App Group's defaults and says "Logged 78.2 kg" |
-| "What's my workout today in openGym" | `TodayWorkoutIntent` (stays closed) | answers from `widget.json` (the widget snapshot, `lib/widgets.js`): the running workout, today's plan, done, or the rest day and what's next |
-| "How's my streak in openGym" | `StreakIntent` (stays closed) | the week streak and whether this week counts yet, from the same snapshot |
-
-Before the app has written a snapshot (never opened) the closed ones say "Open openGym once, then
-ask me again" and log nothing: without the profile's unit a number means nothing.
-
-The page brings pending weigh-ins in when it starts and whenever it comes back to the foreground,
-once the store is ready (`startVoice`, through the `VoiceBridge` plugin: `pending()`, `clear({ ids })`).
-`importPendingWeighIns` converts to the profile's unit, keeps the day the phone was on when Siri
-logged it (`d`, so 23:30 stays that evening wherever the phone is now; a day not yet reached here
-becomes today), lets a newer weigh-in of that day win, drops anything that is not a body weight,
-and remembers the ids it brought in (`og_voice_seen`) so one the phone failed to clear never comes
-twice. It goes through the store's `update` like the weigh-in sheet, so it syncs and reaches
-Health like any other weigh-in. A toast says "78.2 kg logged by Siri".
-
-Words: `ios/App/App/<lang>.lproj/AppShortcuts.strings` (the phrases, each keeping
-`${applicationName}`) and `Localizable.strings` (titles and answers), in every language the
-widgets have plus Swedish, written by `node frontend/ios/ci/voice-strings.mjs`. They are real
-localized resources of the App target (variant groups in `project.pbxproj`, `knownRegions`). The
-same phrases appear in Settings from `src/locales`; `src/lib/voice-strings.test.js` keeps the
-Swift source, the generated files and the page's packs in step.
-
-**Android** (`res/xml/shortcuts.xml`, labels in `values*/voice_strings.xml` from the same script).
+Settings → Look & Home → **Assistant & shortcuts** lists the available shortcuts.
+Android uses `res/xml/shortcuts.xml`, with labels in `values*/voice_strings.xml` generated by
+`frontend/scripts/voice-strings.mjs`.
 Touch and hold the icon: **Start workout** (`opengym://start?today=1`), **Log weight**
 (`opengym://weigh-in`) and **Stats** (`opengym://stats`), plain VIEW intents the app already
 follows. The file is declared with `android.app.shortcuts` on every launcher alias in
@@ -641,25 +512,21 @@ with them; until then the long-press shortcuts are what Android users get.
 
 ## Prerequisites
 
-- Node 22 (the Capacitor 8 CLI needs it)
+- Node 26.14.0 (the version pinned in this POC)
 - **Android:** Android Studio (bundles the SDK, API 36). Java 21 for Gradle.
-- **iOS:** a Mac with Xcode 26 and CocoaPods (`brew install cocoapods`). A free Apple ID
-  is enough to run the app on your own iPhone (see below); paid membership is only needed
-  for App Store and TestFlight distribution ([APP_STORES.md](APP_STORES.md)).
 
 ## Build & run
 
 ```sh
 cd frontend
 npm install
-npm run build:mobile        # VITE_MOBILE build + `cap sync` into android/ and ios/
+npm run build:mobile        # VITE_MOBILE build + `cap sync android`
 
 npx cap open android        # opens Android Studio → run on emulator or device
-npx cap open ios            # opens Xcode (Mac only) → set your signing team, then run
 ```
 
 `npm run build:mobile` builds the app, puts the 180 px exercise media from `catalogue/media` next
-to it (`scripts/catalogue/stage-media.mjs`) and copies the result into both native projects. Re-run
+to it (`scripts/catalogue/stage-media.mjs`) and copies the result into the Android project. Re-run
 it after every web-code change before building natively.
 
 > **Heads-up:** after `build:mobile`, `frontend/dist` contains the *mobile* bundle.
@@ -684,20 +551,18 @@ so `npx` fetches it for that one run.
 The alternate icons people can pick in Settings → Look & Home → App icon are not made by that
 generator. `node scripts/app-icons.mjs` draws them from the list in
 `src/lib/app-icon-variants.js` and the glyph in `resources/icon.svg`, with no dependencies: the
-SVG per icon in `resources/icons/`, an `AppIcon-<Name>` set (1024 px, opaque) per icon in the iOS
-asset catalog, the Android launcher, round and adaptive layers per density, and the previews in
+SVG per icon in `resources/icons/`, the Android launcher, round and adaptive layers per density,
+and the previews in
 `public/app-icons/`. An icon with `art` (Halloween) is a hand-made SVG in `resources/icons/`
 instead, which the script renders; it may use only rect, circle, line, polyline, polygon and one
 two-stop radialGradient. `--check` says whether the committed files still match. A new icon also
-needs its activity-alias in `AndroidManifest.xml`, its name in `AppIcons.java` and
-`AppIconPlugin.swift`, and its set in `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`;
+needs its activity-alias in `AndroidManifest.xml`, and its name in `AppIcons.java`;
 `scripts/app-icons.test.mjs` fails until all of them agree.
 
 ## Distributing your own build
 
 The signed APK stays the way to get openGym on Android without a store, and it updates itself.
-The [App Store app](https://apps.apple.com/app/id6822275400) and the
-Google Play build come from the same code; how they are built and uploaded is in
+The upstream Google Play build comes from the same code; its build and release process is in
 [APP_STORES.md](APP_STORES.md).
 
 ### Android: sideload the APK
@@ -740,24 +605,14 @@ zipalign -f -p 4 app-sideload-release-unsigned.apk aligned.apk
 apksigner sign --ks my.keystore --ks-key-alias opengym --out openGym.apk aligned.apk
 ```
 
-### iPhone: build it yourself
+### Browser/PWA on Apple devices
 
-The [App Store app](https://apps.apple.com/app/id6822275400) is the easy way. If you want your own build, for example of a fork:
-
-- **Xcode free signing:** open `ios/` in Xcode with a free Apple ID as the team and run it
-  onto your own iPhone. Apple expires the signature after 7 days; re-run from Xcode to renew.
-- **AltStore / Sideloadly:** automate that 7-day re-signing.
-- **Self-host + PWA:** open your instance in Safari → Share → *Add to Home Screen*. Full-screen
-  app, no expiry, plus sync and passkeys.
-
-Every pull request that touches the iOS shell is compiled on a Mac by the `iOS` GitHub workflow
-(`.github/workflows/ios.yml`), which also starts it in the simulator. Its unsigned IPA has no
-web assets; `scripts/ios/finish-ipa.sh` adds them and signs it on the release machine.
+The native iOS app is not part of this POC. Open your self-hosted instance in Safari and use
+Share → Add to Home Screen for the web app, with sync and passkeys.
 
 ### Release notes for maintainers
 
-- Bump `versionName`/`versionCode` in `android/app/build.gradle` per release, and
-  `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in the iOS project; keep them in step with
+- Bump `versionName`/`versionCode` in `android/app/build.gradle` per release, and keep them in step with
   `frontend/package.json`. `versionCode` must strictly increase or updates won't install over an
   existing APK. `scripts/android/build-release.sh` refuses to build when `package.json` and
   `build.gradle` disagree. The full release list is in [APP_STORES.md](APP_STORES.md).
@@ -779,11 +634,7 @@ web assets; `scripts/ios/finish-ipa.sh` adds them and signs it on the release ma
   still nudge it) and takes back that day's reminder and nudge when the answer says so. Offline,
   an error or no answer leaves everything as it was, and the app resyncs in full whenever it is
   opened. On Android a `JobScheduler` job runs in the half hour before the notification, with a
-  network if there is one. On iOS it is a `BGAppRefreshTask` asked for an hour before, and
-  **iOS decides when it actually runs**: it learns from how often the app is opened, holds back
-  in Low Power Mode, and never runs it after the app was swiped away from the app switcher or
-  with Background App Refresh off, so there the check is a good chance, not a promise. The
-  pairing token it needs is kept in the Keychain (iOS) or encrypted with a Keystore key (Android).
+  network if there is one. The pairing token it needs is encrypted with a Keystore key.
   The rest countdown does not depend on
   it: a foreground service (`specialUse`) keeps the countdown in the notification and holds a
   wake lock until the end, so the end of a rest sounds on time with the screen locked; the
