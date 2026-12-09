@@ -411,7 +411,7 @@ export default function App() {
     initBackButton().then(fn => { if (gone) fn(); else stop = fn })
     return () => { gone = true; stop?.() }
   }, [])
-  // iOS: swipe from the left edge for the page's own back button (lib/edge-swipe-back.js)
+  // iOS home-screen web app: swipe from the edge for the page's own back button (lib/edge-swipe-back.js)
   useEffect(() => installEdgeSwipeBack(), [])
   // Android launcher shortcuts open the corresponding screen (lib/widget-links.js).
   useEffect(() => {

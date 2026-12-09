@@ -5,9 +5,8 @@
 // no gesture: a tab root, the workout screen, anything behind an open sheet. So it can never
 // leave the app or go somewhere the screen does not offer.
 //
-// Only on iOS and only where nothing else does it: the iPhone/iPad app (Capacitor, whose web
-// view has no back gesture of its own) and the home-screen web app (standalone, where Safari's
-// edge swipe is gone). Android has its system back (lib/back.js), a Safari tab has its own.
+// Only in the iOS home-screen web app (standalone, where Safari's edge swipe is gone).
+// Android has its system back (lib/back.js), a Safari tab has its own.
 //
 // Only from the edge (EDGE_PX), so the swipe cards, the set rows, the chip strips and the sliders
 // keep every touch that starts anywhere else. A touch that does start at the edge is claimed
@@ -18,7 +17,7 @@
 // the backdrop stands in for it); past a third of the width, or flicked, it goes; otherwise it
 // springs back. With reduced motion nothing moves: the same decision, then just the navigation.
 // Right-to-left languages mirror all of it: the right edge, swiping left.
-import { MOBILE, nativePlatform } from './mobile.js'
+import { MOBILE } from './mobile.js'
 
 export const EDGE_PX = 20          // how close to the edge a back swipe must start
 export const SLOP_PX = 10          // movement before the gesture decides sideways or not
@@ -33,9 +32,8 @@ export const BACK_PREVIEW_EVENT = 'opengym:back-preview'
 /* ---------- pure decisions ---------- */
 
 /** Whether this build and device get the gesture at all. */
-export function edgeSwipeEnabled({ mobile, platform, ios, standalone }) {
-  if (mobile) return platform === 'ios'
-  return !!ios && !!standalone
+export function edgeSwipeEnabled({ mobile, ios, standalone }) {
+  return !mobile && !!ios && !!standalone
 }
 
 /** Whether a touch at clientX starts in the back edge (the right one in RTL). */
@@ -88,13 +86,11 @@ export function installEdgeSwipeBack(win = window, opts = {}) {
   const doc = win.document
   let enabled = opts.enabled
   if (enabled === undefined) {
-    enabled = false
     const ios = /iPhone|iPad|iPod/.test(win.navigator.userAgent) ||
       (/Macintosh/.test(win.navigator.userAgent) && (win.navigator.maxTouchPoints || 0) > 1)   // iPadOS
     let standalone = false
     try { standalone = !!(win.matchMedia?.('(display-mode: standalone)').matches || win.navigator.standalone === true) } catch { /* not standalone */ }
-    if (MOBILE) nativePlatform().then(p => { enabled = edgeSwipeEnabled({ mobile: true, platform: p }) })
-    else enabled = edgeSwipeEnabled({ mobile: false, ios, standalone })
+    enabled = edgeSwipeEnabled({ mobile: MOBILE, ios, standalone })
   }
 
   let g = null   // { id, x0, y0, lastX, lastT, vx, rtl, width, target, path, lock, page, under, shade }
