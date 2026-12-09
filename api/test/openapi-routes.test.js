@@ -1,11 +1,4 @@
-/* openapi.yaml says of itself: "Every route the server registers is documented here; if you add
-   a route there, add it here too." Sixteen of them were not — the whole AI Coach surface, user
-   and admin. Nothing was checking, so this does: the route table is one `'METHOD /path':` key per
-   handler in two files, and the spec is one `get:`/`post:` under one path key, both of which can
-   be read without a YAML parser (there is none in this package, by design).
-
-   Plus the trap this test was written after: the doc generator renders the tags it knows and
-   drops the rest in silence, so ten documented routes rendered nowhere at all. */
+/* The registered API routes and the generated documentation must agree. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -37,20 +30,14 @@ function specOperations(yaml) {
 }
 
 test('every route the server registers is in openapi.yaml, and nothing else is', () => {
-  const routes = new Set([
-    ...routeKeys(read(path.join(API, 'server.js'))),
-    ...routeKeys(read(path.join(API, 'coach', 'routes.js')))
-  ]);
+  const routes = new Set(routeKeys(read(path.join(API, 'server.js'))));
   const ops = new Set(specOperations(spec));
   assert.ok(![...routes].some(r => r.includes('/api/integrations')), 'outgoing integrations are not registered');
   assert.ok(routes.size > 40, `only found ${routes.size} routes — the route table moved`);
 
   assert.deepEqual([...routes].filter(r => !ops.has(r)).sort(), [], 'undocumented routes — add them to api/openapi.yaml');
   assert.deepEqual([...ops].filter(o => !routes.has(o)).sort(), [], 'documented routes the server does not serve');
-  // The Coach surface in particular: this test exists because all sixteen were missing.
-  for (const r of ['GET /api/coach/status', 'POST /api/coach/review', 'GET /api/admin/coach', 'POST /api/admin/coach/connect']) {
-    assert.ok(ops.has(r), `${r} is missing from the spec`);
-  }
+  assert.ok(![...routes].some(r => /\/api\/(?:admin\/)?coach(?:\/|$)/.test(r)), 'Coach routes are not registered');
 });
 
 test('every tag the spec uses is one the docs generator renders', () => {

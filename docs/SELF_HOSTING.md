@@ -265,8 +265,7 @@ first profile, so switching it on now does nothing. Do this instead:
 3. `docker compose up -d`. Not `docker compose restart`: that keeps the old environment.
 4. Reload the app. **Settings → Account → Admin dashboard** is there now.
 
-The [AI Coach](AI_COACH.md#turning-it-on), invite codes and recovery codes all live in that
-dashboard, so this is step one for each of them.
+Invite codes and recovery codes live in that dashboard.
 
 ### Default language
 
@@ -595,12 +594,11 @@ Serve from [§3](#3-expose-it-over-https-on-your-own-domain). Then `ORIGIN` and 
 hostname, and the LAN address stops being a way in.
 
 **Permissions.** The `api` container runs as root and writes everything under `data/`; its
-`secret`, `db.json` and `coach.json` end up root-owned with mode 600. A share mounted over NFS
+`secret` and `db.json` end up root-owned with mode 600. A share mounted over NFS
 with root squash, or a TrueNAS dataset whose ACL maps root away, refuses those writes, and the
 API log says `EACCES` or `EPERM`. Give the dataset to root, or run `api` with `user: "568:568"`
-(TrueNAS's `apps` user, say) and make `data/` that user's first. Coach providers with an API key
-work either way; only the in-container CLI runtimes (`API_TARGET=coach`) need root. Your backup
-job reads `data/` as root, or as that user.
+(TrueNAS's `apps` user, say) and make `data/` that user's first. Your backup job reads `data/`
+as root, or as that user.
 
 ### Serving openGym under a subpath
 
@@ -787,13 +785,6 @@ placeholder until one of its owner's devices — each keeps its own copy — upl
 you move openGym to another server, copy the whole `data/`, `uploads/` included; each person can
 also carry their own through Settings → Data & backup → *Export with photos & videos* and import it there.
 
-If you enabled the AI Coach with the Codex provider, note what this archive deliberately does
-**not** contain: `./coach-auth`, where that provider keeps its refreshable sign-in. It is a
-sibling of `./data` rather than a folder inside it precisely so that a live credential does not
-end up in every backup you are told to make — an archive like this gets copied to laptops and
-cloud drives, and a refresh token keeps working wherever it lands. Nothing in `./coach-auth`
-needs backing up: if you lose it, sign the provider in again.
-
 This personal POC does not support outgoing Webhooks or migration of their former data.
 
 It also no longer runs the watch relay. Older archives may contain `data/watch-<uid>.json` mailbox
@@ -801,9 +792,10 @@ files and `db.watchLinks` entries; this POC does not read or activate them, and 
 keep them as they are. Deleting a profile removes that profile's retired mailbox and links; nothing
 else migrates them or removes them automatically.
 
-API keys for the HTTPS providers (Anthropic, OpenAI, Gemini, a compatible endpoint) are the
-other way round: they are in `./data/coach.json`, encrypted with `./data/secret`, so they *are*
-in this archive — and unreadable without the secret next to them, like everything else in it.
+The retired AI Coach is not activated by this POC. An older archive may still hold its
+configuration or profile history. Treat old credentials as sensitive. The normal archive
+preserves existing data; no automatic migration or deletion is performed. Explicit account
+deletion removes the matching profile's retired server credential and job history files, not the instance configuration.
 
 ## 7. Notifications
 
@@ -1029,7 +1021,7 @@ docker compose exec api node recover.js --id <profile id>
 
 It prints a one-time code to use as above. The command asks the running server for the code over
 a local Unix socket that only the server's own user can open (in the image: root, which is who
-`docker compose exec` runs as; the AI Coach's sandboxed jobs cannot reach it). It never edits
+`docker compose exec` runs as). It never edits
 `db.json` itself, because the server keeps its data in memory and would overwrite such a change
 on its next save. So the server has to be running: `docker compose up -d` first. On Kubernetes:
 `kubectl exec deploy/<deployment> -c api -- node recover.js "Their name"`. Outside Docker, run
@@ -1053,7 +1045,7 @@ browser (see section 2).
 | No "Reminders" page in Settings | Requires a signed-in profile and HTTPS (or `localhost`) — guest mode and plain HTTP over LAN can't subscribe. |
 | Day reminder fires at the wrong time | Toggle it off and on in Settings → Reminders so it re-detects your browser's timezone (also happens automatically on every app load — see section 7). |
 | Notifications switch is off although I turned it on | The server no longer holds the subscription (rebuilt `data/db.json`, regenerated `vapid.json`); the app re-registers on the next start, or switch it on again. On iOS, push only works from the Home Screen icon. |
-| No Admin dashboard in Settings, so no AI Coach either | Nobody is admin yet. Put your **Settings → Account → Account ID** in `ADMIN_UIDS`, `docker compose up -d`, reload. See [§4](#4-multiple-users). |
+| No Admin dashboard in Settings | Nobody is admin yet. Put your **Settings → Account → Account ID** in `ADMIN_UIDS`, `docker compose up -d`, reload. See [§4](#4-multiple-users). |
 | Under a subpath: the page loads but no profile can be created, or you sign up and are "not signed in" | `BASE_PATH` doesn't match what the proxy does, or `proxy_cookie_path` rewrote the session cookie. See [nginx under /gym](#nginx-under-gym-both-ways). |
 | Want to reset a stuck login | Delete the cookie in your browser; sessions are just signed cookies. |
 | The app says "Your server no longer accepts this phone" (or "this browser") | The server answered 401. Usual causes: "sign out everywhere" was used, the account was disabled, `data/secret` was lost or replaced when the stack was moved (every session and pairing dies with it), or a proxy with its own login rejects requests that carry `Authorization: Bearer`. Nothing on the device is lost: pair the phone again (browser: Settings → "Pair the mobile app"), or sign in again in the browser, and what the device kept is merged into the account. |

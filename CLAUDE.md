@@ -17,7 +17,6 @@ frontend/   React 19 + Vite app (src/views, src/components, src/store, src/lib, 
             android/ + ios/ are the Capacitor shells (docs/MOBILE.md); ios/ also holds
             the widgets and the animation-pack downloader.
 api/        Backend: server.js (plain node:http) plus small testable modules beside it.
-            coach/ is the optional AI coach; coach/core/ is shared with the phone apps.
             openapi.yaml documents every route.
 web/        Multi-stage Dockerfile (builds frontend, adds catalogue/media, serves with nginx) and
             nginx.conf.template (serves the app, proxies /api).
@@ -47,7 +46,6 @@ cd api && npm test                               # node --test
 # Checks CI runs besides the suites (run `npm ci` in the repo root once, for js-yaml)
 cd frontend && node scripts/check-locales.mjs && node scripts/check-source-strings.mjs --strict
 node scripts/catalogue/build.mjs --check
-node scripts/build-coach-assets.mjs --check
 node scripts/build-api-docs.mjs --check
 
 # Builds
@@ -81,7 +79,6 @@ machine, never in CI (see "Exercise media" below and docs/APP_STORES.md).
   - `recovery.js` / `recovery-view.js`: the fatigue and muscle-recovery model.
   - `warmup-ramp.js` (+ `warmup-snap.js`): automatic warm-ups by load, a slot's own warm-up rows,
     rounded to the active gym (plates.js dropGrid); history.js rerampWarmups keeps them aimed.
-  - `coach-adapt.js`: applies the Coach's changes to the workout in progress (the `adapt` job).
   - `workout-model.js`, `supersetFlow.js`: the in-session workout state machine.
   - `sync-merge.js`: the field-by-field merge behind the 409 retry (see "Sync" below).
   - `exercises.js` / `exercises-data.js`: the exercise library (5,632 catalogue exercises plus
@@ -133,10 +130,8 @@ and per field, so the newest edit of each wins and deletions stay deleted.
 ### Code that exists twice on purpose
 
 The API image cannot import the frontend, so some rules are hand-copied. Change both sides
-together: `lib/sync-merge.js` and `api/sync-stamps.js` (parity test), `lib/glyphs.js` and
-`api/coach/core/glyphs.js` (parity test), `lib/nudge.js` and `api/nudge.js`, `lib/queue.js` and
-`api/queue.js` (mirrored test cases only, nothing compares the code). The other way round,
-`lib/coach-local.js` imports `api/coach/core/` directly so the phones run the same coach pipeline.
+together: `lib/sync-merge.js` and `api/sync-stamps.js` (parity test), `lib/nudge.js` and `api/nudge.js`,
+`lib/queue.js` and `api/queue.js` (mirrored test cases only, nothing compares the code).
 
 ### Passkeys and self-hosting constraints
 

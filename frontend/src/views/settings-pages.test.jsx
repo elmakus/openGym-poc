@@ -132,7 +132,7 @@ describe('the root', () => {
     expect(rowTitled('Workout').querySelector('.lrow-v').textContent).toBe('No rest timer · Cards')
   })
 
-  it('signed in, Reminders is there and the card names the account; on the phone app the Coach too', () => {
+  it('signed in, Reminders is there and the card names the account; on the phone app as well', () => {
     mocks.user = { id: 'u1', name: 'Dana' }
     mount()
     expect(titles()).toContain('Reminders')
@@ -143,41 +143,23 @@ describe('the root', () => {
     mocks.MOBILE = true
     mount()
     expect(titles()).toContain('Reminders')
-    expect(titles()).toContain('AI Coach')
+    expect(titles()).not.toContain('AI Coach')
     expect(host.querySelector('.sp-acct .lrow-t').textContent).toBe('This phone')
   })
 
-  it('a row opens its page; the Coach row opens the phone Coach setup; the card opens Account', () => {
+  it('a row opens its page and the card opens Account', () => {
     mocks.MOBILE = true
     mount()
     act(() => rowTitled('Timer alerts').click())
-    act(() => rowTitled('AI Coach').click())
     act(() => host.querySelector('.sp-acct').click())
-    expect(mocks.navs).toEqual([['/settings/alerts'], ['/coach/setup'], ['/settings/account']])
+    expect(mocks.navs).toEqual([['/settings/alerts'], ['/settings/account']])
   })
 
-  it('in a hosted app, an admin gets the Coach row too, straight to the Coach card of the admin dashboard', () => {
-    mocks.config = { coach: { enabled: true } }
-    mocks.user = { id: 'u1', name: 'Dana' }
-    mount()
-    expect(titles()).not.toContain('AI Coach')
+  it('legacy server configuration cannot expose the removed Coach to an admin', () => {
     mocks.user = { id: 'u1', name: 'Dana', admin: true }
-    mount()
-    expect(rowTitled('AI Coach').textContent).toContain('Admin')
-    act(() => rowTitled('AI Coach').click())
-    expect(mocks.navs).toEqual([['/admin', { state: { section: 'coach' } }]])
-  })
-
-  it('only while the server offers the Coach, so the row never leads to an admin page without it (#683)', () => {
-    mocks.user = { id: 'u1', name: 'Dana', admin: true }
-    mount()
-    expect(titles()).not.toContain('AI Coach')
-    mocks.config = { coach: null }
-    mount()
-    expect(titles()).not.toContain('AI Coach')
     mocks.config = { coach: { enabled: true } }
     mount()
-    expect(titles()).toContain('AI Coach')
+    expect(titles()).not.toContain('AI Coach')
   })
 
   it('searches every setting and a hit goes to its page with the row to flash', () => {
@@ -220,7 +202,6 @@ describe('the search lands on a row', () => {
     const byPage = {}
     for (const e of SEARCH) if (pageVisible(PAGES[e.page].parent || e.page, ctx) && (!e.when || e.when(ctx))) (byPage[e.page] ||= []).push(e.title)
     for (const [page, want] of Object.entries(byPage)) {
-      if (page === 'coach') continue
       mount(page)
       await act(async () => {})   // the passkey list, asked of the server on open
       const have = [...titles(), ...[...host.querySelectorAll('.btn')].map(b => b.textContent.trim())]
@@ -459,9 +440,8 @@ describe('searchSettings', () => {
     expect(searchSettings('nudge', { ...guestWeb, user: { id: 'u' }, pushOK: true }, tr)).toEqual([])   // the reminder is off
     expect(searchSettings('nudge', { ...guestWeb, user: { id: 'u' }, pushOK: true, reminderOn: true }, tr).map(h => h.title)).toEqual(['Nudge me when I skip a planned workout'])
     expect(searchSettings('nudge', { ...guestWeb, mobile: true, reminderOn: true }, tr).map(h => h.title)).toEqual(['Nudge me when I skip a planned workout'])
-    // the AI Coach module's own row on Settings → Modules is the one hit a web guest gets
-    expect(searchSettings('coach', guestWeb, tr).filter(h => h.page !== 'modules')).toEqual([])
-    expect(searchSettings('coach', { ...guestWeb, mobile: true }, tr)[0].page).toBe('coach')
+    expect(searchSettings('coach', guestWeb, tr)).toEqual([])
+    expect(searchSettings('coach', { ...guestWeb, mobile: true }, tr)).toEqual([])
     expect(searchSettings('vibrate silent', { ...guestWeb, mobile: true, android: true }, tr).map(h => h.title)).toEqual(['Vibrate on silent too'])
     expect(searchSettings('   ', guestWeb, tr)).toEqual([])
   })

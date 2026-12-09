@@ -122,15 +122,11 @@ if you want to try it before installing anything.
 **Only what you use**
 
 - [Modules](docs/MODULES.md): switch whole parts of the app on and off in Settings → Modules, from
-  "Just training" to "Everything". Body, Health, Motivation, the Coach, seasonal themes and more
+  "Just training" to "Everything". Body, Health, Motivation, seasonal themes and more
   each disappear completely while they're off, and nothing is deleted.
 
 **Optional extras, off by default**
 
-- An [AI coach](docs/AI_COACH.md) that drafts a week of routines and later suggests changes based on
-  what you logged, and answers questions about your training. You approve every change. It runs
-  on your server, or on the phone alone, with your own provider key (Anthropic, OpenAI, Gemini or
-  any OpenAI-compatible endpoint, Ollama included).
 - [Integrations](docs/INTEGRATIONS.md) in one place: Apple Health, Health Connect (Fitbit,
   Withings and friends come in through them), imports and CSV export.
 
@@ -187,8 +183,6 @@ Traefik and nginx, and there are separate guides for
 | `AUDIT_IP` | Record the caller's address: `off`, `net` (network only) or `full` | `off` |
 | `ALLOWED_PRIVATE_IPS` | Private addresses push endpoints may resolve to (FakeDNS, split-horizon DNS): comma-separated IPs, `a-b` ranges or CIDR blocks | *(none)* |
 | `VAPID_SUBJECT` | Contact URL sent with push notifications | your `ORIGIN` |
-| `API_TARGET` | API image to build: `default`, or `coach` with the Claude Agent SDK and Codex CLI | `default` |
-| `COACH_DISABLED` | `1` forces the AI coach off instance-wide | *(unset)* |
 
 Push-notification keys are generated on first run into `./data/vapid.json`. `DATA_DIR` is pinned to
 `/data` inside the container and mapped to `./data` on the host; change the volume, not the
@@ -216,8 +210,8 @@ yourself and connecting to your server: [docs/MOBILE.md](docs/MOBILE.md).
 See the [architecture diagram](docs/ARCHITECTURE.md#the-big-picture).
 
 - **`frontend/`** is React 19 and Vite (React Router, Zustand), built to static files inside Docker.
-- **`api/`** is plain `node:http` with three dependencies: `@simplewebauthn/server` for passkeys,
-  `web-push` for notifications and `undici` for the AI coach's provider calls. Everything is
+- **`api/`** is plain `node:http` with two direct dependencies: `@simplewebauthn/server` for passkeys and
+  `web-push` for notifications. Everything is
   stored as JSON under `./data`.
 - **`web/`** builds the frontend and serves it with nginx, proxying `/api` so the whole app sits on
   one origin, which passkeys require.
@@ -273,7 +267,6 @@ The [documentation index](docs/README.md) sorts every guide by who it's for. The
 | Set up my own instance | [Self-hosting](docs/SELF_HOSTING.md) |
 | Use the Android or iPhone app | [Phone app](docs/MOBILE.md) |
 | Bring my history from another app | [Importing data](docs/DATA_IMPORTS.md) |
-| Turn on the AI coach | [AI coach](docs/AI_COACH.md) |
 | Contribute code | [Contributing](CONTRIBUTING.md) |
 | Report a security problem | [Security](SECURITY.md) |
 
@@ -335,9 +328,7 @@ What that does and doesn't mean:
 - **Tests hold the logic in place.** The training logic is covered by unit tests, and pull requests
   run the frontend and API suites in CI. That is the guard against plausible-looking code
   that is wrong, whoever or whatever wrote it.
-- **The app itself doesn't need an LLM.** Nothing in a default install calls an AI service. The AI
-  coach is opt-in, and only talks to the provider you configure, with
-  your own key.
+- **This personal POC does not use an LLM at runtime.** The optional upstream AI Coach is removed.
 
 Community pull requests are written by their authors, with whatever tools they like, and reviewed
 the same way.

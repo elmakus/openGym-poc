@@ -95,6 +95,23 @@ test('removes the account and everything attached to it, and ends the session', 
   assert.equal(h.stackFrames(), 0, `no stack traces:\n${h.log}`);
 });
 
+test('account deletion removes only its retired Coach profile files', async t => {
+  const h = await startServer(t);
+  const mine = path.join(h.dataDir, 'coach-auth-' + USER + '.json');
+  const other = path.join(h.dataDir, 'coach-auth-' + ADMIN + '.json');
+  const jobs = path.join(h.dataDir, 'coach');
+  fs.mkdirSync(jobs);
+  const mineJob = path.join(jobs, USER + '.json');
+  const otherJob = path.join(jobs, ADMIN + '.json');
+  const instance = path.join(h.dataDir, 'coach.json');
+  const fixture = JSON.stringify({ fixture: true });
+  for (const file of [mine, other, mineJob, otherJob, instance]) fs.writeFileSync(file, fixture, { mode: 0o600 });
+  assert.equal((await h.del(USER, { name: 'Mallory', current: GOOD })).status, 200);
+  assert.equal(fs.existsSync(mine), false);
+  assert.equal(fs.existsSync(mineJob), false);
+  for (const file of [other, otherJob, instance]) assert.equal(fs.readFileSync(file, 'utf8'), fixture);
+});
+
 test('needs the account name typed back', async t => {
   const h = await startServer(t);
   // Checked before the proof: a wrong name costs no password check, even with the right one.

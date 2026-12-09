@@ -13,7 +13,6 @@ export const moduleCopy = () => ({
   body: [t('Body'), t('Weigh-ins, measurements, progress photos and your weight goal.')],
   health: [t('Health'), t('Apple Health or Health Connect, heart rate and recovery tips.')],
   motivation: [t('Motivation'), t('Streaks, challenges, badges, recaps and your year in openGym.')],
-  coach: [t('AI Coach'), t('Reviews your training and suggests changes. You still say yes or no.')],
   seasonal: [t('Seasonal themes'), t('Halloween, Christmas and the advent calendar. Spooky, festive, optional.')],
 })
 
@@ -26,5 +25,5 @@ export const groupCopy = () => ({
 export const presetCopy = () => ({
   training: [t('Just training'), t('Log, plan, progress. Nothing else on the screen.')],
   body: [t('Training and body'), t('Plus weigh-ins, measurements, photos and your health apps.')],
-  all: [t('Everything'), t('Streaks, the Coach, themes, the lot.')],
+  all: [t('Everything'), t('Streaks, themes, the lot.')],
 })

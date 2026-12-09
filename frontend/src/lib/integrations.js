@@ -1,10 +1,9 @@
-// Settings → Integrations: the phone health stores, imports, export and Coach.
+// Settings → Integrations: the phone health stores, imports and export.
 // Names of services are names, not translated. Everything else is an English key for t().
 
 export const CATEGORIES = [
   { id: 'health', title: 'Health & devices' },
   { id: 'training', title: 'Training apps' },
-  { id: 'ai', title: 'AI & API' },
 ]
 
 // `syncs`: the lines of "What it does" in the detail sheet.
@@ -33,11 +32,6 @@ export const CARDS = [
     id: 'csv', cat: 'training', name: 'Spreadsheet (CSV)', translate: true, icon: 'share', tint: 'var(--green)',
     desc: 'Every set, weigh-in and measurement, for Excel and friends.',
     syncs: ['One row per set, plus body weight and measurements.', 'openGym can read it back in later.'],
-  },
-  {
-    id: 'coach', cat: 'ai', name: 'AI Coach', translate: true, icon: 'sparkles', tint: 'var(--green)',
-    desc: 'Plans and reviews from the model you pick.',
-    syncs: ['Reads your plan and the last weeks of training when you ask.', 'Set up on its own page.'],
   },
 ]
 export const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]))
@@ -68,8 +62,7 @@ const healthTrouble = h => !!(h && ((h.on && h.error === 'permission') || (healt
 /**
  * What a card shows here, or null when it does not show at all.
  * ctx: { mobile, platform ('ios' | 'android' | null), user, demo,
- *        health: { status, on, readHr, readWeight, error, readError } | null  (this phone's store),
- *        coach, coachMode }
+ *        health: { status, on, readHr, readWeight, error, readError } | null  (this phone's store) }
  * Answers { status: key of PILL | null, action: 'connect' | 'manage' | 'import' | 'export' | 'open' | null }.
  */
 export function cardState(id, ctx) {
@@ -92,16 +85,13 @@ export function cardState(id, ctx) {
       return ctx.demo && id === 'hevy' ? null : { status: null, action: 'import' }
     case 'csv':
       return { status: null, action: 'export' }
-    case 'coach':
-      if (ctx.mobile) return { status: ctx.coachMode ? 'connected' : 'off', action: ctx.coachMode ? 'manage' : 'connect' }
-      return ctx.coach ? { status: 'connected', action: 'open' } : null
     default:
       return null
   }
 }
 
 // The module (lib/modules.js) a card belongs to: with it off, the card is not in the directory.
-export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health', coach: 'coach' }
+export const CARD_MODULE = { 'apple-health': 'health', 'health-connect': 'health' }
 
 /** The directory for this device: categories with their visible cards, empty ones left out.
  *  `ctx.mod(id)` says whether a module is on (absent: all on). */

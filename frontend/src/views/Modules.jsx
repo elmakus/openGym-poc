@@ -2,8 +2,7 @@
 //
 // A preset row on top (Just training, Training and body, Everything, or Custom once the switches
 // below make a mix of their own), then one row per module in three groups, each with its switch.
-// Off hides; it never deletes. A module that is connected to something (the phone's health app,
-// scheduled Coach reviews) says what pauses and asks once before it goes off.
+// Off hides; it never deletes. A module connected to the phone's health app says what pauses and asks once before it goes off.
 import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
@@ -17,8 +16,6 @@ import { Section, Row, SelectRow, Switch } from '../components/ui.jsx'
 /* What is connected right now, read once when the page opens. Each answer is a promise that never
    rejects: a check that fails counts as nothing connected, and the switch simply goes off. */
 function useConnections() {
-  const S = useStore(s => s.S)
-  const coachMode = useStore(s => s.coachLocal?.mode)
   const [found, setFound] = useState({})
   useEffect(() => {
     let gone = false
@@ -30,8 +27,7 @@ function useConnections() {
     }
     return () => { gone = true }
   }, [])
-  const cadence = S.coach?.cadence
-  return { ...found, coach: !!coachMode || (!!S.coach?.consent?.agreedAt && !!cadence && cadence !== 'off') }
+  return found
 }
 
 /** The sentence per module that is connected, for the modules about to go off. */
@@ -39,7 +35,6 @@ export function connectionNotes(ids, conn) {
   const out = []
   for (const id of ids) {
     if (id === 'health' && conn.health) out.push(t('{0} stops syncing while Health is off. Nothing is disconnected, and it catches up once Health is back.', conn.health))
-    if (id === 'coach' && conn.coach) out.push(t('Scheduled Coach reviews take a break while the AI Coach is off. Your setup and chats stay.'))
   }
   return out
 }

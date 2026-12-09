@@ -13,7 +13,7 @@ describe('the directory', () => {
     expect(ids(web)).not.toContain('webhook')
     expect(cardState('mcp', web)).toBeNull()
     expect(ids(web)).not.toContain('mcp')
-    expect(ids(web)).not.toContain('coach')   // the server's Coach, not offered here
+    expect(ids({ ...web, coach: true })).not.toContain('coach')
     expect(directory(web).map(c => c.id)).toEqual(['health', 'training'])
   })
 
@@ -28,10 +28,9 @@ describe('the directory', () => {
     const ios = { ...web, mobile: true, platform: 'ios', health: { status: 'available', on: true } }
     expect(cardState('health-connect', ios)).toBeNull()
     expect(cardState('apple-health', ios).status).toBe('connected')
-    // A phone kept local: the Coach is the phone's own.
     expect(cardState('webhook', ios)).toBeNull()
-    expect(cardState('coach', { ...ios, coachMode: 'byok' })).toEqual({ status: 'connected', action: 'manage' })
-    expect(cardState('coach', ios)).toEqual({ status: 'off', action: 'connect' })
+    expect(cardState('coach', { ...ios, coachMode: 'byok' })).toBeNull()
+    expect(cardState('coach', ios)).toBeNull()
   })
 
   it('the demo has no Hevy key to spend and no server', () => {

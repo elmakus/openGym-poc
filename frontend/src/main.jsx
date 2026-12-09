@@ -5,10 +5,8 @@ import { MOBILE } from './lib/mobile.js'
 import { useStore } from './store/useStore.js'
 import { startMediaSync } from './lib/media-sync.js'
 import { startNativeKeyboard } from './lib/native-keyboard.js'
-// The Coach's and the admin dashboard's styles stay in the main stylesheet, in the place they
-// always had (before index.css), although their screens are now loaded on demand (App.jsx).
+// The admin dashboard's styles stay before index.css, although the screen is loaded on demand.
 import './admin.css'
-import './coach.css'
 import './index.css'
 import { hideBoot, handOverFromLaunchScreen } from './lib/boot.js'
 import { guardFocusZoom } from './lib/viewport-zoom.js'

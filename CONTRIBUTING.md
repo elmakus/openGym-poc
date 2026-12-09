@@ -8,8 +8,8 @@ to keep it that way: easy to read, easy to self-host.
 ```
 frontend/  React + Vite app (src/views, src/components, src/store, src/lib). Builds to static files.
            android/ and ios/ are the Capacitor shells for the phone apps (docs/MOBILE.md).
-api/       Backend: server.js on plain node:http, three dependencies (@simplewebauthn/server,
-           web-push, undici). coach/ is the optional AI coach; openapi.yaml documents every route.
+api/       Backend: server.js on plain node:http, two direct dependencies (@simplewebauthn/server,
+           web-push). openapi.yaml documents every route.
 web/       Multi-stage Dockerfile (builds the frontend, serves it with nginx) and the nginx template.
 website/   The static project site at opengym.ch.
 kubernetes/ Example manifests (docs/SELF_HOSTING_KUBERNETES.md).

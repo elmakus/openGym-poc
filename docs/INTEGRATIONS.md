@@ -11,7 +11,6 @@ you switch it on.
 | **Hevy** | everywhere | A one-off import of your Hevy history with a Hevy Pro API key. |
 | **Import a file** | everywhere | Strong, FitNotes, Hevy CSV, GymMane or an Apple Health export, once ([details](DATA_IMPORTS.md)). |
 | **Spreadsheet (CSV)** | everywhere | Every set, weigh-in and measurement as a CSV openGym can read back. |
-| **AI Coach** | phone app, or a server with the Coach on | A link to the Coach's own setup ([AI coach](AI_COACH.md)). |
 
 Apple Health and Health Connect keep their switches on their own page (Settings → Integrations →
 Apple Health / Health Connect; Data & backup has a way there too). The imports and the CSV export

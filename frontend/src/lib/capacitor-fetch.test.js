@@ -15,14 +15,14 @@ vi.mock('@capacitor/core', () => ({
 
 const { nativeFetch } = await import('./capacitor-fetch.js')
 
-describe('native Coach transport timeouts', () => {
+describe('native transport timeouts', () => {
   beforeEach(() => {
     native.platform = 'ios'
     native.request.mockClear()
   })
 
-  it('lets an iOS request outlast a slow local Coach job', async () => {
-    await nativeFetch('http://ollama.test/v1/chat/completions', { method: 'POST', body: '{}' })
+  it('lets an iOS request outlast a slow paired server', async () => {
+    await nativeFetch('https://gym.example/api/config', { method: 'GET' })
 
     expect(native.request).toHaveBeenCalledWith(expect.objectContaining({
       connectTimeout: 40 * 60000,
@@ -33,7 +33,7 @@ describe('native Coach transport timeouts', () => {
   it('keeps Android connection failures short without shortening response reads', async () => {
     native.platform = 'android'
 
-    await nativeFetch('http://ollama.test/v1/chat/completions', { method: 'POST', body: '{}' })
+    await nativeFetch('http://192.168.1.20:3000/api/config', { method: 'GET' })
 
     expect(native.request).toHaveBeenCalledWith(expect.objectContaining({
       connectTimeout: 30000,

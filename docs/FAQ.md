@@ -42,9 +42,8 @@ everything as one file at any time under **Settings → Data & backup**.
 ### Does the app send anything anywhere?
 
 Your instance has no telemetry and phones home to nobody. The exercise pictures and animations ship
-inside the web image, so not even those are downloaded. The AI coach, if an admin turns it on, sends
-the training data it needs to the provider you configured; [AI_COACH.md](AI_COACH.md) lists exactly
-what. Push notifications go through your browser's push service, as all web push does.
+inside the web image, so not even those are downloaded. This POC has no AI Coach. Push notifications
+go through your browser's push service, as all web push does.
 
 ### Was openGym written with AI?
 
@@ -55,7 +54,7 @@ the [README](../README.md#how-opengym-is-built).
 
 ### Does the app itself use AI?
 
-Only if you turn it on. The default install calls no AI service. The [AI coach](AI_COACH.md) is optional, uses your configured provider and requires approval for changes.
+No. The optional upstream AI Coach has been removed in this personal POC.
 
 ### My passkey sign-in doesn't work.
 

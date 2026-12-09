@@ -125,7 +125,7 @@ describe('api() gives up on a request that never answers', () => {
     vi.useFakeTimers()
     const { api } = await import('./api.js')
     hang()
-    const p = api('/api/admin/coach/test', { method: 'POST', body: '{}', timeout: 150000 })
+    const p = api('/api/data', { method: 'PUT', body: '{}', timeout: 150000 })
     const done = vi.fn()
     p.catch(done)
     await vi.advanceTimersByTimeAsync(120000)

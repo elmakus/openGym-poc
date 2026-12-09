@@ -65,15 +65,11 @@ jobs:
               - 'frontend/index.html'
               - 'frontend/vite.config.js'
               - 'frontend/package*.json'
-              # The phone build and the Coach import the api's shared core.
-              - 'api/coach/core/**'
-              - 'api/coach/prompts/**'
               - 'api/sync-stamps.js'
               - 'api/nudge-copy.js'
               - 'api/server.js'
               - 'api/test/fixtures/**'
               - 'catalogue/**'
-              - 'scripts/build-coach-*.mjs'
               - 'web/Dockerfile'
             api:
               - '.github/workflows/test.yml'
@@ -82,7 +78,6 @@ jobs:
               - 'website/api.html'
               - 'scripts/build-api-docs.mjs'
               - 'website/*.html'
-              - 'scripts/build-coach-*.mjs'
               - 'catalogue/**'
               - 'frontend/src/lib/**'
               - 'frontend/src/locales/**'
@@ -91,7 +86,6 @@ jobs:
               - 'api/Dockerfile'
               - 'api/package*.json'
               - 'api/*.js'
-              - 'api/coach/**'
               - 'web/**'
               - 'frontend/package*.json'
               - 'frontend/vite.config.js'
@@ -202,8 +196,6 @@ jobs:
       - name: Verify Node runtime and ICU
         run: >-
           node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
-      # The Coach tests drive the in-repo fixture provider and a local mock of the Chat
-      # Completions shape: no AI account, no network. The Agent SDK is optional and stays out.
       - run: npm ci --omit=optional --no-audit --no-fund
         working-directory: api
       - name: API tests
@@ -216,16 +208,10 @@ jobs:
           --test-reporter=lcov --test-reporter-destination=lcov.info
           --test-reporter=junit --test-reporter-destination=junit.xml
           test/*.test.js
-      # The api's copy of the exercise catalogue is generated and committed. A dataset change
-      # that forgets to regenerate it would surface as "the Coach can't find that exercise".
-      - name: Generated Coach assets are current
-        run: node scripts/build-coach-assets.mjs --check
       # website/api.html is generated from api/openapi.yaml and committed. Same reason.
       - run: npm ci --no-audit --no-fund
       - name: Generated API docs are current
         run: node scripts/build-api-docs.mjs --check
-      - name: Coach core loads in plain node
-        run: node api/scripts/check-core-loadable.mjs
       - name: Stats
         if: always()
         run: >
@@ -264,8 +250,7 @@ jobs:
       - name: Media stay within 180 px (licence)
         run: node scripts/catalogue/check-media.mjs
 
-  # Builds *and runs* the api image targets and the web image. Building alone would not have
-  # caught the api image shipping without coach/: that image built perfectly and exited on boot.
+  # Builds and runs the API and web images, including the reverse proxy smoke test.
   images:
     needs: changes
     if: needs.changes.outputs.images == 'true'
@@ -286,15 +271,6 @@ jobs:
           tags: opengym-api:default
           cache-from: type=gha,scope=ci-api
           cache-to: type=gha,mode=max,scope=ci-api
-      - name: api, coach target
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: ./api
-          target: coach
-          load: true
-          tags: opengym-api:coach
-          cache-from: type=gha,scope=ci-api-coach
-          cache-to: type=gha,mode=max,scope=ci-api-coach
       # No target, exactly like docker-publish.yml: what that workflow ships is whatever stage
       # is last, and that untargeted image is what every self-hoster pulls as :latest.
       - name: api, as published
@@ -343,33 +319,10 @@ jobs:
           curl -fsS http://localhost:8080/api/config | grep -q '"invite_only"'
           docker rm -f web api-default
 
-      - name: the coach image carries a runnable Agent SDK
-        run: |
-          docker run --rm opengym-api:coach node --input-type=module -e '
-            const { adapterFor } = await import("./coach/adapters/index.js");
-            const r = await adapterFor("claude").check();
-            if (!r.ok) { console.error(r.error); process.exit(1); }
-            console.log(r.version);
-          '
-
-      - name: the coach image carries the Codex runtime and its sandbox
-        run: |
-          docker run --rm opengym-api:coach codex --version
-          docker run --rm opengym-api:coach bwrap --version
-          # Owned by the user jobs drop to, and 0700: a credential cache readable by anything
-          # else in the container would undo the point of dropping privileges at all.
-          test "$(docker run --rm opengym-api:coach stat -c '%U %a' /coach-auth)" = "coach 700"
-
       - name: neither Codex nor its sandbox is in the default image
         run: |
           ! docker run --rm opengym-api:default codex --version 2>/dev/null
           ! docker run --rm opengym-api:default bwrap --version 2>/dev/null
-
-      - name: the privilege drop can actually be performed in the image
-        run: |
-          # canDropPrivileges() fails closed, so a missing `coach` user disables every job,
-          # including the fixture provider.
-          docker run --rm opengym-api:default id coach
 
   # The Android app compiles, its JVM unit tests pass, and the phone bundle inside it is the
   # mobile flavour (check-mobile-bundle runs inside build:mobile). Debug and unsigned: signing

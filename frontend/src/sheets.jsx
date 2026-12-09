@@ -1174,7 +1174,7 @@ function DumbbellInventorySheet({ close }) {
     {/* An empty list means "any weight", not "none", so owning none is its own switch (Discord,
         deamondo). On, the list has nothing to say and steps aside; it is kept for the day you buy a pair. */}
     <div className="list menu-list" style={{ marginBottom: 12 }}>
-      <Row icon="dumbbell" title={t('I own no dumbbells')} subtitle={t('Dumbbell lifts stay out of the library, the picker and the Coach’s plans.')}>
+      <Row icon="dumbbell" title={t('I own no dumbbells')} subtitle={t('Dumbbell lifts stay out of the library and the picker.')}>
         <Switch checked={none} onChange={setNone} />
       </Row>
     </div>

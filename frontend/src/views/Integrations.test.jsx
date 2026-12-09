@@ -101,6 +101,7 @@ describe('the cards', () => {
     mocks.health = { status: 'available', platform: 'android', on: false }
     await mount({ android: true })
     expect(card('apple-health')).toBeNull()
+    expect(card('coach')).toBeNull()
     expect(pill('health-connect')).toBe('Off')
     act(() => action('health-connect').click())
     expect(mocks.navs).toEqual([['/settings/health-connect']])
@@ -128,13 +129,14 @@ describe('the cards', () => {
 
   it('does not offer or request outgoing integrations, even with legacy server config', async () => {
     mocks.user = { id: 'u1' }
-    mocks.config = { integrations: { providers: ['webhook'] } }
+    mocks.config = { integrations: { providers: ['webhook'] }, coach: { enabled: true, provider: 'fixture' } }
     await mount()
     expect(card('webhook')).toBeNull()
     mocks.user = { id: 'u1', admin: true }
     await mount()
     expect(card('webhook')).toBeNull()
     expect(card('mcp')).toBeNull()
+    expect(card('coach')).toBeNull()
     expect(card('csv')).not.toBeNull()
     expect(card('files')).not.toBeNull()
     expect(mocks.calls.some(([path]) => path.startsWith('/api/integrations'))).toBe(false)

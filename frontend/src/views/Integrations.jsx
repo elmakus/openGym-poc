@@ -7,7 +7,6 @@ import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { fmtAgo } from '../lib/format.js'
 import { platformNow } from '../lib/platform-now.js'
-import { coachAvailable } from '../lib/coach.js'
 import { healthStatus, loadHealth, onHealthChange, disableHealth, disableRead } from '../lib/health-sync.js'
 import { directory, cardState, CARD, PILL, WORKS_WITH } from '../lib/integrations.js'
 import { importFromApp, importFromHevy, menuSheet } from '../sheets.jsx'
@@ -19,7 +18,7 @@ import { isOn } from '../lib/modules.js'
 /* Settings → Integrations (v1.4.4): one directory of what openGym can talk to, grouped, each card
    with what it is, whether it is on, and the one thing to do next. The cards are thin on purpose:
    Apple Health and Health Connect keep their switches on their own page, the imports and the CSV
-   export open the sheets Data & backup has always opened, the Coach its own setup. lib/integrations.js decides
+   export open the sheets Data & backup has always opened. lib/integrations.js decides
    which card shows where; this file only draws them. */
 
 
@@ -82,18 +81,14 @@ function Card({ card, onOpen, onAction }) {
 
 export default function IntegrationsPage({ android = false, ios = false }) {
   const nav = useNavigate()
-  const user = useStore(s => s.user)
-  const config = useStore(s => s.config)
-  const coachLocal = useStore(s => s.coachLocal)
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
   const health = useHealth()
   const platform = MOBILE ? (ios ? 'ios' : android ? 'android' : health?.platform || platformNow()) : null
   const S = useStore(s => s.S)
   const ctx = {
-    mobile: MOBILE, platform, user, demo: DEMO, health,
+    mobile: MOBILE, platform, demo: DEMO, health,
     mod: id => isOn(S, id),
-    coach: coachAvailable(config, user, { demo: DEMO }), coachMode: coachLocal?.mode === 'server' || coachLocal?.mode === 'byok' ? coachLocal.mode : null,
   }
   const dir = directory(ctx)
 
@@ -106,7 +101,6 @@ export default function IntegrationsPage({ android = false, ios = false }) {
       case 'hevy': return importFromHevy()
       case 'files': return fileRef.current?.click()
       case 'csv': return csvExportSheet()
-      case 'coach': return nav(MOBILE ? '/coach/setup' : '/coach')
       default:
     }
   }

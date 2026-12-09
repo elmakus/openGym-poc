@@ -25,7 +25,6 @@ cannot be switched off.
 | **Body** | The body weight card on Home, the Body part of Stats (weight chart, goal, measurements, progress photos) and its Weight 30d figure, the weigh-in before a workout, the measurements and photos screens, the weight block of the widgets, the body weight settings. |
 | **Health** | The Apple Health and Health Connect pages and cards, the Works with list, live heart rate during a workout, recovery tips on Home. Syncing with the health app pauses (see below). |
 | **Motivation** | The streak card on Home and in Stats, monthly challenges and the trophy shelf, the week and month recap, Your year (its Home card, its Stats rows and its December notification), Share as image. With it off, Weekly sets on Home gets a small card of its own. |
-| **AI Coach** | The Coach button on Plan, Ask the Coach in a workout, the Coach screens, its Settings row and Integrations card, scheduled reviews. |
 | **Seasonal themes** | Halloween, Christmas and the advent calendar, their colours and decorations, the Seasonal themes page. |
 
 A module that is off is gone everywhere it shows: Home, Stats and its index, Settings pages and
@@ -54,20 +53,11 @@ A module that is connected to something asks once before it goes off and says wh
 
 - **Health**: the sync with Apple Health or Health Connect pauses, in both directions. Nothing is
   disconnected; switched back on, it catches up with what changed meanwhile.
-- **AI Coach**: scheduled reviews pause, on your server and on a phone with its own key. Your setup
-  and chats stay.
 
 ## Sync
 
 The modules are a setting of your profile and sync between your devices like other settings, one
 module at a time: Body off on the phone and Seasonal themes off on the laptop both hold.
-
-## The Coach
-
-Modules are about what the app shows. The data is the same either way, so the AI Coach (when its
-module is on) keeps reading everything it read before, body weight included
-when Body is off. That is a deliberate choice: hiding a part of the screen should not change the
-advice you get.
 
 ## For developers
 
@@ -78,10 +68,8 @@ advice you get.
   per-key field in `lib/sync-merge.js` and `api/sync-stamps.js` (`PER_KEY`).
 - Central gates rather than checks in every view where a helper already decides: `effortOf`
   (history.js), `warmupAutoOf` (warmup-ramp.js), `activeSeason` (seasonal.js), `challengesOn`,
-  `recapOn`, Wrapped `notifyOn`, `syncHealth` / `readHealth`, the Coach gate and
-  schedule, `directory()` in lib/integrations.js, and the settings index (`mod` on `PAGES` and
+  `recapOn`, Wrapped `notifyOn`, `syncHealth` / `readHealth`, `directory()` in lib/integrations.js, and the settings index (`mod` on `PAGES` and
   `SEARCH` entries in views/settings-pages.js).
-- The server reads `S.modules` in the Wrapped push (`api/wrapped.js`) and scheduled Coach
-  reviews (`api/coach/core/due.js`).
+- The server reads `S.modules` in the Wrapped push (`api/wrapped.js`).
 - A new module: add it to `MODULES` (and to a preset), its words to `modules-copy.js` and every
   locale, its `MODULE_KW` search words, then gate its surfaces with `isOn`.

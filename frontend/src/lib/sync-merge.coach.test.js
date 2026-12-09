@@ -3,8 +3,7 @@
    the other device's messages, log entries and Undo snapshots. These merge two diverged copies in
    both directions, the way a 409 does on either device. */
 import { describe, expect, it } from 'vitest'
-import { COACH_CAPS, mergeCoach, mergeStates, stampChange } from './sync-merge.js'
-import { appendChat, appendLog, pushSnapshot, revertLast, CHAT_MAX, LOG_MAX, SNAPSHOT_MAX, CONSENT_VERSION } from './coach.js'
+import { COACH_CAPS, mergeCoach, mergeStates, stampChange, snapshotKey } from './sync-merge.js'
 import * as server from '../../../api/sync-stamps.js'
 
 const T = 1_800_000_000_000
@@ -13,7 +12,7 @@ const base = () => ({
   _ts: T, unit: 'kg', lang: 'en', workouts: [], bodyweight: [], customEx: [], exWeights: {}, dayPlan: {},
   routines: [{ id: 'r1', name: 'Push', ex: [{ id: '0001', sets: 3, reps: 10 }], _ts: T }], week: { 1: ['r1'] },
   coach: {
-    consent: { agreedAt: '2026-07-01T00:00:00Z', version: CONSENT_VERSION }, profile: { goal: 'muscle' }, cadence: 'off',
+    consent: { agreedAt: '2026-07-01T00:00:00Z', version: 2 }, profile: { goal: 'muscle' }, cadence: 'off',
     chat: [{ id: 'c0', role: 'user', kind: 'intake', at: T - 100 }], log: [], snapshots: [], timings: []
   },
   edited: { coach: T - 100 },
@@ -23,26 +22,26 @@ const change = (prev, wall, mut) => { const n = clone(prev); mut(n); n._ts = sta
 const chatIds = S => S.coach.chat.map(m => m.id)
 const logIds = S => S.coach.log.map(e => e.id)
 
-describe('two devices talking to the Coach', () => {
+describe('legacy Coach history across two devices', () => {
   // Device A asks, B gets the proposal, applies it, asks again and applies that too; A then
   // writes its stale "nothing to change" line (the exact sequence in #779).
   const diverged = () => {
     const S0 = base()
     const B = change(change(S0, T + 10, s => {
-      appendChat(s, { id: 'b1', role: 'user', kind: 'text', text: 'more legs', at: T + 10 })
-      pushSnapshot(s, 'p1', 'before p1')
+      s.coach.chat.push({ id: 'b1', role: 'user', kind: 'text', text: 'more legs', at: T + 10 })
+      s.coach.snapshots.push({ proposalId: 'p1', label: 'before p1', routines: clone(s.routines), week: clone(s.week) })
       s.coach.snapshots.at(-1).at = T + 11
-      appendLog(s, { id: 'l1', kind: 'review', at: T + 11, proposalId: 'p1' })
-      appendChat(s, { id: 'b2', role: 'coach', kind: 'applied', ref: 'l1', at: T + 12 })
+      s.coach.log.push({ id: 'l1', kind: 'review', at: T + 11, proposalId: 'p1' })
+      s.coach.chat.push({ id: 'b2', role: 'coach', kind: 'applied', ref: 'l1', at: T + 12 })
     }), T + 20, s => {
-      appendChat(s, { id: 'b3', role: 'user', kind: 'text', text: 'and arms', at: T + 20 })
-      pushSnapshot(s, 'p2', 'before p2')
+      s.coach.chat.push({ id: 'b3', role: 'user', kind: 'text', text: 'and arms', at: T + 20 })
+      s.coach.snapshots.push({ proposalId: 'p2', label: 'before p2', routines: clone(s.routines), week: clone(s.week) })
       s.coach.snapshots.at(-1).at = T + 21
-      appendLog(s, { id: 'l2', kind: 'review', at: T + 21, proposalId: 'p2' })
-      appendChat(s, { id: 'b4', role: 'coach', kind: 'applied', ref: 'l2', at: T + 22 })
+      s.coach.log.push({ id: 'l2', kind: 'review', at: T + 21, proposalId: 'p2' })
+      s.coach.chat.push({ id: 'b4', role: 'coach', kind: 'applied', ref: 'l2', at: T + 22 })
     })
     const A = change(S0, T + 800, s => {
-      appendChat(s, { id: 'a1', role: 'coach', kind: 'nochange', text: 'all good', at: T + 800 })
+      s.coach.chat.push({ id: 'a1', role: 'coach', kind: 'nochange', text: 'all good', at: T + 800 })
     })
     return { A, B }
   }
@@ -78,16 +77,16 @@ describe('two devices talking to the Coach', () => {
     const S0 = base()
     const many = (prev, wall, tag) => change(prev, wall, s => {
       for (let i = 0; i < 35; i++) {
-        appendChat(s, { id: `${tag}${i}`, role: 'user', kind: 'text', text: 'x', at: wall + i * 2 })
-        appendLog(s, { id: `L${tag}${i}`, kind: 'review', at: wall + i * 2 })
+        s.coach.chat.push({ id: `${tag}${i}`, role: 'user', kind: 'text', text: 'x', at: wall + i * 2 })
+        s.coach.log.push({ id: `L${tag}${i}`, kind: 'review', at: wall + i * 2 })
       }
-      for (let i = 0; i < 3; i++) { pushSnapshot(s, `${tag}p${i}`); s.coach.snapshots.at(-1).at = wall + i }
+      for (let i = 0; i < 3; i++) { s.coach.snapshots.push({ proposalId: `${tag}p${i}`, at: wall + i, routines: clone(s.routines), week: clone(s.week) }) }
     })
     const A = many(S0, T + 1, 'a'), B = many(S0, T + 2, 'b')
     for (const out of [mergeStates(A, B), mergeStates(B, A)]) {
-      expect(out.coach.chat).toHaveLength(CHAT_MAX)
-      expect(out.coach.log).toHaveLength(LOG_MAX)
-      expect(out.coach.snapshots).toHaveLength(SNAPSHOT_MAX)
+      expect(out.coach.chat).toHaveLength(40)
+      expect(out.coach.log).toHaveLength(50)
+      expect(out.coach.snapshots).toHaveLength(3)
       expect(chatIds(out).at(-1)).toBe('b34')                 // the newest stays
       expect(chatIds(out)).not.toContain('c0')                 // the oldest goes first
     }
@@ -96,8 +95,8 @@ describe('two devices talking to the Coach', () => {
   it('an Undo used on one device is not offered again by the other', () => {
     const { B } = diverged()
     // Both devices synced; then A undoes p2 while B, offline, chats on.
-    const A = change(B, T + 1000, s => { expect(revertLast(s)).toBe(true) })
-    const B2 = change(B, T + 1001, s => { appendChat(s, { id: 'b5', role: 'user', kind: 'text', at: T + 1001 }) })
+    const A = change(B, T + 1000, s => { const snap = s.coach.snapshots.pop(); s.coach.log.push({ id: 'undo-p2', kind: 'revert', at: T + 1000, proposalId: snap.proposalId, snap: snapshotKey(snap) }) })
+    const B2 = change(B, T + 1001, s => { s.coach.chat.push({ id: 'b5', role: 'user', kind: 'text', at: T + 1001 }) })
     for (const out of [mergeStates(A, B2), mergeStates(B2, A)]) {
       expect(out.coach.snapshots.map(x => x.proposalId)).toEqual(['p1'])
       expect(chatIds(out)).toContain('b5')
@@ -118,8 +117,8 @@ describe('two devices talking to the Coach', () => {
     const { B } = diverged()
     const R = change(base(), T + 2000, s => { s.coach.chat = []; s.coach.log = []; s.coach.snapshots = [] })
     R.resetAt = T + 2000
-    const R2 = change(R, T + 2100, s => appendChat(s, { id: 'n1', role: 'user', kind: 'text', at: T + 2100 }))
-    const B2 = change(B, T + 2200, s => appendChat(s, { id: 'late', role: 'user', kind: 'text', at: T + 2200 }))
+    const R2 = change(R, T + 2100, s => s.coach.chat.push({ id: 'n1', role: 'user', kind: 'text', at: T + 2100 }))
+    const B2 = change(B, T + 2200, s => s.coach.chat.push({ id: 'late', role: 'user', kind: 'text', at: T + 2200 }))
     for (const out of [mergeStates(R2, B2), mergeStates(B2, R2)]) {
       expect(chatIds(out)).toEqual(['n1', 'late'])            // only what came after the reset
       expect(out.coach.snapshots).toEqual([])
@@ -154,7 +153,7 @@ describe('the server joins what an older app sends', () => {
 
   it('matches the app’s mergeCoach and caps', () => {
     expect(server.COACH_CAPS).toEqual(COACH_CAPS)
-    expect(COACH_CAPS).toEqual({ chat: CHAT_MAX, log: LOG_MAX, snapshots: SNAPSHOT_MAX })
+    expect(COACH_CAPS).toEqual({ chat: 40, log: 50, snapshots: 3 })
     let seed = 7
     const R = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 }
     for (let n = 0; n < 200; n++) {

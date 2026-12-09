@@ -9,11 +9,8 @@
 //     profile from before 1.4.4 keeps every surface it had. The one exception is the gym check-in,
 //     which had a switch of its own before (S.checkIn): until Modules decides, that one does.
 //   - Off hides the module's surfaces (cards, Stats parts, Settings pages and rows, search hits,
-//     notifications, widget fields) and pauses what it would send (health sync, the
-//     scheduled Coach reviews). It never deletes anything: switched back on, it is all
-//     there, and the paused syncs catch up.
-//   - The Coach reads the data whatever the modules say: hiding is about the
-//     screen, the data is the same (docs/MODULES.md).
+//     notifications, widget fields) and pauses what it would send (health sync).
+//     It never deletes anything: switched back on, it is all there, and the paused syncs catch up.
 //   - S.modules syncs per key (lib/sync-merge.js PER_KEY and api/sync-stamps.js), so switching
 //     Body off on the phone and Seasonal off on the laptop keeps both.
 //
@@ -38,8 +35,6 @@ export const MODULES = [
     desc: 'Apple Health or Health Connect, heart rate and recovery tips.' },
   { id: 'motivation', group: 'extras', icon: 'flame', tint: 'var(--orange)', title: 'Motivation',
     desc: 'Streaks, challenges, badges, recaps and your year in openGym.' },
-  { id: 'coach', group: 'extras', icon: 'sparkles', tint: 'var(--green)', title: 'AI Coach',
-    desc: 'Reviews your training and suggests changes. You still say yes or no.' },
   { id: 'seasonal', group: 'extras', icon: 'pumpkin', tint: 'var(--orange)', title: 'Seasonal themes',
     desc: 'Halloween, Christmas and the advent calendar. Spooky, festive, optional.' },
 ]
@@ -57,7 +52,7 @@ const TRAINING = ['effort', 'plates']
 export const PRESETS = [
   { id: 'training', title: 'Just training', desc: 'Log, plan, progress. Nothing else on the screen.', on: TRAINING },
   { id: 'body', title: 'Training and body', desc: 'Plus weigh-ins, measurements, photos and your health apps.', on: [...TRAINING, 'strength', 'body', 'health'] },
-  { id: 'all', title: 'Everything', desc: 'Streaks, the Coach, themes, the lot.', on: MODULE_IDS },
+  { id: 'all', title: 'Everything', desc: 'Streaks, themes, the lot.', on: MODULE_IDS },
 ]
 export const PRESET = Object.fromEntries(PRESETS.map(p => [p.id, p]))
 
