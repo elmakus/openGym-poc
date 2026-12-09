@@ -8,9 +8,6 @@ flowchart TB
         data[("./data<br/>JSON files")]
     end
 
-    ai["AI provider<br/>optional, your key"]
-
     phone -- HTTPS --> web
     web -- /api --> api
     api --> data
-    api -. coach only .-> ai

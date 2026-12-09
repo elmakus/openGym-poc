@@ -21,7 +21,6 @@ SUIVRE
 À TOI
 • Tout reste sur ton téléphone. Envie de synchro ? Connecte ton propre serveur openGym.
 • Import depuis Strong, Hevy et FitNotes, export de tout à tout moment
-• Coach IA optionnel qui prépare ta semaine, avec ta propre clé API, et seulement après t'avoir demandé
 • Gratuit et open source (AGPL), développé au grand jour avec la communauté
 
 SUR ANDROID

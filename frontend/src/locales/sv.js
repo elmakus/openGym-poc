@@ -868,7 +868,6 @@ export default {
   'Per side': 'Per sida',
   'You still log the total: {0} is {1} per side.': 'Du loggar fortfarande totalen: {0} är {1} per sida.',
 
-  // --- AI Coach ---
   'Undo': 'Ångra',
   'Nothing to undo': 'Inget att ångra',
   'Back': 'Tillbaka',
@@ -967,17 +966,11 @@ export default {
   'How the session went as a whole.': 'Hur passet gick som helhet.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'Rest-pause tränas alltid som ett uppvärmningsset med det här antalet reps, följt av ett arbetsset med rest-pause. ”Set” används inte här.',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(sparad)',
-  'AI Coach': 'AI-coach',
   'API key': 'API-nyckel',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android blockerar okrypterade http://-anslutningar från appar, så den här telefonen kan bara nå en https://-adress. Sätt HTTPS framför den (Tailscale eller en omvänd proxy), eller välj ”Använd min självhostade openGym”: din server kan nå en http://-modell i sitt eget nätverk.',
-  'Endpoint': 'Endpoint',
   'Model': 'Modell',
-  'Provider': 'Leverantör',
   'Loading the exercise catalogue…': 'Laddar övningskatalogen…',
 
-  // --- AI Coach chat ---
   'Almost there': 'Nästan klart',
   'Avoid: {0}': 'Undvik: {0}',
   'Before we start': 'Innan vi börjar',
@@ -1448,9 +1441,6 @@ export default {
   'Teal': 'Turkos',
   'Yellow': 'Gul',
   'Enter how long it took (at least 1 minute).': 'Ange hur lång tid det tog (minst 1 minut).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
-  'Something went wrong on the server.': 'Något gick fel på servern.',
-  'Something went wrong on this phone.': 'Något gick fel på den här telefonen.',
   'Coach week': 'Coachvecka',
   'Your loop': 'Din loop',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
@@ -1615,7 +1605,6 @@ export default {
   'Silent': 'Tyst',
   'Everything': 'Allt',
   'Your server': 'Din server',
-  'Your API key': 'Din API-nyckel',
   'sec': 's',
   'Not on iPhone': 'Inte på iPhone',
   'iPhone only': 'Bara iPhone',
@@ -2227,7 +2216,6 @@ export default {
   'Add it to “{1}”': 'Lägg till den i ”{1}”',
   'Add them to “{1}”': 'Lägg till dem i ”{1}”',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Avancerat',
 
   // --- one set's own rest (#609) ---

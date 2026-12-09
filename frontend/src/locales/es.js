@@ -849,7 +849,6 @@ export default {
   'Per side': 'Por lado',
   'You still log the total: {0} is {1} per side.': 'Sigues registrando el total: {0} son {1} por lado.',
 
-  // --- AI Coach ---
   'Undo': 'Deshacer',
   'Nothing to undo': 'Nada que deshacer',
   'Back': 'Atrás',
@@ -948,17 +947,11 @@ export default {
   'How the session went as a whole.': 'Cómo fue la sesión en conjunto.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'Rest-pause siempre entrena como una serie de calentamiento con estas reps y luego una serie de trabajo rest-pause. «Series» no se usa aquí.',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(guardada)',
-  'AI Coach': 'Entrenador IA',
   'API key': 'Clave de API',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android bloquea las conexiones http:// sin cifrar desde las apps, así que este teléfono solo puede llegar a un endpoint https://. Pon HTTPS delante (Tailscale o un proxy inverso), o elige «Usar mi openGym autoalojado»: tu servidor sí puede llegar a un modelo http:// en su propia red.',
-  'Endpoint': 'Endpoint',
   'Model': 'Modelo',
-  'Provider': 'Proveedor',
   'Loading the exercise catalogue…': 'Cargando el catálogo de ejercicios…',
 
-  // --- AI Coach chat ---
   'Almost there': 'Ya casi',
   'Avoid: {0}': 'Evitar: {0}',
   'Before we start': 'Antes de empezar',
@@ -1427,9 +1420,6 @@ export default {
   'Teal': 'Turquesa',
   'Yellow': 'Amarillo',
   'Enter how long it took (at least 1 minute).': 'Indica cuánto duró (al menos 1 minuto).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
-  'Something went wrong on the server.': 'Algo ha salido mal en el servidor.',
-  'Something went wrong on this phone.': 'Algo ha salido mal en este teléfono.',
   'Coach week': 'Semana del entrenador',
   'Your loop': 'Tu bucle',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
@@ -1594,7 +1584,6 @@ export default {
   'Silent': 'En silencio',
   'Everything': 'Todo',
   'Your server': 'Tu servidor',
-  'Your API key': 'Tu clave API',
   'sec': 's',
   'Not on iPhone': 'No en iPhone',
   'iPhone only': 'Solo en iPhone',
@@ -2186,7 +2175,6 @@ export default {
   'Add it to “{1}”': 'Añadirlo a «{1}»',
   'Add them to “{1}”': 'Añadirlos a «{1}»',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Avanzado',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'Descanso tras esta serie',

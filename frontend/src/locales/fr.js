@@ -849,7 +849,6 @@ export default {
   'Per side': 'Par côté',
   'You still log the total: {0} is {1} per side.': 'Tu notes toujours le total : {0}, c’est {1} par côté.',
 
-  // --- AI Coach ---
   'Undo': 'Annuler',
   'Nothing to undo': 'Rien à annuler',
   'Back': 'Retour',
@@ -948,17 +947,11 @@ export default {
   'How the session went as a whole.': 'Comment la séance s’est passée dans l’ensemble.',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'Le rest-pause s’entraîne toujours comme une série d’échauffement à ce nombre de reps, puis une série de travail rest-pause. « Séries » n’est pas utilisé ici.',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(enregistrée)',
-  'AI Coach': 'Coach IA',
   'API key': 'Clé API',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android bloque les connexions http:// non chiffrées depuis les applis, donc ce téléphone ne peut joindre qu’un endpoint https://. Mets HTTPS devant (Tailscale ou un reverse proxy), ou choisis « Utiliser mon openGym auto-hébergé » : ton serveur, lui, peut joindre un modèle en http:// sur son propre réseau.',
-  'Endpoint': 'Point d’accès',
   'Model': 'Modèle',
-  'Provider': 'Fournisseur',
   'Loading the exercise catalogue…': 'Chargement du catalogue d’exercices…',
 
-  // --- AI Coach chat ---
   'Almost there': 'Presque fini',
   'Avoid: {0}': 'À éviter : {0}',
   'Before we start': 'Avant de commencer',
@@ -1427,9 +1420,6 @@ export default {
   'Teal': 'Turquoise',
   'Yellow': 'Jaune',
   'Enter how long it took (at least 1 minute).': 'Indique combien de temps ça a duré (au moins 1 minute).',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
-  'Something went wrong on the server.': 'Une erreur est survenue sur le serveur.',
-  'Something went wrong on this phone.': 'Une erreur est survenue sur ce téléphone.',
   'Coach week': 'Semaine du coach',
   'Your loop': 'Ta boucle',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
@@ -1594,7 +1584,6 @@ export default {
   'Silent': 'Silencieux',
   'Everything': 'Tout',
   'Your server': 'Ton serveur',
-  'Your API key': 'Ta clé API',
   'sec': 's',
   'Not on iPhone': 'Pas sur iPhone',
   'iPhone only': 'Uniquement sur iPhone',
@@ -2186,7 +2175,6 @@ export default {
   'Add it to “{1}”': 'L’ajouter à « {1} »',
   'Add them to “{1}”': 'Les ajouter à « {1} »',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'Avancé',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'Repos après cette série',

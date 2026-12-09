@@ -4,8 +4,7 @@
 #   high/critical in runtime dependencies), dev tooling and outdated packages as a report;
 # - robustness: the frontend and api suites under conditions CI never has on a normal run.
 #   Other time zones (a gym log is full of "today": a test that only passes in UTC broke on a
-#   developer's machine in Zurich), a clock six weeks ahead (fixture dates aged out of the
-#   Coach's review window on 2026-10-13 and turned every pull request red overnight), and a
+#   developer's machine in Zurich), a clock six weeks ahead (date-sensitive fixtures), and a
 #   shuffled test order (a test that only passes after another one has run).
 #
 # A red run here is a list of real problems, not a broken build: nothing waits on it.

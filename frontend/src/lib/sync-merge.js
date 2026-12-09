@@ -241,14 +241,13 @@ const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v)
 // the other device's messages, log entries and Undo snapshots were gone (#779). These three lists
 // only ever grow at the end, so they are joined instead: every entry of either copy once (by `id`,
 // a snapshot by when it was taken and for which proposal), in the order they were written (`at`),
-// and the newest few kept as lib/coach.js keeps them. The rest of `coach` (consent, profile,
+// and the newest few kept within historical limits. The rest of `coach` (consent, profile,
 // cadence) still comes from the copy that changed it last.
 //
 // An Undo takes a snapshot off the ring. Its log entry names the snapshot it used (`snap`, or for
 // an older app the proposal it put back), and a snapshot so named never comes back from the copy
 // that still holds it: that would offer the same Undo twice.
-// The bounds of lib/coach.js (SNAPSHOT_MAX, LOG_MAX, CHAT_MAX, NAMESPACE_MAX), copied rather than
-// imported: coach.js pulls in the plan code, the merge must not. sync-merge.test.js checks them.
+// Historical bounds for the retired Coach namespace. sync-merge.coach.test.js checks them.
 export const COACH_CAPS = { chat: 40, log: 50, snapshots: 3 }
 const COACH_NAMESPACE_MAX = 256 * 1024
 export const snapshotKey = x => (isMap(x) ? (x.id != null ? String(x.id) : `${Number(x.at) || 0}|${x.proposalId ?? ''}`) : null)
@@ -299,7 +298,7 @@ export function mergeCoach(win, other) {
       !byProposal.some(e => x?.proposalId === e.proposalId && (Number(x?.at) || 0) <= (Number(e.at) || 0)))
   }
   for (const [f, max] of Object.entries(COACH_CAPS)) if (Array.isArray(out[f]) && out[f].length > max) out[f] = out[f].slice(-max)
-  // The namespace's own size guard (lib/coach.js trim), the same oldest-first order.
+  // The historical namespace size guard, oldest first.
   let guard = 0
   while (JSON.stringify(out).length > COACH_NAMESPACE_MAX && guard++ < 60) {
     if (list(out.chat).length > 8) out.chat.shift()

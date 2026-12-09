@@ -19,7 +19,7 @@
 //    (GET /api/config media.sets). Then the ref carries `local: true`: the sync never sends it,
 //    other devices never ask for it, and they show "On the phone that filmed it" instead.
 //
-// They are the owner's own: no Coach payload, share card, Wrapped, PDF, plan file or CSV reads `media`. The tests pin that.
+// They are the owner's own: no share card, Wrapped, PDF, plan file or CSV reads `media`. The tests pin that.
 import { normalizeMediaRef } from './media-refs.js'
 import { sameWorkout } from './workout-date.js'
 import { stampWorkout } from './sync-merge.js'

@@ -849,7 +849,6 @@ export default {
   'Per side': 'प्रति तरफ़',
   'You still log the total: {0} is {1} per side.': 'आप कुल ही दर्ज करते हैं: {0} यानी प्रति तरफ़ {1}।',
 
-  // --- AI Coach ---
   'Undo': 'पूर्ववत करें',
   'Nothing to undo': 'पलटने को कुछ नहीं',
   'Back': 'पीछे',
@@ -948,17 +947,11 @@ export default {
   'How the session went as a whole.': 'पूरा सत्र कैसा रहा।',
   'Rest-pause always trains as one warm-up set at this rep count, then one rest-pause work set. "Sets" isn’t used here.': 'रेस्ट-पॉज़ हमेशा इसी रेप्स संख्या पर एक वार्म-अप सेट और फिर एक रेस्ट-पॉज़ वर्क सेट के रूप में होता है। “सेट” का यहाँ उपयोग नहीं होता।',
 
-  // --- AI Coach on the phone ---
   '(saved)': '(सहेजी गई)',
-  'AI Coach': 'AI कोच',
   'API key': 'API कुंजी',
-  'Android blocks unencrypted http:// connections from apps, so this phone can only reach an https:// endpoint. Put HTTPS in front of it (Tailscale or a reverse proxy), or choose “Use my self-hosted openGym”: your server can reach an http:// model on its own network.': 'Android ऐप्स से बिना एन्क्रिप्शन वाले http:// कनेक्शन ब्लॉक करता है, इसलिए यह फ़ोन सिर्फ़ https:// एंडपॉइंट तक पहुँच सकता है। उसके आगे HTTPS लगाएं (Tailscale या रिवर्स प्रॉक्सी), या “मेरा सेल्फ़-होस्टेड openGym इस्तेमाल करें” चुनें: आपका सर्वर अपने नेटवर्क पर http:// मॉडल तक पहुँच सकता है।',
-  'Endpoint': 'एंडपॉइंट',
   'Model': 'मॉडल',
-  'Provider': 'प्रदाता',
   'Loading the exercise catalogue…': 'व्यायाम सूची लोड हो रही है…',
 
-  // --- AI Coach chat ---
   'Almost there': 'लगभग हो गया',
   'Avoid: {0}': 'बचें: {0}',
   'Before we start': 'शुरू करने से पहले',
@@ -1427,9 +1420,6 @@ export default {
   'Teal': 'फ़िरोज़ी',
   'Yellow': 'पीला',
   'Enter how long it took (at least 1 minute).': 'बताएँ कि इसमें कितना समय लगा (कम से कम 1 मिनट)।',
-  // --- AI Coach: why a job failed or was refused (lib/coach-api.js JOB_ERRORS, BYOK_ERRORS) ---
-  'Something went wrong on the server.': 'सर्वर पर कुछ गड़बड़ हो गई।',
-  'Something went wrong on this phone.': 'इस फ़ोन पर कुछ गड़बड़ हो गई।',
   'Coach week': 'कोच का सप्ताह',
   'Your loop': 'आपका चक्र',
   // Rotation (lib/rotation.js) — an in-app alternative to the weekday plan.
@@ -1594,7 +1584,6 @@ export default {
   'Silent': 'साइलेंट',
   'Everything': 'सब कुछ',
   'Your server': 'आपका सर्वर',
-  'Your API key': 'आपकी API कुंजी',
   'sec': 'से.',
   'Not on iPhone': 'iPhone पर नहीं',
   'iPhone only': 'केवल iPhone पर',
@@ -2186,7 +2175,6 @@ export default {
   'Add it to “{1}”': '“{1}” में जोड़ें',
   'Add them to “{1}”': 'सभी को “{1}” में जोड़ें',
 
-  // --- AI Coach on the phone: the BYOK limits (#527) ---
   'Advanced': 'उन्नत',
   // --- one set's own rest (#609) ---
   'Rest after this set': 'इस सेट के बाद आराम',
