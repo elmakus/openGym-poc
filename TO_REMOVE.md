@@ -1,10 +1,10 @@
 # OpenGym Lite — removal backlog
 
-Status: Owner-approved exclusions and additional requirements, pending implementation and verification on Lite 1.4.5. Decisions 1–116 approved; current scope stages 1–2 only, stop before 1.4.6. Assisted-tonnage rule approved.
+Status: Owner-approved exclusions and additional requirements, pending implementation and verification on Lite 1.4.5. Decisions 1–117 approved; current scope stages 1–2 only, stop before 1.4.6. Assisted-tonnage rule approved.
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91, 93–99, 101–104, 107–114; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88, 92, 100. Count: 92 DROP/restriction selections, 20 KEEP, 0 pending; additional approved requirements 105–106, 115–116 counted separately. Assisted tonnage rules under 81 fully approved. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91, 93–99, 101–104, 107–114, 117; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88, 92, 100. Count: 93 DROP/restriction selections, 20 KEEP, 0 pending; additional approved requirements 105–106, 115–116 counted separately. Assisted tonnage rules under 81 fully approved. Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -200,6 +200,14 @@ Evidence: PoC Workout.jsx 63f72760 L390–450, L678–700, L1400–1417; compone
 ## Approved requirement 116 — English and Polish only
 
 Owner-approved 2026-12-10: Lite supports only English and Polish. Remove other selectable application languages, exclusive translations and their exclusive runtime/build/test resources, rather than merely hide them. Preserve English as the source and fallback language, Polish UI, Polish exercise names/instructions where actually available, English catalogue content and fallback for untranslated Polish details, user-authored content and stable exercise IDs. Preserve Polish plural rules, locale-aware date/number/decimal entry, language switching and native Android text/input/accessibility. Unsupported saved/browser/device/server-default language must resolve safely to one of the two supported languages; prefer the existing English fallback when no supported preference is available. Do not rewrite historical user-authored text, aliases, stored exercise identity or facts, and do not infer unsupported locale from geographical location. Inspect all actual consumers: frontend i18n and language detection/preferences, source catalogue and generated packs, Android localized resources and native bridge/TTS, backend default language and localized notifications where applicable, settings/login/profile selection, docs and locale/build/CI guards. Keep strict Polish/source-key and native localization checks; do not weaken general regression/security tests or remove language-independent functionality. Preserve existing import/backup compatibility and historical input decoding when still needed; removing UI locales does not justify removing generic Unicode/CSV handling. No new translation framework or blanket translation of missing catalogue content. Verify both languages and fallback on actual retained routes and Android flows, unsupported language preferences, Polish decimal and plural forms, language changes across profiles, restored settings and generated build. Choose implementation ordering to avoid repeated translation edits; integrate no later than G2 of current stages 1–2. No production deployment.
+
+## Approved exclusion 117 — Scoped API Tokens (DROP)
+
+Owner-approved 2026-12-10. Remove the optional scoped API-token feature from Lite, including token creation/listing/revocation and management UI, dedicated token-only endpoints and authorization branches, configuration, documentation, dependencies and tests used exclusively by that feature. External token clients are outside the supported usage contract; do not retain or recreate compatibility solely for them.
+
+Preserve ordinary application API endpoints, Android authentication, browser login/session handling, authorized profile selection and isolation, current-version synchronization, revisions, write-conflict handling, validation, data integrity, and supported local administration. Distinguish optional scoped API tokens from ordinary session, device, pairing and other credentials required by retained functionality. Remove only exclusive token-related code; retain shared authorization and write-safety mechanisms used by supported clients. Do not grant anonymous access, relax authentication, or remove conflict protections because a retired token path also used them. Coordinate with external queue removal (76), guest/standalone/import subtraction and browser viewing-only (105).
+
+Acceptance: trace actual callers and dependencies on the exact candidate; token management and exclusive token routes are unavailable, retired scoped credentials confer no access, and ordinary authenticated Android/browser/API flows, profile isolation, sync and conflict regressions pass. Remove exclusive tests and update shared tests without weakening retained security coverage. No production credential/data deletion, migration or deployment authorized.
 
 ## Compatibility review — decisions and migration boundary
 
