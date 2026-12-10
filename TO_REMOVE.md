@@ -4,7 +4,7 @@ Status: Owner-approved feature exclusions, pending implementation and verificati
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–73; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71. Count: 60 DROP selections, 13 KEEP. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–60, 65–67, 70, 72–77, 79–80, 85–86, 89–91; KEEP 21–22, 26, 47–50, 61–64, 68–69, 71, 83–84, 87–88. Count: 70 DROP selections, 18 KEEP, 3 pending (78, 81, 82). Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -77,12 +77,12 @@ The owner confirmed all ten as DROP on 2026-12-10. The rationales and retained b
 | 56 | Changing effective equipment category or primary muscle of an exercise with history | Prevents reinterpretation of per-hand load, resistance or muscle trends; allow ordinary descriptive edits and separate identities. |
 | 57 | Deleting a custom exercise that has historical sets, or reusing its canonical ID | Preserve history identity; ordinary deletion of unused entries and safe catalogue edits remain. |
 | 58 | Manual workout start-hour editing in saved history | Reduces ambiguity in bodyweight-at-start and chronological rest evidence; keep date correction and legitimate duration correction. |
-| 59 | Manual Last set to failure flag outside progression policies that require it | No dedicated effort logging; preserve Greyskull's necessary last-set behavior and actual historic flags. |
+| 59 | Manual Last set to failure flag outside progression policies that require it | No dedicated effort logging; Greyskull removed by 75; preserve actual historic facts as required by migration. |
 | 60 | Per-set rest-time overrides tied to special set prescriptions | Keep normal per-exercise rest, warmup/side/superset/transition rest and live timer adjustment; remove only unnecessary planned per-row overrides not used by retained modes. |
 
 ## Approved decisions (61–73)
 
-DROP 61, 65–67, 70, 72–73; KEEP 62–64, 68–69, 71. The one existing exercise merge must be reconciled during the one-time migration; no runtime merge authoring required. Retain automatic substitutes, custom warm-ups, automatic timed holds, relative-bodyweight charts, lifetime tonnage and app icon choice.
+DROP 65–67, 70, 72–73; KEEP 61–64, 68–69, 71. The owner reversed decision 61: retain exercise identity merge, required aliases/ID resolution, sync and Undo. Reconcile with exclusions 51, 54, 56, 57 through explicit safe merge semantics; do not silently combine incompatible exercise meanings or invalidate historical facts. Preserve the existing merge during migration. Retain automatic substitutes, custom warm-ups, automatic timed holds, relative-bodyweight charts, lifetime tonnage and app icon choice.
 
 | ID | Candidate | Source release / rationale |
 |---:|---|---|
@@ -100,9 +100,9 @@ DROP 61, 65–67, 70, 72–73; KEEP 62–64, 68–69, 71. The one existing exerc
 | 72 | Custom Android backup folder picker | v1.3.10 #161; retain reliable supported backup/export and restore. |
 | 73 | Imperial length units (inches) | v1.4.3/1.4.5; retain cm, kg, percentages and unitless measurements. |
 
-## Additional feature candidates (74–91) — pending owner decision
+## Decisions (74–91)
 
-These are separate proposals, not approval to alter previously retained functions.
+DROP 74–77, 79–80, 85–86, 89–91; KEEP 83–84, 87–88. Pending 78, 81, 82. Approved fixed rules: kg display with up to two decimal places (e.g. 1.25 kg plates), no warm-ups in volume, Android portrait only, Cards as the only workout layout, always visible weight/reps steppers with direct numeric entry retained. Remove Triple and Greyskull progression but retain ordinary linear/double/time progression, Skill Ladders and automatic deload. One equipment inventory per profile. Preserve native Rotation and Fixed Week, not external planner queues. KEEP Best set/Last time choice and near-record hints. Remove custom recorded cue lines and audio-file import, keep built-in spoken cues and tones.
 
 | ID | Candidate | Scope / reason |
 |---:|---|---|
@@ -110,24 +110,24 @@ These are separate proposals, not approval to alter previously retained function
 | 75 | Greyskull LP | Special AMRAP final set, double jumps and one-failure reset. Remove only if unused; retain normal linear/double and time progression. |
 | 76 | Externally supplied floating training queues | queue.js distinguishes API/planner queues from native rotationId; retain Fixed Week and Rotation, their scheduling and reminders. |
 | 77 | Multiple equipment profiles | Extend approved single-gym/no switching scope to one equipment inventory per user. Keep actual equipment, filters, weights, bar/stack settings and gym reminder location. |
-| 78 | Runtime Modules presets and feature switches | Retained modules always available, no Training/Body/Everything presets; preserve independent ordinary preferences and per-profile data. |
-| 79 | Weight decimals selector | Use sufficient precise display (up to two decimals or exact required precision), no loss of legal fractional kg loads; no forced rounding of data. |
-| 80 | Count warm-ups in volume switch | Always exclude warm-ups from work volume; keep all approved warm-up modes and actual warm-up rows. |
-| 81 | Count bodyweight in bodyweight-lift volume switch | Select one permanent rule (include effective bodyweight or exclude; owner decision required). Do not change ADP/Forecast/Strength trends load semantics. |
-| 82 | Daily weigh-in aggregation selector | Choose one fixed rule (first/average/last; owner decision required), keep every real measurement and time. |
-| 83 | Best set as alternative live reference | Keep Last time display and compatible matching; keep PR history and charts. |
-| 84 | How close to a record live hints | Remove near-record/e1RM prompt only; preserve retained record trophies and PR records. |
-| 85 | Android screen orientation selector | Choose portrait or follow system, no dedicated app-specific landscape override; preserve normal usable layout. |
-| 86 | Alternative workout layouts | Only if both profiles agree to a single layout; prior Personal Cards/List/Compact support is not silently overridden. |
-| 87 | Home recovery tips | Remove rotating Home hint only; keep muscle recovery/fatigue stats. |
-| 88 | Monthly challenges | Remove generated monthly goals only; keep streaks, levels, badges and recaps already retained. |
+| 78 | Runtime Modules presets and feature switches | PENDING; recommend remove module visibility gates and presets, keep retained functions available and independent settings/consent (including Health Connect). |
+| 79 | Weight decimals selector | DROP; fixed up to two decimal places (1.25 kg plates), preserve legal fractional load data and increments. |
+| 80 | Count warm-ups in volume switch | DROP; always exclude warm-ups from work volume; keep all approved warm-up modes and actual warm-up rows. |
+| 81 | Count bodyweight in bodyweight-lift volume switch | PENDING fixed rule; recommend always OFF (logged load volume, not estimated body mass); retain relative-bodyweight charts, Strength Levels and Personal load semantics. Assistance-machine volume semantics must be reconciled explicitly, not silently changed. |
+| 82 | Daily weigh-in aggregation selector | PENDING fixed rule; recommend first reading of calendar day for daily trend/chart, keep all actual readings/times and separate workout-specific bodyweight resolution. |
+| 83 | Best set as alternative live reference | KEEP both Last time and Best set reference choices. |
+| 84 | How close to a record live hints | KEEP hints, trophies and PR records. |
+| 85 | Android screen orientation selector | DROP; portrait only. |
+| 86 | Alternative workout layouts | DROP List and Compact; Cards only in Lite, including retained timed-hold and Personal functionality. |
+| 87 | Home recovery tips | KEEP. |
+| 88 | Monthly challenges | KEEP. |
 | 89 | Own recorded spoken-cue lines | Keep built-in spoken cues and ordinary alert settings. |
 | 90 | Import custom alarm audio files | Keep built-in tones, per-rest/reminder settings and vibration/flash. |
 | 91 | Weight/reps +/- visibility switch | Always show steppers (required for Personal Forecast reveal); retain direct numeric input and normal actual logging. |
 
 ## Compatibility review — decisions and migration boundary
 
-Owner excludes ongoing runtime support for C01–C10 and C12–C18 (17 scenarios); C11 remains pending inspection of imported historical records. This is an approved target scope, not evidence that source data lacks every field. An existing exercise merge must be reconciled. A one-time assisted migration from Personal to Lite is agreed in principle; actual migration/deployment requires a verified plan and separate execution authorization. Keep current-version sync, reliable backups, factual history, normal unknown-data handling and security. Do not silently invent missing history metadata or delete real data.
+Owner excludes ongoing legacy runtime support for C01–C10, C12–C13 and C15–C18 (16 full scenarios); C11 remains pending inspection of historical records already in Personal. C14 partially retained as required by approved exercise merge (61), while unrelated obsolete import compatibility remains a migration concern. This is an approved target scope, not evidence that source data lacks every field. Preserve the existing exercise merge and aliases. A one-time assisted migration from Personal to Lite is agreed in principle; actual migration/deployment requires a verified plan and separate execution authorization. Keep current-version sync, reliable backups, factual history, normal unknown-data handling and security. Do not silently invent missing history metadata or delete real data.
 
 
 
@@ -145,10 +145,10 @@ Verify both profiles and intended backups using read-only schema/value inventory
 | C08 | Older warm-up boolean vs phase-tagged rows | v1.2.7 changelog; retain correct classification. |
 | C09 | Combined unilateral totals without explicit L/R rows; unequal or incomplete sides | v1.2.4 changelog, workout-model.js; never guess missing sides. |
 | C10 | Untagged dumbbell load meaning (As entered), Each/Total, historical equipment changes | Personal D01, history helpers; preserve actual per-hand meaning. |
-| C11 | History without explicit progression/routine/first-position metadata, reset or weight-origin evidence | history.js and Personal ADP/Forecast. |
+| C11 | History without explicit progression/routine/first-position metadata, reset or weight-origin evidence | PENDING; inspect existing Personal dataset, not a fresh external-app import. Preserve real sets, do not invent missing context. |
 | C12 | Missing/date-only timestamps, old rest evidence and pauses | Personal historical audit and Rest Time Tracking; unknown remains unknown. |
 | C13 | Historical special sets, RIR/RPE, failure flags, circuits, bands, alternate starts, programmes and other retired features | Approved exclusions; inspect actual records, not merely default keys. |
-| C14 | Old exercise aliases, merged IDs and imported custom exercise flags | v1.4.4 merge, useStore.js healCustomEx. |
+| C14 | Old exercise aliases, merged IDs and imported custom exercise flags | PARTIAL KEEP: preserve merge-related aliases and identity resolution required by 61; obsolete custom-import formats only as needed for one-time migration. |
 | C15 | Custom body measurements without unit, cm/in and kg/lb variants | measurements.js, v1.4.3. |
 | C16 | Old routine emoji icons | v1.2.0 changelog. |
 | C17 | Pending native widget/watch/notification logs or retired device credentials | Earlier PoC/Personal migration constraints; verify no pending factual work; preserve auth. |
