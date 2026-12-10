@@ -1540,7 +1540,6 @@ export default {
   'Your server was reached, but it refused the app’s request (CORS). If a reverse proxy such as Traefik adds CORS headers, let requests from {0} through to openGym unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.': 'আপনার সার্ভারে পৌঁছানো গেছে, কিন্তু এটি অ্যাপের অনুরোধ প্রত্যাখ্যান করেছে (CORS)। Traefik-এর মতো কোনো রিভার্স প্রক্সি CORS হেডার যোগ করলে, {0} থেকে আসা অনুরোধগুলো অপরিবর্তিতভাবে openGym-এ যেতে দিন। docs/SELF_HOSTING.md-এ “Phone app and CORS” দেখুন।',
   'Could not reach {0}. Check the address and that this phone can reach it.': '{0}-এ পৌঁছানো যায়নি। ঠিকানাটি এবং এই ফোন সেখানে পৌঁছাতে পারে কি না যাচাই করুন।',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'বিশ্রাম বা হোল্ডের শেষে অ্যালার্মের মতো বাজে, সাইলেন্ট মোডেও।',
-  // --- repeat a saved workout today (#58) ---
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'সংযোগের অবস্থা দেখান',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'বন্ধ: উপরের বারটি লুকানো থাকে। সিঙ্ক আটকে গেলে হোমে একটি বিন্দু তবুও সতর্ক করে।',

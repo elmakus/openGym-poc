@@ -1504,7 +1504,6 @@ export default {
   'Your server was reached, but it refused the app’s request (CORS). If a reverse proxy such as Traefik adds CORS headers, let requests from {0} through to openGym unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.': 'Din server nåddes, men den avvisade appens förfrågan (CORS). Om en omvänd proxy som Traefik lägger till CORS-headers, släpp igenom förfrågningar från {0} till openGym oförändrade. Se ”Phone app and CORS” i docs/SELF_HOSTING.md.',
   'Could not reach {0}. Check the address and that this phone can reach it.': 'Kunde inte nå {0}. Kontrollera adressen och att telefonen kan nå den.',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': 'Slutet på en vila eller hållning vibrerar som ett alarm, även i tyst läge.',
-  // --- repeat a saved workout today (#58) ---
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': 'Visa anslutningsstatus',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': 'Av: fältet högst upp döljs. En prick på Hem varnar ändå när synken har fastnat.',

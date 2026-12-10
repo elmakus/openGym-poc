@@ -104,7 +104,7 @@ export function deriveSessionName(names) {
   single-routine and combined paths unchanged.
 
 Every start path routes through `buildCombinedEntries`, including a single-routine start (a
-one-element list) and freestyle (an empty list → `entries: []`, no `rid`).
+one-element list). New starts require at least one existing routine; empty and unresolved lists are rejected.
 
 ---
 
@@ -164,17 +164,19 @@ there is no override, that single tap starts the combined session.
 
 ```js
 export function startFlow(routineIds) {
+  if (![].concat(routineIds ?? []).some(id => S().routines.some(r => r.id === id))) { toast(t('Build a plan first')); return }
   bwSheet({ required: true, onDone: bw => beginWorkout(routineIds, bw) })
 }
 
 export function beginWorkout(routineIds, bw) {
   const st = S()
   const { entries, routineIds: rids, routines } = buildCombinedEntries(st, routineIds)
+  if (!routines.length) { toast(t('Build a plan first')); return }
   update(s => {
     s.active = {
       id: uid(), d: todayISO(), start: Date.now(),
       routineIds: rids,
-      name: routines.length ? deriveSessionName(routines.map(r => r.name)) : t('Freestyle'),
+      name: deriveSessionName(routines.map(r => r.name)),
       bw: bw || null, cur: 0, entries,
       workoutView: st.workoutView || 'cards',
     }
@@ -191,9 +193,9 @@ export function beginWorkout(routineIds, bw) {
   `[].concat(x ?? [])`. The ~6 `startFlow` / `onStart` call sites
   (`components/TabBar.jsx:21`, `views/Home.jsx:56`, `views/Workout.jsx:44,47,52`,
   `App.jsx:143`) pass `[r.id]` for a specific routine, `effectiveRoutineIds(...)` for
-  "today's planned session", `[]` for explicit freestyle.
-- **`beginBackfill` stays single-routine** — `LogPastWorkout` UI is unchanged (one
-  `SelectRow`). It still emits the new shape: `buildCombinedEntries(st, routineId ? [routineId] : [])`,
+  "today's planned session"; empty and unknown lists cannot start a new session.
+- **`beginBackfill` stays single-routine** — `LogPastWorkout` requires an existing routine.
+  It still emits the new shape via `buildCombinedEntries`, rejecting empty or unresolved routine lists,
   `routineIds` set, no `routineId` on `active`.
 
 ---
@@ -423,7 +425,7 @@ scalar**.
     `...(current.rid ? { rid: current.rid } : {})`, the way `sg` is already preserved).
   - **`noProg` follows that `rid`**, frozen at insert. An added exercise is never
     independently `noProg`.
-  - **Routine-less freestyle session** (Quick Start, `routineIds` empty): `rid = null`,
+  - **Historical routine-less session** (saved or imported, `routineIds` empty): `rid = null`,
     `plan = null` — the explicit-null path `nextPrescription` already handles.
 - **Stated limitation.** Because `S.dayPlan[iso]` stays scalar, overriding a **scheduled
   combined date** via `DayOverride` or the Today card collapses it to the single chosen

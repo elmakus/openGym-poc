@@ -1483,7 +1483,6 @@ export default {
   'Your server was reached, but it refused the app’s request (CORS). If a reverse proxy such as Traefik adds CORS headers, let requests from {0} through to openGym unchanged. See “Phone app and CORS” in docs/SELF_HOSTING.md.': '已连接到你的服务器，但它拒绝了应用的请求（CORS）。如果 Traefik 等反向代理会添加 CORS 头，请让来自 {0} 的请求原样转发到 openGym。参见 docs/SELF_HOSTING.md 中的“Phone app and CORS”。',
   'Could not reach {0}. Check the address and that this phone can reach it.': '无法连接到 {0}。请检查地址，以及这部手机能否访问它。',
   'The end of a rest or a hold buzzes like an alarm, even in silent mode.': '休息或保持结束时会像闹钟一样振动，即使在静音模式下。',
-  // --- repeat a saved workout today (#58) ---
   // --- show connection status, and the dot when it is off (#369, #330) ---
   'Show connection status': '显示连接状态',
   'Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.': '关闭：隐藏顶部的提示栏。同步卡住时，“首页”上的小圆点仍会提醒你。',
