@@ -1,5 +1,5 @@
 /* Scoped access tokens (docs/API_TOKENS.md): a key a person makes in Settings for one program
- * (an AI client over MCP, a planner, a script) that reaches only what they ticked, never more
+ * (a planner or a script) that reaches only what they ticked, never more
  * than the profile itself may do, and nothing outside that profile.
  *
  *   createToken(db, user, { name, scopes, days })   → { token, row }  (the token is shown once)
@@ -9,12 +9,12 @@
  *                                                     or a ScopeError naming the first key it may not write
  *
  * A token is `ogt_` and 256 random bits. Only its SHA-256 is stored (`db.apiTokens[].h`), so a
- * copy of db.json holds nothing that works. Like a watch link it carries the account's session
+ * copy of db.json holds nothing that works. It carries the account's session
  * version: "sign out everywhere", a new password, a disabled or deleted account end it with every
  * session. It never stands in for a session: readSession() does not know it, so no route but the
- * token routes in server.js answers to it, and none of those is an admin, trainer or account route.
+ * token routes in server.js answers to it, and none of those is an admin or account route.
  *
- * Scopes use the categories of trainer sharing (trainers/scopes.js), each `off`, `view` or `apply`
+ * Scopes are per category, each `off`, `view` or `apply`
  * (no `suggest`: a program has nobody to ask). What a category covers in the document is
  * KEY_CATEGORY below; a key no category names is a setting, readable by any token that reads
  * anything and writable by none, and the keys in NEVER are not handed to any token at all. */
@@ -56,7 +56,7 @@ export const KEY_CATEGORY = {
 // offered), the Coach's conversation, the live workout, linked services, and the server's notes.
 // Your own sounds (`sounds`, v1.4.5) are recordings of yours like the photos.
 // Retired top-level data remains in the owner's backup/sync, not in a token's view or write scope.
-const NEVER = new Set(['sessionTargets', 'exGym', 'gymNotes', 'journalFolders', 'recoverySessions', 'activities', 'dayPhotos', 'exMedia', 'dayForm', 'avatar', 'sounds', 'active', 'coach', 'integrations', '_unstamped', '_prior', 'deleted', 'edited', 'undone']);
+const NEVER = new Set(['gymCards', 'lastGymCardId', 'sessionTargets', 'exGym', 'gymNotes', 'journalFolders', 'recoverySessions', 'activities', 'dayPhotos', 'exMedia', 'dayForm', 'avatar', 'sounds', 'active', 'coach', 'integrations', '_unstamped', '_prior', 'deleted', 'edited', 'undone']);
 const NEVER_RE = /photo|avatar|video|secret|token|password|integration/i;
 // What the server keeps itself and the token reads along with the document, never writes.
 const BOOK = new Set(['_rev', '_wid', '_wids', '_ts']);
@@ -92,26 +92,15 @@ function prune(db, now) {
 }
 
 /** A new token for `user`. Past TOKENS_MAX the profile is told no rather than losing one silently. */
-// `kind: 'calendar'` (integrations/calendar.js): a token for one calendar feed address. It is
-// listed with the others and revoked like them, but no token route takes it (tokenAuth), and the
-// feed route takes nothing else.
-export const TOKEN_KINDS = ['calendar'];
-// `evict(row)`: rows that may make room when the profile is at TOKENS_MAX, the least recently
-// used first. The connector sign-in (oauth.js) passes its own earlier connections: Claude
-// registers a new client on every fresh connection, so "remove and add the connector again" ten
-// times would otherwise end at a consent screen that cannot say yes.
-export function createToken(db, user, { name, scopes, days, kind, evict } = {}, now = Date.now()) {
+// Legacy integration tokens remain revocable, but cannot be used as ordinary API tokens.
+const retiredToken = row => !!(row.kind || row.connector || row.aexp != null);
+export function createToken(db, user, { name, scopes, days } = {}, now = Date.now()) {
   prune(db, now);
   const clean = cleanTokenScopes(scopes);
   if (grantsNothing(clean)) throw new ScopeError(400, 'nothing-granted', 'a token needs at least one thing it may see');
   // Ended by an earlier session version: dead for good, so they make room.
   db.apiTokens = db.apiTokens.filter(r => r.userId !== user.id || r.sv === (user.sv || 0));
-  const mine = () => db.apiTokens.filter(r => r.userId === user.id);
-  if (mine().length >= TOKENS_MAX && typeof evict === 'function') {
-    const old = mine().filter(evict).sort((a, b) => (a.used || a.created) - (b.used || b.created))[0];
-    if (old) db.apiTokens = db.apiTokens.filter(r => r !== old);
-  }
-  if (mine().length >= TOKENS_MAX) {
+  if (db.apiTokens.filter(r => r.userId === user.id && !retiredToken(r)).length >= TOKENS_MAX) {
     throw new ScopeError(409, 'too-many', `at most ${TOKENS_MAX} tokens per profile: revoke one first`);
   }
   const d = days == null ? DEFAULT_DAYS : Number(days);
@@ -123,7 +112,6 @@ export function createToken(db, user, { name, scopes, days, kind, evict } = {}, 
     // base64url characters say nothing useful about the other 37.
     hint: token.slice(TOKEN_PREFIX.length, TOKEN_PREFIX.length + 6),
     name: nameOf(name), scopes: clean, created: now, exp: d ? now + d * DAY : null, used: null,
-    ...(TOKEN_KINDS.includes(kind) ? { kind } : {}),
   };
   db.apiTokens.push(row);
   return { token, row };
@@ -139,21 +127,10 @@ export function findToken(db, token, ownerOf, now = Date.now()) {
   const h = sha(token);
   let hit = null;
   for (const r of db.apiTokens || []) if (r && sameHash(r.h, h)) hit = r;
-  // `aexp`: a connector's access token, which lives a day and is renewed with its refresh token
-  // (oauth.js) while the connection itself runs until `exp`.
-  if (!hit || (hit.exp && hit.exp <= now) || (hit.aexp && hit.aexp <= now)) return null;
+  if (!hit || retiredToken(hit) || (hit.exp && hit.exp <= now)) return null;
   const owner = ownerOf(hit.userId);
   if (!owner || owner.disabled || (owner.sv || 0) !== hit.sv) return null;
   return hit;
-}
-
-/** A new value for an existing token row (the connector's refresh, oauth.js): the old value stops
- *  working at once, the row (its id, scopes, end and history) stays. Returns the new value. */
-export function rotateToken(row) {
-  const token = TOKEN_PREFIX + crypto.randomBytes(32).toString('base64url');
-  row.h = sha(token);
-  row.hint = token.slice(TOKEN_PREFIX.length, TOKEN_PREFIX.length + 6);
-  return token;
 }
 
 /** Marks a token used; true when that is worth a save (at most once a minute). */
@@ -167,9 +144,7 @@ export function touchToken(row, now = Date.now()) {
  *  version (sign out everywhere, a new password) ended, are not listed. */
 export const listTokens = (db, user, now = Date.now()) => (db.apiTokens || [])
   .filter(r => r && r.userId === user.id && r.sv === (user.sv || 0) && !(r.exp && r.exp <= now))
-  .map(r => ({ id: r.id, name: r.name, hint: r.hint, scopes: { ...r.scopes }, created: r.created, exp: r.exp || null, used: r.used || null, ...(r.kind ? { kind: r.kind } : {}),
-    // Made by an assistant's connector sign-in: which assistant (claude, chatgpt, gemini, other).
-    ...(r.connector ? { connector: { assistant: r.connector.assistant || 'other', client: r.connector.name || '' } } : {}) }));
+  .map(r => ({ id: r.id, name: r.name, hint: r.hint, scopes: retiredToken(r) ? cleanTokenScopes({}) : { ...r.scopes }, created: r.created, exp: r.exp || null, used: r.used || null }));
 
 /** One token gone (`id`), or all of a profile's (no `id`). Returns the rows that went. */
 export function revokeTokens(db, userId, id = null) {

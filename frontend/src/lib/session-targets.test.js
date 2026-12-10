@@ -30,6 +30,19 @@ describe('retired session targets', () => {
     expect(entries.every(e => e.sessionTarget === undefined)).toBe(true)
     expect(S).toEqual(before)
   })
+  it('ignores retired plan features together while keeping the failure plan and source data', () => {
+    for (const intensifier of [{ type: 'cluster', size: 3, restSec: 20 }, { type: 'dropset', on: 'last', count: 1, pct: 20 }]) {
+      const r = { id: 'r1', ex: [{ id: '0025', sets: 2, reps: 8, weight: 55, prog: 'steady', bands: ['red'], intensifier, lastToFailure: true }] }
+      const S = state({ t1: target() }, { routines: [r] })
+      const before = structuredClone(S)
+      const [entry] = buildSessionEntries(S, r)
+      expect(entry.sets).toHaveLength(2)
+      expect(entry.sets.every(s => s.w === 55 && s.r === 8 && !s.bands && !s.drops && !s.clusters)).toBe(true)
+      expect(entry.sets[1].failure).toBe(true)
+      expect(entry.sessionTarget).toBeUndefined()
+      expect(S).toEqual(before)
+    }
+  })
   it('does not stamp a legacy live marker on completed workouts', () => {
     const entries = [{ id: '0025', sessionTarget: { id: 't1' }, sets: [{ w: 60, r: 8, done: true }] }]
     const w = buildCompletedWorkout({ id: 'w1', d: DAY, start: 1, entries }, { end: 2 })

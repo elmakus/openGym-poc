@@ -121,7 +121,7 @@ test('scopedState: own sounds never, body facts only with body weight or measure
 });
 
 test('retired data is preserved but outside every token read or write scope', () => {
-  const keys = ['sessionTargets', 'exGym', 'gymNotes', 'journalFolders', 'recoverySessions', 'activities'];
+  const keys = ['gymCards', 'lastGymCardId', 'sessionTargets', 'exGym', 'gymNotes', 'journalFolders', 'recoverySessions', 'activities'];
   const S = { ...doc(), ...Object.fromEntries(keys.map(k => [k, { legacy: true }])) };
   const scopes = { workouts: 'apply', plans: 'apply', bodyweight: 'apply', measurements: 'apply', notes: 'view' };
   const before = structuredClone(S);
@@ -168,30 +168,21 @@ test('mergeScoped: writes what it may, ignores what it read back unchanged, refu
   assert.equal('constructor' in scopedState({ constructor: 1, workouts: [] }, scopes), true, 'an own key named constructor is a setting');
 });
 
-test('at the limit an evictable token makes room (the least recently used), others never', async () => {
-  const { createToken, TOKENS_MAX } = await import('../tokens.js');
-  const db = { apiTokens: [] };
-  const user = { id: 'u1', sv: 0 };
-  for (let i = 0; i < TOKENS_MAX; i++) {
-    const { row } = createToken(db, user, { name: 'n' + i, scopes: { workouts: 'view' } }, 1000 + i);
-    if (i < 3) { row.connector = { assistant: 'claude' }; row.used = 5000 - i; }
-  }
-  assert.throws(() => createToken(db, user, { name: 'x', scopes: { workouts: 'view' } }, 9000), /at most/);
-  createToken(db, user, { name: 'x', scopes: { workouts: 'view' }, evict: r => !!r.connector }, 9000);
-  assert.equal(db.apiTokens.length, TOKENS_MAX);
-  assert.ok(!db.apiTokens.some(r => r.name === 'n2'), 'the connector used longest ago went');
-});
-
-test('a connector access token past aexp is not found; rotateToken changes the value on the same row', async () => {
-  const { createToken, findToken, rotateToken } = await import('../tokens.js');
-  const db = { apiTokens: [] };
-  const user = { id: 'u1', sv: 0 };
-  const { token, row } = createToken(db, user, { name: 'c', scopes: { workouts: 'view' } }, 1000);
-  row.aexp = 5000;
-  assert.equal(findToken(db, token, () => user, 4000), row);
-  assert.equal(findToken(db, token, () => user, 6000), null);
-  row.aexp = null;
-  const next = rotateToken(row);
-  assert.equal(findToken(db, token, () => user, 6000), null);
-  assert.equal(findToken(db, next, () => user, 6000), row);
+test('retired integration tokens stay revocable but never authenticate or consume ordinary token slots', () => {
+  const db = {};
+  const u = user();
+  const old = [{ kind: 'calendar' }, { connector: { assistant: 'claude' } }, { aexp: 5000 }].map(fields => {
+    const made = createToken(db, u, { scopes: { workouts: 'view' } }, 1000);
+    Object.assign(made.row, fields);
+    return made;
+  });
+  const before = structuredClone(db.apiTokens);
+  for (const { token } of old) assert.equal(findToken(db, token, () => u, 2000), null);
+  assert.equal(listTokens(db, u, 2000).length, old.length);
+  assert.ok(listTokens(db, u, 2000).every(r => Object.values(r.scopes).every(v => v === 'off')));
+  for (let i = 0; i < TOKENS_MAX; i++) createToken(db, u, { scopes: { workouts: 'view' } }, 2000);
+  assert.deepEqual(db.apiTokens.slice(0, old.length), before);
+  assert.throws(() => createToken(db, u, { scopes: { workouts: 'view' } }, 2000), e => e.code === 'too-many');
+  assert.equal(revokeTokens(db, u.id, old[0].row.id).length, 1);
+  assert.equal(db.apiTokens.length, TOKENS_MAX + old.length - 1);
 });

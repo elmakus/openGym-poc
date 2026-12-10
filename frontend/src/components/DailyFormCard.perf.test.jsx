@@ -25,6 +25,13 @@ describe('Health Connect vitals', () => {
     expect(host.querySelectorAll('.dfc-vital')).toHaveLength(4)
     expect(host.textContent).not.toContain('Check in before workouts?')
   })
+  it('labels SDNN without mistaking it for RMSSD and formats sleep duration', async () => {
+    mocks.health.vitals.hrvKind = 'sdnn'
+    await act(async () => root.render(<DailyFormCard />))
+    expect(host.textContent).toContain('7 h 30 min')
+    expect(host.textContent).toContain('HRV (SDNN)')
+    expect(host.textContent).not.toContain('HRV (RMSSD)')
+  })
   it('hides when reading is disabled and updates on a local permission change', async () => {
     mocks.health.readVitals = false
     await act(async () => root.render(<DailyFormCard />))

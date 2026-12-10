@@ -22,7 +22,7 @@ Each category is **Off**, **See** or **Change directly**:
 
 Settings such as units, the week start and progression defaults ride along with any token that
 sees anything (they are needed to read the rest the way the app does) and are never writable.
-Never in any token's read: progress photos, the profile picture, the
+Never in any token's read: progress photos, the profile picture, gym check-in card values, retired feature data, the
 workout in progress, linked services and the server's sync bookkeeping. Workouts may name a photo
 or video by its hash; the file itself needs a signed-in session.
 
@@ -60,6 +60,7 @@ changes `queue` or `routines`, and PUTs it back with the revision it read.
 
 Revoked in Settings, expired, **Sign out everywhere**, a new password or an admin reset (the
 session version moves), a disabled account, a deleted account. Each counts from the next request.
+Legacy calendar or connector tokens are inactive; they remain listed with no scopes until revoked.
 
 ## Server settings
 
