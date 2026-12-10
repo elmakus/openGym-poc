@@ -979,5 +979,3 @@ table.cfg td:first-child { white-space: nowrap; width: 1%; padding-right: 26px; 
   /* Where the drawer is the only way in, keep the chip row that points into the page. */
   .toc { display: flex; }
 }
-
-/* App Store launch bar above the nav, and the badge under the hero buttons. */

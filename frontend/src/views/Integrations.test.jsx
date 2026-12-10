@@ -90,8 +90,9 @@ describe('the cards', () => {
     expect(chips).toEqual(['COROS', 'Polar', 'Fitbit', 'Samsung Health', 'Oura', 'Withings', 'Renpho'])
     act(() => host.querySelector('.intg-chip').click())
     await showSheet()
-    expect(sheetHost.textContent).toContain('No extra connection needed: they write to Health Connect, and openGym reads from there.')
-    expect(sheetHost.textContent).toContain('Install the openGym app on your phone to use this.')
+    expect(sheetHost.textContent).not.toContain('No extra connection needed:')
+    expect(host.textContent).not.toContain('No extra connection needed:')
+    expect(sheetHost.textContent).toContain('Not available on this device')
     // Screen readers hear the name and the state in one go.
     expect(card('health-connect').querySelector('.intg-open').getAttribute('aria-label')).toBe('Health Connect, Not available on this device')
   })
@@ -112,6 +113,12 @@ describe('the cards', () => {
     await showSheet()
     expect(sheetHost.textContent).toContain('Finished workouts and weigh-ins go to Health Connect.')
     expect(sheetHost.textContent).toContain('Last sync')
+    expect(host.textContent).toContain('No extra connection needed: they write to Health Connect, and openGym reads from there.')
+    act(() => host.querySelector('.intg-chip').click())
+    await showSheet()
+    expect(sheetHost.textContent).toContain('Health Connect')
+    expect(sheetHost.textContent).not.toContain('they write')
+    expect(sheetBtn('Set up Health Connect')).toBeTruthy()
   })
 
   it('on Android, connected Health Connect offers Disconnect, which asks what happens to what it wrote', async () => {

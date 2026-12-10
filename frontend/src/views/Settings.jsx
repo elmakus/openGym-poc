@@ -528,7 +528,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     modules: () => <ModulesPage />,
     integrations: () => <IntegrationsPage android={android} />,
     // The phone's health store (#200, #544): its switches, moved here from Data & backup in 1.4.4.
-    'health-connect': () => <HealthPage key="health-connect" S={S} toast={toast} android />,
+    'health-connect': () => <HealthPage key="health-connect" S={S} toast={toast} android={android} />,
     gym: () => <GymReminderPage />,
     'gym-find': () => <GymFindPage />,
     'gym-edit': () => <GymEditPage />,
@@ -898,7 +898,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {/* Sex and year of birth, read only by the strength levels (lib/strength-level.js). */}
         {on('strength') && <Row icon="person" iconTint="var(--teal)" title={t('About you')} subtitle={t('For your strength levels')} accessory="chevron" onClick={aboutYouSheet} />}
         {/* #859: a day can hold several weigh-ins. Which one is the day's number for the chart, the
-            trend, the goal line, widgets and Wrapped (lib/weigh-ins.js). Morning is the
+            trend, the goal line and Wrapped (lib/weigh-ins.js). Morning is the
             default: it is the weight worth comparing from one day to the next. */}
         {on('body') && <SelectRow icon="scale" iconTint="var(--teal)" title={t('Daily weigh-in value')}
           value={dailyModeOf(S)} onChange={v => update(s => { s.bwDaily = v; settleAll(s, v) })}
@@ -1058,7 +1058,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           subtitle={autoBackupSubtitle(android && S.autoBackup ? backupDir : null, 14)}>
           <Switch checked={!!S.autoBackup} onChange={v => update(s => { s.autoBackup = v })} />
         </Row>}
-        {/* Android only: the system folder picker (#161). iOS shows Documents in Files already. */}
+        {/* Android system folder picker (#161). */}
         {MOBILE && android && S.autoBackup && <BackupFolderRow />}
       </Section>
       {/* Health Connect lives in Integrations; keep the link here. */}
@@ -1085,8 +1085,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     about: () => <>
       {/* Updates. On Android the row is always there: it checks on demand and installs when a
           release is newer (checksum verified, see onUpdateRowClick). On the web the app updates
-          with its server, so the row points at the APK for the phone instead. iOS and the Google
-          Play build are updated by their store. */}
+          with its server, so the row points at the APK for the phone instead. The Google
+          Play build is updated by its store. */}
       <Section footer={MOBILE ? (selfUpdate ? t('Releases are checked on GitHub. The download is verified against its checksum before the installer opens.') : fdroid ? t('F-Droid installs the updates for this build.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
         {/* The sideloaded APK comes in three kinds that differ only in the animations built in
             (lib/apk-variant.js): which one this is, so nobody has to guess from the file size. */}
@@ -1807,7 +1807,7 @@ function HealthPage({ S, toast, android }) {
   if (!MOBILE) return <Section><Row icon="info" iconTint="var(--grey)" title={t('This lives in the openGym phone app.')} /></Section>
   return <>
     <HealthConnectCard S={S} toast={toast} android={android} page />
-    <p className="sect-f">{t('Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.')}</p>
+    {android && <p className="sect-f">{t('Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.')}</p>}
   </>
 }
 

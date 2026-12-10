@@ -283,14 +283,14 @@ export async function shareExportBlob(blob, filename) {
 // Hand a self-contained HTML document (lib/plan-share.js planPrintHTML) to the OS print flow.
 // Android PrintManager renders the PDF or prints it. The native Print plugin is registered
 // by MainActivity; web callers do not enter this path. The paper size is a4 or letter.
-export async function printHtml(html, name, { paper = 'a4', footer } = {}) {
+export async function printHtml(html, name, { paper = 'a4' } = {}) {
   const { registerPlugin } = await import('@capacitor/core')
   const Print = registerPlugin('Print')
-  await Print.printHtml({ html, name, paper, ...(footer ? { footer } : {}) })
+  await Print.printHtml({ html, name, paper })
 }
 
 // "Auto-backup on changes" (Settings): a dated snapshot dropped into Documents/openGym/ —
-// visible in Files (iOS) / a file manager (Android), unlike the private mirror nativeSave keeps
+// visible in an Android file manager, unlike the private mirror nativeSave keeps
 // — so whatever the user points at that folder (a sync app, a manual copy) always has something
 // recent. One file per day; later triggers the same day just overwrite it.
 //

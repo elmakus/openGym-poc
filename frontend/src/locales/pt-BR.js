@@ -1550,7 +1550,6 @@ export const PT_BR_OVERRIDES = {
   "No extra connection needed: they write to {0}, and openGym reads from there.": "Não precisa de outra conexão: eles escrevem no {0} e o openGym lê de lá.",
   "{0} has no direct line to openGym, and it does not need one.": "{0} não tem conexão direta com o openGym, e nem precisa.",
   "Workouts logged in openGym go to the health store, not back into {0} itself.": "Os treinos registrados no openGym vão para o armazenamento de saúde, não de volta para o {0}.",
-  "Install the openGym app on your phone to use this.": "Instale o app openGym no celular para usar isso.",
   "openGym can no longer reach it.": "O openGym não consegue mais acessar.",
   "This lives in the openGym phone app.": "Isso fica no app openGym do celular.",
   "Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.": "Seu relógio ou balança também escreve aqui? COROS, Fitbit, Withings, Oura e companhia chegam ao openGym assim.",

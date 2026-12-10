@@ -2039,7 +2039,6 @@ export default {
 
   'Weight': 'Vikt',
   'Not allowed': 'Inte tillåtet',
-  'Apple Health': 'Apple Hälsa',
   'Log set': 'Logga set',
   'Exercise animation': 'Övningsanimation',
   'Heart rate': 'Puls',
@@ -2530,7 +2529,6 @@ export default {
   "What it does not do": "Vad den inte gör",
   "Workouts logged in openGym go to the health store, not back into {0} itself.": "Pass som loggas i openGym hamnar i hälsolagret, inte tillbaka i {0}.",
   "Set up {0}": "Ställ in {0}",
-  "Install the openGym app on your phone to use this.": "Installera openGym-appen på mobilen för att använda det här.",
   "What it does": "Vad den gör",
   "Last sync": "Senaste synk",
   "Not yet": "Inte än",

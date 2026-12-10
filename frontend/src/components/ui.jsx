@@ -36,7 +36,7 @@ export const numWidthCh = s => Math.max(1, [...s].reduce((n, c) => n + (c === '.
 export function NumberField({ value, onChange, decimal = true, nullable = false, fit = false, step, className = '', ...rest }) {
   const [draft, setDraft] = useState(null)
   const committed = useRef(null)
-  // Focus selects the number so typing replaces it. In WebKit (Safari, the iOS app) the release
+  // Focus selects the number so typing replaces it. In WebKit (Safari) the release
   // of the tap that focused the field then moves the caret to the finger and drops that
   // selection: 65 typed over 62.5 read 6265.5. The first mouseup after focus keeps its default
   // off; a later tap on the focused field still places the caret to edit one digit.

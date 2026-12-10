@@ -169,12 +169,11 @@ export function paperFor(locale) {
   return region && LETTER.has(region) ? 'letter' : 'a4'
 }
 
-/** What the phone's print sheet needs besides the page: the paper it starts on and the footer
- * the page asks for (lib/mobile.js printHtml). */
+/** The paper the Android print sheet starts on (lib/mobile.js printHtml). */
 export function printOptions() {
   let locale = ''
   try { locale = navigator.language || '' } catch (e) { /* */ }
-  return { paper: paperFor(locale), footer: { left: 'opengym.ch', page: t('Page {0} of {1}') } }
+  return { paper: paperFor(locale) }
 }
 
 // The web: a hidden iframe and the browser's own print dialog (→ Save as PDF), so we never

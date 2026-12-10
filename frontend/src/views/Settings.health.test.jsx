@@ -89,7 +89,7 @@ afterEach(() => {
 
 const mount = async () => {
   // Since 1.4.4 the card is a page of its own under Integrations, one per platform.
-  await act(async () => { root.render(<Settings page={mocks.android ? 'health-connect' : 'apple-health'} />) })
+  await act(async () => { root.render(<Settings key={String(mocks.MOBILE) + String(mocks.android) + mocks.status.status} page="health-connect" />) })
   await act(async () => { await Promise.resolve(); await Promise.resolve() })
 }
 const row = text => [...host.querySelectorAll('.lrow')].find(r => r.textContent.includes(text))

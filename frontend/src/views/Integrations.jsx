@@ -149,7 +149,7 @@ async function offAll(removeWritten, toast) {
 /* ---------------- "works with" ---------------- */
 
 function WorksWith({ platform, nav }) {
-  return <Section title={t('Works with')} footer={t('No extra connection needed: they write to {0}, and openGym reads from there.', 'Health Connect')}>
+  return <Section title={t('Works with')} footer={platform === 'android' ? t('No extra connection needed: they write to {0}, and openGym reads from there.', 'Health Connect') : null}>
     <div className="intg-chips">
       {WORKS_WITH.map(w => <button key={w.name} className="btn xs intg-chip" onClick={() => worksWithSheet(w, platform, nav)}>
         <Icon name={w.glyph} /><span translate="no">{w.name}</span>
@@ -168,17 +168,19 @@ function worksWithSheet(w, platform, nav) {
   const store = platform === 'android' ? 'health-connect' : null
   sheet(close => <>
     <SheetHead icon={w.glyph} title={w.name} />
-    <p className="intg-lead">{t('{0} has no direct line to openGym, and it does not need one.', w.name)}</p>
+    {store && <p className="intg-lead">{t('{0} has no direct line to openGym, and it does not need one.', w.name)}</p>}
     {/* Three facts, not three settings: plain rows, no tinted tile on each (Integrations pass, I6). */}
     <Section className="intg-facts">
       <Row title={t('How it gets here')}
-        subtitle={t('No extra connection needed: they write to {0}, and openGym reads from there.', 'Health Connect')} />
-      <Row title={t('What openGym reads')} subtitle={t(READS[w.reads])} />
-      <Row title={t('What it does not do')} subtitle={t('Workouts logged in openGym go to the health store, not back into {0} itself.', w.name)} />
+        subtitle={store ? t('Health Connect') : t('Not available on this device')} />
+      {store && <>
+        <Row title={t('What openGym reads')} subtitle={t(READS[w.reads])} />
+        <Row title={t('What it does not do')} subtitle={t('Workouts logged in openGym go to the health store, not back into {0} itself.', w.name)} />
+      </>}
     </Section>
     {store
       ? <Button variant="primary" onClick={() => { close(); nav('/settings/' + store) }}>{t('Set up {0}', CARD[store].name)}</Button>
-      : <p className="intg-note">{t('Install the openGym app on your phone to use this.')}</p>}
+      : null}
   </>)
 }
 
