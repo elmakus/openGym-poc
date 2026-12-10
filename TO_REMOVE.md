@@ -4,7 +4,7 @@ Status: Owner-approved feature exclusions, pending implementation and verificati
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–60; KEEP 21–22, 26, 47–50. Count: 53 DROP selections, 7 KEEP. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–73; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71. Count: 60 DROP selections, 13 KEEP. Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -80,7 +80,9 @@ The owner confirmed all ten as DROP on 2026-12-10. The rationales and retained b
 | 59 | Manual Last set to failure flag outside progression policies that require it | No dedicated effort logging; preserve Greyskull's necessary last-set behavior and actual historic flags. |
 | 60 | Per-set rest-time overrides tied to special set prescriptions | Keep normal per-exercise rest, warmup/side/superset/transition rest and live timer adjustment; remove only unnecessary planned per-row overrides not used by retained modes. |
 
-## Additional feature candidates — pending owner decision
+## Approved decisions (61–73)
+
+DROP 61, 65–67, 70, 72–73; KEEP 62–64, 68–69, 71. The one existing exercise merge must be reconciled during the one-time migration; no runtime merge authoring required. Retain automatic substitutes, custom warm-ups, automatic timed holds, relative-bodyweight charts, lifetime tonnage and app icon choice.
 
 | ID | Candidate | Source release / rationale |
 |---:|---|---|
@@ -98,9 +100,38 @@ The owner confirmed all ten as DROP on 2026-12-10. The rationales and retained b
 | 72 | Custom Android backup folder picker | v1.3.10 #161; retain reliable supported backup/export and restore. |
 | 73 | Imperial length units (inches) | v1.4.3/1.4.5; retain cm, kg, percentages and unitless measurements. |
 
-## Compatibility review — pending data contract
+## Additional feature candidates (74–91) — pending owner decision
 
-Verify both profiles and intended backups using read-only schema/value inventory before removing legacy branches. User-facing feature absence does not prove old fields are absent. Separate old-client protocols, historical-record readers and current-version sync. Prefer a bounded one-time verified conversion if needed, rather than indefinite dual-format runtime logic.
+These are separate proposals, not approval to alter previously retained functions.
+
+| ID | Candidate | Scope / reason |
+|---:|---|---|
+| 74 | Triple progression | Adds working sets as reps advance; distinct from double progression and automatic deload. Removing it may simplify fixed ordinary set structure. |
+| 75 | Greyskull LP | Special AMRAP final set, double jumps and one-failure reset. Remove only if unused; retain normal linear/double and time progression. |
+| 76 | Externally supplied floating training queues | queue.js distinguishes API/planner queues from native rotationId; retain Fixed Week and Rotation, their scheduling and reminders. |
+| 77 | Multiple equipment profiles | Extend approved single-gym/no switching scope to one equipment inventory per user. Keep actual equipment, filters, weights, bar/stack settings and gym reminder location. |
+| 78 | Runtime Modules presets and feature switches | Retained modules always available, no Training/Body/Everything presets; preserve independent ordinary preferences and per-profile data. |
+| 79 | Weight decimals selector | Use sufficient precise display (up to two decimals or exact required precision), no loss of legal fractional kg loads; no forced rounding of data. |
+| 80 | Count warm-ups in volume switch | Always exclude warm-ups from work volume; keep all approved warm-up modes and actual warm-up rows. |
+| 81 | Count bodyweight in bodyweight-lift volume switch | Select one permanent rule (include effective bodyweight or exclude; owner decision required). Do not change ADP/Forecast/Strength trends load semantics. |
+| 82 | Daily weigh-in aggregation selector | Choose one fixed rule (first/average/last; owner decision required), keep every real measurement and time. |
+| 83 | Best set as alternative live reference | Keep Last time display and compatible matching; keep PR history and charts. |
+| 84 | How close to a record live hints | Remove near-record/e1RM prompt only; preserve retained record trophies and PR records. |
+| 85 | Android screen orientation selector | Choose portrait or follow system, no dedicated app-specific landscape override; preserve normal usable layout. |
+| 86 | Alternative workout layouts | Only if both profiles agree to a single layout; prior Personal Cards/List/Compact support is not silently overridden. |
+| 87 | Home recovery tips | Remove rotating Home hint only; keep muscle recovery/fatigue stats. |
+| 88 | Monthly challenges | Remove generated monthly goals only; keep streaks, levels, badges and recaps already retained. |
+| 89 | Own recorded spoken-cue lines | Keep built-in spoken cues and ordinary alert settings. |
+| 90 | Import custom alarm audio files | Keep built-in tones, per-rest/reminder settings and vibration/flash. |
+| 91 | Weight/reps +/- visibility switch | Always show steppers (required for Personal Forecast reveal); retain direct numeric input and normal actual logging. |
+
+## Compatibility review — decisions and migration boundary
+
+Owner excludes ongoing runtime support for C01–C10 and C12–C18 (17 scenarios); C11 remains pending inspection of imported historical records. This is an approved target scope, not evidence that source data lacks every field. An existing exercise merge must be reconciled. A one-time assisted migration from Personal to Lite is agreed in principle; actual migration/deployment requires a verified plan and separate execution authorization. Keep current-version sync, reliable backups, factual history, normal unknown-data handling and security. Do not silently invent missing history metadata or delete real data.
+
+
+
+Verify both profiles and intended backups using read-only schema/value inventory before removing legacy branches. Record C11 results before designing the history contract. User-facing feature absence does not prove old fields are absent. Separate old-client protocols, historical-record readers and current-version sync. Prefer a bounded one-time verified conversion if needed, rather than indefinite dual-format runtime logic.
 
 | ID | Legacy scenario | Evidence or source |
 |---|---|---|
@@ -132,5 +163,5 @@ Use upstream v1.4.5 CHANGELOG.md (v1.0.0–v1.4.5) as a feature index; resolve i
 - Do not repeat earlier approved v1.4.5 DROP entries. Check each item against the final accepted exact tree; mark already absent, pending or retained shared compatibility explicitly.
 - Preserve normal Android training, valid actual records, kg meaning, both profile isolation and authorized access, ordinary warmups/supersets, timed exercises, normal rest timers, equipment inventory, manual actual weight/reps, Undo and supported factual corrections. Keep ordinary progression engines, automatic deload and its necessary exclusion state, and previously approved retained modules.
 - Form videos are distinct from private exercise demonstration media. Removing plan-file sharing or external imports does not remove normal full backup/restore. Removing standalone/guest mode does not remove temporary offline recovery of connected sessions.
-- Preserve genuine new-workout defaults and core security/sync. Do not remove historical readers, saved facts or generic helpers merely because they mention a retired feature.
+- Preserve genuine new-workout defaults and core security/sync. Retire legacy readers after verified one-time migration or explicit unsupported-input rejection; preserve factual records and generic helpers required by retained features.
 - This is a decision backlog, not an implemented feature list. Resolve exact overlaps, dependencies, safe forward upgrade and regression criteria before changes. No production release or deployment authorized here.
