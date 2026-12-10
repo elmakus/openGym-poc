@@ -6,12 +6,9 @@
 // data directory, never in S, so it does not sync to a server, ride in a backup, or switch on a
 // second phone. Off until the user turns it on; nothing is asked of Health Connect before that.
 //
-// The iPhone app does the same with Apple Health (AppleHealthPlugin.swift): the same calls, the
-// same records, the same file. There it also asks to read the heart rate and body weight.
-//
 // Since v1.4.3 it can also read two things back (#544, #127), each behind a switch of its own and
 // off by default: the heart rate during a finished workout (for any watch that saves to the hub,
-// not just the Apple Watch), and weigh-ins other apps saved there. Only while the app is open, only
+// including historical health records), and weigh-ins other apps saved there. Only while the app is open, only
 // the workouts of the last day and the weigh-ins since the last read (30 days the first time), so
 // no background or history permission is asked for. What it decides is in lib/health-read.js.
 //
@@ -32,9 +29,9 @@ const OFF = { on: false, written: {}, at: 0, error: null, readHr: false, readWei
 let pluginP = null
 const plugin = () => pluginP || (pluginP = (async () => {
   const platform = await nativePlatform()
-  if (!platform) return null
+  if (platform !== 'android') return null
   const { registerPlugin } = await import('@capacitor/core')
-  return { HC: registerPlugin(platform === 'ios' ? 'AppleHealth' : 'HealthConnect'), platform }
+  return { HC: registerPlugin('HealthConnect'), platform }
 })().catch(() => null))
 
 // The file's content, read once and then kept here: a save while it is off (the usual case) must
@@ -129,15 +126,8 @@ async function syncOnce(S, h) {
       const kept = Object.fromEntries(Object.entries(h.written).filter(([id]) => !plan.written[id]))
       out.written = { ...kept, ...plan.written }
     }
-    let written = plan.written
-    if (plan.remove.sessions.length || plan.remove.weights.length) {
-      // Apple Health answers what it could not take out (`left`: one the watch saved that the
-      // phone may not delete): kept as written, so the next sync tries again.
-      const res = await p.HC.remove(plan.remove)
-      const left = Array.isArray(res?.left) ? res.left : []
-      if (left.length) written = { ...written, ...Object.fromEntries(left.filter(id => h.written[id]).map(id => [id, h.written[id]])) }
-    }
-    out = { ...out, written, at: Date.now(), error: null }
+    if (plan.remove.sessions.length || plan.remove.weights.length) await p.HC.remove(plan.remove)
+    out = { ...out, written: plan.written, at: Date.now(), error: null }
   } catch (e) {
     out.error = e?.code === 'permission' ? 'permission' : e?.code === 'unavailable' ? 'unavailable' : 'failed'
   }
@@ -227,8 +217,6 @@ export const WEIGHT_HISTORY_MS = 365 * 24 * 3600e3
 const WEIGHT_MARGIN_MS = 2 * 24 * 3600e3
 const SEEN_KEEP_MS = 60 * 24 * 3600e3
 
-const srcOf = platform => (platform === 'ios' ? 'ah' : 'hc')
-
 // The store's update, given at launch (initHealthSync): a read result goes into the log the way any
 // other change does, so it is saved, stamped and synced.
 let applyRef = null
@@ -245,12 +233,10 @@ export async function enableRead(kind, getState, { apply = null } = {}) {
   const st = await p.HC.status().catch(() => ({ status: 'unsupported' }))
   if (st.status !== 'available') return { ok: false, reason: st.status }
   const perm = kind === 'hr' ? 'heartRate' : 'weight'
-  // The history permission only where Health Connect has it (status says so); Apple Health has none.
-  const history = kind === 'weight' && p.platform !== 'ios' && st.history === true
+  // Request history only where Health Connect offers it.
+  const history = kind === 'weight' && st.history === true
   const res = await p.HC.requestPermissions({ read: history ? [perm, 'history'] : [perm], write: [] }).catch(() => null)
-  // Apple Health never says whether reading was allowed (that it was refused is itself private):
-  // `read` is then missing, and a refusal just reads nothing.
-  const ok = res && (res.read ? res.read[perm] !== false : true)
+  const ok = res?.read?.[perm] === true
   if (!ok) return { ok: false, reason: 'denied' }
   const h = await loadHealth()
   const out = { ...h, [kind === 'hr' ? 'readHr' : 'readWeight']: true, readError: null }
@@ -289,7 +275,7 @@ export function readHealth(getState, { force = false, now = Date.now(), apply = 
 async function readOnce(getState, force, now, applyFn) {
   const p = await plugin()
   if (!p) return cached
-  const src = srcOf(p.platform)
+  const src = 'hc'
   const every = force ? RESUME_EVERY_MS : READ_EVERY_MS
   let h = { ...(await loadHealth()) }
   let error = null

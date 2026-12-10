@@ -79,9 +79,9 @@ describe('the cards', () => {
   it('a guest in a browser: the health stores live in the phone app, without outgoing integrations', async () => {
     await mount()
     expect([...host.querySelectorAll('.sect-t')].map(e => e.textContent)).toEqual(['Health & devices', 'Works with', 'Training apps'])
-    expect(pill('apple-health')).toBe('Not available on this device')
+    expect(card('apple-health')).toBeNull()
     expect(pill('health-connect')).toBe('Not available on this device')
-    expect(action('apple-health')).toBeNull()
+    expect(action('health-connect')).toBeNull()
     expect(card('webhook')).toBeNull()
     expect(card('coach')).toBeNull()
     expect(card('mcp')).toBeNull()
@@ -90,10 +90,11 @@ describe('the cards', () => {
     expect(chips).toEqual(['COROS', 'Polar', 'Fitbit', 'Samsung Health', 'Oura', 'Withings', 'Renpho'])
     act(() => host.querySelector('.intg-chip').click())
     await showSheet()
-    expect(sheetHost.textContent).toContain('COROS saves to Apple Health on iPhone or Health Connect on Android.')
-    expect(sheetHost.textContent).toContain('Install the openGym app on your phone to use this.')
+    expect(sheetHost.textContent).not.toContain('No extra connection needed:')
+    expect(host.textContent).not.toContain('No extra connection needed:')
+    expect(sheetHost.textContent).toContain('Not available on this device')
     // Screen readers hear the name and the state in one go.
-    expect(card('apple-health').querySelector('.intg-open').getAttribute('aria-label')).toBe('Apple Health, Not available on this device')
+    expect(card('health-connect').querySelector('.intg-open').getAttribute('aria-label')).toBe('Health Connect, Not available on this device')
   })
 
   it('on Android: Health Connect only, off until set up on its page; imports open their sheets', async () => {
@@ -112,18 +113,24 @@ describe('the cards', () => {
     await showSheet()
     expect(sheetHost.textContent).toContain('Finished workouts and weigh-ins go to Health Connect.')
     expect(sheetHost.textContent).toContain('Last sync')
+    expect(host.textContent).toContain('No extra connection needed: they write to Health Connect, and openGym reads from there.')
+    act(() => host.querySelector('.intg-chip').click())
+    await showSheet()
+    expect(sheetHost.textContent).toContain('Health Connect')
+    expect(sheetHost.textContent).not.toContain('they write')
+    expect(sheetBtn('Set up Health Connect')).toBeTruthy()
   })
 
-  it('on iPhone, connected Apple Health offers Disconnect, which asks what happens to what it wrote', async () => {
+  it('on Android, connected Health Connect offers Disconnect, which asks what happens to what it wrote', async () => {
     mocks.MOBILE = true
-    mocks.health = { status: 'available', platform: 'ios', on: true, at: Date.now() - 60000 }
-    await mount({ ios: true })
-    expect(card('health-connect')).toBeNull()
-    expect(pill('apple-health')).toBe('Connected')
-    act(() => card('apple-health').querySelector('.intg-open').click())
+    mocks.health = { status: 'available', platform: 'android', on: true, at: Date.now() - 60000 }
+    await mount({ android: true })
+    expect(card('apple-health')).toBeNull()
+    expect(pill('health-connect')).toBe('Connected')
+    act(() => card('health-connect').querySelector('.intg-open').click())
     await showSheet()
     act(() => sheetBtn('Disconnect').click())
-    expect(mocks.menu.title).toBe('Disconnect Apple Health?')
+    expect(mocks.menu.title).toBe('Disconnect Health Connect?')
     expect(mocks.menu.items.map(i => i.label)).toEqual(['Stop, keep what it wrote', 'Stop and remove what it wrote'])
   })
 
@@ -154,7 +161,7 @@ describe('the Settings search', () => {
     expect(searchSettings('garmin', ctx, tr)).toEqual([])
     expect(searchSettings('webhook', { user: { id: 'u', admin: true }, mobile: false, integrations: ['webhook'] }, tr)).toEqual([])
     // On a phone the health store is its own page, found under Integrations.
-    const phone = searchSettings('healthkit', { mobile: true, ios: true }, tr)
-    expect(phone[0]).toMatchObject({ page: 'apple-health', trail: 'Settings' })
+    const phone = searchSettings('health connect', { mobile: true, android: true }, tr)
+    expect(phone[0]).toMatchObject({ page: 'health-connect', trail: 'Settings' })
   })
 })

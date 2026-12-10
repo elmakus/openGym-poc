@@ -2,7 +2,7 @@
 //
 // There is no backend: nothing to sign in to, everything lives on the phone. Unlike guest
 // mode in a browser, this is the user's only copy of their training log, so it can't depend
-// on WebView localStorage alone (iOS evicts that under storage pressure). Every persist()
+// on WebView localStorage alone. Every persist()
 // therefore also lands in a JSON file in the app's private data directory, and boot()
 // restores from it. The workout reminder uses native local notifications scheduled per future
 // calendar date — no server involved, unlike Web Push in the self-hosted version.
@@ -19,8 +19,7 @@ import { stateJson } from './state-json.js'
 export const MOBILE = import.meta.env.VITE_MOBILE === '1'
 
 // Some features only make sense on Android. The in-app updater downloads an .apk and hands it
-// to the system package installer — there is no equivalent on iOS (App Store only) or on the
-// web build. On anything but a native Android shell this must stay off.
+// to the system package installer. On anything but a native Android shell this must stay off.
 //
 // @capacitor/core is imported dynamically (like every other Capacitor dependency here) so it
 // never lands in the web bundle. Capacitor.getPlatform() returns 'android' | 'ios' | 'web'.
@@ -34,17 +33,9 @@ export async function isAndroid() {
   }
 }
 
-// 'android' or 'ios' inside the phone app, null anywhere else: for what both native shells do,
-// each its own way (the rest alert: RestAlertPlugin.java and RestAlertPlugin.swift).
+// The retained native platform, or null outside the Android app.
 export async function nativePlatform() {
-  if (!MOBILE) return null
-  try {
-    const { Capacitor } = await import('@capacitor/core')
-    const p = Capacitor.getPlatform()
-    return p === 'android' || p === 'ios' ? p : null
-  } catch (e) {
-    return null
-  }
+  return (await isAndroid()) ? 'android' : null
 }
 
 const FILE = 'opengym-state.json'
@@ -105,45 +96,19 @@ export async function writeJsonFile(name, data) {
   } catch (e) { /* not a Capacitor build, or the write failed — the caller's in-memory copy stands */ }
 }
 
-// Where the pairing lives. It holds the session token, so on iOS it stays out of iCloud and
-// computer backups: Library/NoCloud (Directory.LibraryNoCloud) is excluded from them, where
-// Documents (Directory.Data on iOS) is not. Android keeps it in the app's files and excludes it
-// by name in backup_rules.xml / data_extraction_rules.xml. A restored iPhone is paired again,
-// the same as an Android phone moved through a cloud backup.
-async function remoteDir() {
-  const { Directory } = await import('@capacitor/filesystem')
-  return (await nativePlatform()) === 'ios' ? Directory.LibraryNoCloud : Directory.Data
-}
-
+// The pairing holds a session token. Android keeps it in the app's private files, excluded
+// from backups and transfers by backup_rules.xml and data_extraction_rules.xml.
+// Do not read or persist credentials in unsupported native shells.
 export async function loadRemoteFile() {
-  try {
-    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
-    const directory = await remoteDir()
-    try {
-      const r = await Filesystem.readFile({ path: REMOTE_FILE, directory, encoding: Encoding.UTF8 })
-      return JSON.parse(r.data)
-    } catch (e) {
-      if (directory === Directory.Data) throw e
-    }
-    // An iPhone paired before the move: its pairing is still in Documents. Moved once, then the
-    // backed-up copy is gone.
-    const r = await Filesystem.readFile({ path: REMOTE_FILE, directory: Directory.Data, encoding: Encoding.UTF8 })
-    const data = JSON.parse(r.data)
-    await Filesystem.writeFile({ path: REMOTE_FILE, directory, data: JSON.stringify(data), encoding: Encoding.UTF8, recursive: true })
-    try { await Filesystem.deleteFile({ path: REMOTE_FILE, directory: Directory.Data }) } catch { /* moved; the old copy is only stale */ }
-    return data
-  } catch (e) { return null }   // never decided yet
+  if (!(await isAndroid())) return null
+  return readJsonFile(REMOTE_FILE)
 }
 
 export async function saveRemoteFile(data) {
   try {
-    const { Filesystem, Encoding } = await import('@capacitor/filesystem')
-    const directory = await remoteDir()
-    await Filesystem.writeFile({ path: REMOTE_FILE, directory, data: JSON.stringify(data), encoding: Encoding.UTF8, recursive: true })
-    // The plugin marks Library/NoCloud as excluded from backup each time it looks the folder up,
-    // which does nothing while the folder does not exist yet: the first write creates it, so
-    // one more lookup marks it now rather than on the next launch.
-    if (directory !== (await import('@capacitor/filesystem')).Directory.Data) await Filesystem.stat({ path: REMOTE_FILE, directory })
+    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
+    if (!(await isAndroid())) return
+    await Filesystem.writeFile({ path: REMOTE_FILE, directory: Directory.Data, data: JSON.stringify(data), encoding: Encoding.UTF8, recursive: true })
   } catch (e) { /* worst case: onboarding asks again next launch */ }
 }
 
@@ -316,23 +281,16 @@ export async function shareExportBlob(blob, filename) {
 }
 
 // Hand a self-contained HTML document (lib/plan-share.js planPrintHTML) to the OS print flow.
-// Android routes it through the system PrintManager — "Save as PDF", "Save to Drive", a real
-// printer; iOS through the print sheet — "Save to Files" (as PDF), share, print. Either way the
-// platform renders the PDF, so no PDF library rides in the bundle. The local `Print` plugin is
-// registered natively (android MainActivity, ios PrintPlugin.m); on the web build this file's
-// callers gate on MOBILE and never reach here.
-// `paper` ('a4' | 'letter') is the size the sheet starts on (lib/print-doc.js paperFor); Android
-// uses it, iOS takes the printer's or the region's own default. `footer` is the bottom line the
-// iOS plugin draws itself, since WebKit has no @page margin boxes: { left, page } with {0}/{1}
-// in `page` for the page number and the page count.
-export async function printHtml(html, name, { paper = 'a4', footer } = {}) {
+// Android PrintManager renders the PDF or prints it. The native Print plugin is registered
+// by MainActivity; web callers do not enter this path. The paper size is a4 or letter.
+export async function printHtml(html, name, { paper = 'a4' } = {}) {
   const { registerPlugin } = await import('@capacitor/core')
   const Print = registerPlugin('Print')
-  await Print.printHtml({ html, name, paper, ...(footer ? { footer } : {}) })
+  await Print.printHtml({ html, name, paper })
 }
 
 // "Auto-backup on changes" (Settings): a dated snapshot dropped into Documents/openGym/ —
-// visible in Files (iOS) / a file manager (Android), unlike the private mirror nativeSave keeps
+// visible in an Android file manager, unlike the private mirror nativeSave keeps
 // — so whatever the user points at that folder (a sync app, a manual copy) always has something
 // recent. One file per day; later triggers the same day just overwrite it.
 //

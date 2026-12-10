@@ -72,7 +72,7 @@ function packLine(p, id) {
   return t('Download failed. Tap to try again.')
 }
 
-// TestFlight builds (or the title tapped five times): what the native side knows about each pack
+// Debug builds (or the title tapped five times): what the native side knows about each pack
 // and whether its sample drawing loads, for a screenshot when a download does not show. Not
 // translated on purpose: it is for the person fixing it.
 function PackDetails({ figure }) {
@@ -132,7 +132,7 @@ export function AnimationQualitySheet({ close }) {
         </Row>
       })}
     </Section>}
-    {packs.available && (packs.testflight || details) && <PackDetails figure={figure} />}
+    {packs.available && (packs.debug || details) && <PackDetails figure={figure} />}
     <Button variant="ghost" className="dim" onClick={close}>{t('Done')}</Button>
   </>
 }

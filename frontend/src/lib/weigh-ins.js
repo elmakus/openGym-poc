@@ -18,7 +18,7 @@
 //   - `w` is a mirror: the day's one value as the profile's "Daily value" setting
 //     (S.bwDaily: 'first', the default, since a morning weight is the one worth comparing,
 //     'avg' or 'last') picks it from the readings. Every chart, the trend, the goal line, the
-//     widgets and Wrapped read `w` and so all agree.
+//     Wrapped reads `w` and so they agree.
 //   - `t` is the latest stamp of the day: of its readings and of its removals.
 //
 // A day with no `ins` is a weigh-in from before: one reading, no time, id '0' (readingsOf).

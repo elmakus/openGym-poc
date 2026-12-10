@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { DEF, useStore } from '../store/useStore.js'
 import { StreakFlame, Freezes, StreakCard, StreakParty, Medal } from './Streak.jsx'
-import { setNativeBuzzer } from '../lib/sound.js'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 let root, host, matches = false
@@ -20,7 +19,7 @@ beforeEach(() => {
   host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
   useStore.setState({ S: clone(DEF), user: null, tourSandbox: false })
 })
-afterEach(() => { act(() => root.unmount()); host.remove(); delete globalThis.matchMedia; setNativeBuzzer(null) })
+afterEach(() => { act(() => root.unmount()); host.remove(); delete globalThis.matchMedia; delete navigator.vibrate })
 
 describe('flame', () => {
   it('is drawn with its own gradients, unique per flame, and grey when out', () => {
@@ -80,7 +79,7 @@ describe('Home party', () => {
 
   it('celebrates the top badge once, with its tier, a burst and one buzz', () => {
     const buzz = vi.fn()
-    setNativeBuzzer(buzz)
+    Object.defineProperty(navigator, 'vibrate', { value: buzz, configurable: true })
     const el = render(<Party inf={info()} />)
     const party = el.querySelector('.streak-party')
     expect(party.textContent).toContain('12 weeks in a row. New badge!')

@@ -26,7 +26,6 @@ vi.mock('../sheets.jsx', () => ({ confirmSheet: opts => mocks.confirms.push(opts
 vi.mock('../lib/api.js', () => ({ api: vi.fn(() => Promise.resolve({ connections: [] })) }))
 vi.mock('../lib/mobile.js', () => ({ get MOBILE() { return mocks.mobile } }))
 vi.mock('../lib/health-sync.js', () => ({ loadHealth: async () => ({ on: mocks.health }) }))
-vi.mock('../lib/platform-now.js', () => ({ platformNow: () => 'android' }))
 
 import ModulesPage, { connectionNotes } from './Modules.jsx'
 import { bindUI } from '../components/ui.jsx'
@@ -122,8 +121,8 @@ describe('Settings follows the modules', () => {
   const off = (...ids) => ({ ...web, mod: id => !ids.includes(id) })
 
   it('a module that is off takes its pages away', () => {
-    const phone = { ...web, user: { id: 'u' }, mobile: true, ios: true }
-    for (const [page, mod] of [['apple-health', 'health'], ['themes', 'seasonal']]) {
+    const phone = { ...web, user: { id: 'u' }, mobile: true, android: true }
+    for (const [page, mod] of [['health-connect', 'health'], ['themes', 'seasonal']]) {
       expect(pageVisible(page, phone), page).toBe(true)
       expect(pageVisible(page, { ...phone, mod: id => id !== mod }), page).toBe(false)
     }

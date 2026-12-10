@@ -7,8 +7,8 @@ import java.util.regex.Pattern;
 
 /**
  * The gym reminder's no-nag rule (#614), decided on the phone when a gym is entered, since the
- * page is not running then. The same rule as frontend lib/gym-reminder.js skipReason and
- * ios/App/GymReminderCore GymReminderRules.swift, in the same order; plain Java so the JVM unit
+ * page is not running then. The same rule as frontend lib/gym-reminder.js skipReason,
+ * in the same order; plain Java so the JVM unit
  * test can run it without Android.
  */
 final class GymReminderRules {

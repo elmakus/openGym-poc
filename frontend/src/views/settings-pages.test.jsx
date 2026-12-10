@@ -35,7 +35,9 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.pus
 vi.mock('../lib/api.js', () => ({ api: vi.fn(path => Promise.resolve(path === '/api/account/passkeys' ? { passkeys: [] } : {})), webauthnOK: () => false, passkeyLogin: vi.fn(), passkeyRegister: vi.fn(), IS_ANDROID: false }))
 vi.mock('../lib/push.js', () => ({ pushSupported: () => mocks.push, enablePush: vi.fn(), disablePush: vi.fn(), sendTestPush: vi.fn(), syncPushSubscription: vi.fn(() => Promise.resolve(mocks.pushOn)) }))
 vi.mock('../lib/wakelock.js', () => ({ wakeLockSupported: () => true }))
-vi.mock('../lib/mobile.js', () => ({ get MOBILE() { return mocks.MOBILE }, isAndroid: () => Promise.resolve(false), shareExport: vi.fn(), shareExportBlob: vi.fn(), syncReminder: vi.fn() }))
+vi.mock('../lib/channel.js', () => ({ getChannel: async () => 'sideload', gymReminderBuilt: async () => true }))
+vi.mock('../lib/update.js', () => ({ checkForUpdate: async () => ({ hasUpdate: false }), downloadAndInstall: vi.fn(), fetchChecksum: vi.fn(), forgetDownloadedUpdate: vi.fn(), RELEASES_PAGE: 'https://example.invalid/releases' }))
+vi.mock('../lib/mobile.js', () => ({ get MOBILE() { return mocks.MOBILE }, isAndroid: () => Promise.resolve(mocks.MOBILE), shareExport: vi.fn(), shareExportBlob: vi.fn(), syncReminder: vi.fn() }))
 vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
 vi.mock('../sheets.jsx', () => ({
   starterPlanSheet: vi.fn(), confirmSheet: vi.fn(), importFromApp: vi.fn(), importFromHevy: vi.fn(),
@@ -192,7 +194,7 @@ describe('the search lands on a row', () => {
     'phone paired with a server': () => { mocks.MOBILE = true; mocks.user = { id: 'u1', name: 'Dana' }; mocks.sync = { status: 'ok', server: 'https://gym.example' } },
   }
   const ctxNow = () => ({
-    ...guestWeb, user: mocks.user, mobile: mocks.MOBILE, pushOK: !mocks.MOBILE && mocks.push,
+    ...guestWeb, user: mocks.user, mobile: mocks.MOBILE, android: mocks.MOBILE, pushOK: !mocks.MOBILE && mocks.push,
     reminderOn: !!mocks.S.reminder?.on, nudge: !!mocks.S.reminder?.nudge, autoBackup: !!mocks.S.autoBackup,
     synced: !!mocks.sync, installTip: !mocks.MOBILE, hasMedia: false, wakeOK: true,
   })
@@ -206,6 +208,14 @@ describe('the search lands on a row', () => {
       await act(async () => {})   // the passkey list, asked of the server on open
       const have = [...titles(), ...[...host.querySelectorAll('.btn')].map(b => b.textContent.trim())]
       for (const title of want) expect(have, `${page}: ${title}`).toContain(title)
+    }
+  })
+
+  it('offers health device help on the web and Android, not a retired native platform', () => {
+    for (const name of ['COROS', 'Withings']) {
+      expect(searchSettings(name, guestWeb).some(h => h.title === name)).toBe(true)
+      expect(searchSettings(name, { ...guestWeb, mobile: true, android: true }).some(h => h.title === name)).toBe(true)
+      expect(searchSettings(name, { ...guestWeb, mobile: true, android: false })).toEqual([])
     }
   })
 

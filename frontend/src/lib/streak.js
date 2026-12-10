@@ -74,7 +74,7 @@ export function streakInfo (S, today = todayISO()) {
   }
 }
 
-/** Just the number, as Home, Stats, the report and the widgets show it. */
+/** Just the number, as Home, Stats and the report show it. */
 export const streakWeeks = (S, today = todayISO()) => streakInfo(S, today).current
 
 /**

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, forwardRef, useSyncExternalStore } from 'r
 import { useNavigate, useParams, useLocation, Navigate } from 'react-router-dom'
 import { useStore, DEF, hasData } from '../store/useStore.js'
 import { healthStatus, loadHealth, enableHealth, disableHealth, openHealthConnect, onHealthChange, enableRead, disableRead } from '../lib/health-sync.js'
-import { phoneSessionSupported } from '../lib/phone-workout.js'
 import { workoutControls } from '../lib/workout-controls.js'
 import { speedUnitOf } from '../lib/speed.js'
 import { formulaOf, FORMULA_NAMES } from '../lib/onerm.js'
@@ -96,7 +95,7 @@ export function SettingsRoute() {
   const loc = useLocation()
   // The modules (lib/modules.js): a page of a module that is off goes back to the root too.
   const modules = useStore(s => s.S.modules), checkIn = useStore(s => s.S.checkIn)
-  const ctx = { user: useStore(s => s.user), mobile: MOBILE, ios: MOBILE && platformNow() !== 'android', android: MOBILE && platformNow() !== 'ios', mod: id => isOn({ modules, checkIn }, id) }
+  const ctx = { user: useStore(s => s.user), mobile: MOBILE, android: MOBILE && platformNow() === 'android', mod: id => isOn({ modules, checkIn }, id) }
   if (page && (!PAGES[page] || !pageVisible(PAGES[page].parent || page, ctx) || !pageVisible(page, ctx))) return <Navigate to="/settings" replace />
   return <Settings key={page || 'root'} page={page || null} find={loc.state?.find || null} via={loc.state?.via || null} entryKey={loc.key} />
 }
@@ -193,7 +192,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   // --- update check state ---
   const [updateInfo, setUpdateInfo] = useState(null) // { hasUpdate, latestVersion, apkUrl, hashUrl } | null
   const [android, setAndroid] = useState(() => MOBILE && platformNow() === 'android')
-  const [ios, setIos] = useState(() => MOBILE && platformNow() === 'ios')
   const [selfUpdate, setSelfUpdate] = useState(false)   // the sideloaded APK, which updates itself
   const [play, setPlay] = useState(false)   // the Google Play build: no donation links (Play payments policy)
   const [fdroid, setFdroid] = useState(false)   // the F-Droid build: F-Droid updates it
@@ -212,7 +210,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     if (!MOBILE) return
     isAndroid().then(async ok => {
       setAndroid(ok)
-      setIos(!ok)
       const channel = ok ? await getChannel() : null
       const own = channel === 'sideload'
       setSelfUpdate(own)
@@ -447,7 +444,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
   const nfcOK = useNfcSupported()
   const canVibrate = vibrateSupported()
   const ctx = {
-    user, mobile: MOBILE, android, ios: MOBILE && ios, appIcons: MOBILE && !!platformNow(), demo: DEMO, wakeOK, hasMedia, pwOn, webauthn: webauthnOK(),
+    user, mobile: MOBILE, android, appIcons: MOBILE && platformNow() === 'android', demo: DEMO, wakeOK, hasMedia, pwOn, webauthn: webauthnOK(),
     sound: !!S.sound, playOnSilent: playOnSilentSupported(), canVibrate, vibrate: S.vibrate !== false,
     profiles: (S.equipProfiles || []).length > 0, nameLang: EXERCISE_NAME_LANGS.includes(baseLang(lang)),
     pushOK: !MOBILE && pushSupported(), reminderOn: !!S.reminder?.on, nudge: !!S.reminder?.nudge,
@@ -529,10 +526,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
 
   const pages = {
     modules: () => <ModulesPage />,
-    integrations: () => <IntegrationsPage android={android} ios={ios} />,
+    integrations: () => <IntegrationsPage android={android} />,
     // The phone's health store (#200, #544): its switches, moved here from Data & backup in 1.4.4.
-    'apple-health': () => <HealthPage key="apple-health" S={S} toast={toast} android={false} />,
-    'health-connect': () => <HealthPage key="health-connect" S={S} toast={toast} android />,
+    'health-connect': () => <HealthPage key="health-connect" S={S} toast={toast} android={android} />,
     gym: () => <GymReminderPage />,
     'gym-find': () => <GymFindPage />,
     'gym-edit': () => <GymEditPage />,
@@ -726,14 +722,13 @@ export default function Settings({ page = null, find = null, via = null, entryKe
               sheet plays each one as you tap it (restSoundSheet). */}
           {S.sound && <Row icon="speaker" iconTint="var(--pink)" title={t('Sound')} value={t(REST_SOUND_LABEL[restSoundOf(S)])}
             accessory="chevron" onClick={restSoundSheet} />}
-          {/* iOS only (WebKit's audio-session API, iOS 17+): with it off the ring/silent switch
-              mutes the timer. On, in Safari the phone treats the timer like a music player
-              (exclusive, and the music app is not told it may resume), so it is a choice, off by
-              default. In the iPhone app only the native end tone rings through, and music keeps
-              playing (lib/sound.js setPlayOnSilent). */}
+          {/* iOS Safari/PWA only (WebKit's audio-session API, iOS 17+): with it off the
+              ring/silent switch mutes the timer. On, the phone treats the timer like a music
+              player (exclusive, and the music app is not told it may resume), so it is a
+              choice, off by default. */}
           {S.sound && playOnSilentSupported() && (
             <Row icon="speaker" iconTint="var(--orange)" title={t('Play even on silent')}
-              subtitle={<>{MOBILE ? t('The end of a rest rings through silent. Music turns down for it and keeps playing.') : t('Music playing on this phone stops during a workout and does not resume by itself.')}<br />{t('iPhone only')}</>}>
+              subtitle={<>{t('Music playing on this phone stops during a workout and does not resume by itself.')}<br />{t('iPhone only')}</>}>
               <Switch checked={!!S.soundOnSilent} onChange={v => update(s => { s.soundOnSilent = v })} />
             </Row>
           )}
@@ -903,7 +898,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {/* Sex and year of birth, read only by the strength levels (lib/strength-level.js). */}
         {on('strength') && <Row icon="person" iconTint="var(--teal)" title={t('About you')} subtitle={t('For your strength levels')} accessory="chevron" onClick={aboutYouSheet} />}
         {/* #859: a day can hold several weigh-ins. Which one is the day's number for the chart, the
-            trend, the goal line, widgets and Wrapped (lib/weigh-ins.js). Morning is the
+            trend, the goal line and Wrapped (lib/weigh-ins.js). Morning is the
             default: it is the weight worth comparing from one day to the next. */}
         {on('body') && <SelectRow icon="scale" iconTint="var(--teal)" title={t('Daily weigh-in value')}
           value={dailyModeOf(S)} onChange={v => update(s => { s.bwDaily = v; settleAll(s, v) })}
@@ -938,7 +933,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           <AccentSwatches S={S} update={update} />
         </div>
         {/* The home-screen icon: the phone's own, not synced; in the phone app only. */}
-        {MOBILE && platformNow() && <AppIconRow />}
+        {MOBILE && platformNow() === 'android' && <AppIconRow />}
         {/* How the muscle map is drawn. The exercise drawings follow it until they are set below. */}
         <Row icon="figureStrength" iconTint="var(--teal)" title={t('Body diagram')}>
           <Segmented
@@ -971,9 +966,9 @@ export default function Settings({ page = null, find = null, via = null, entryKe
         {/* NFC stickers (components/Nfc.jsx): only where the phone or the browser can write one. */}
         {nfcOK && on('checkin') && <Row icon="nfc" iconTint="var(--blue)" title={t('Set up an NFC sticker')}
           subtitle={t('Tap it at the gym to start your workout or show your code.')} accessory="chevron" onClick={nfcStickerSheet} />}
-        {/* Siri & Shortcuts / Assistant (components/VoiceShortcuts.jsx): the phone app only. */}
-        {MOBILE && platformNow() && <Row icon="chat" iconTint="var(--purple)" title={voiceRowTitle()}
-          subtitle={platformNow() === 'android' ? t('Start a workout or log your weight from the app icon.') : t('Start a workout or log your weight by voice.')} accessory="chevron" onClick={voiceShortcutsSheet} />}
+        {/* Android Assistant and launcher shortcuts. */}
+        {MOBILE && platformNow() === 'android' && <Row icon="chat" iconTint="var(--purple)" title={voiceRowTitle()}
+          subtitle={t('Start a workout or log your weight from the app icon.')} accessory="chevron" onClick={voiceShortcutsSheet} />}
         {/* The Home summary is optional; hiding it leaves weight logging, history and Stats intact. */}
         {on('body') && <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
           subtitle={t('Show the body weight card on Home.')}>
@@ -1044,7 +1039,7 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           onClick={() => openSeasonal('christmas', 'advent')} />
       </Section>}
       {/* While a theme with its own icon shows, a way to it in Look & Home (it is there all year). */}
-      {MOBILE && platformNow() && seasonWithIcon(S) && <Section>
+      {MOBILE && platformNow() === 'android' && seasonWithIcon(S) && <Section>
         <Row icon={seasonWithIcon(S).icon} iconTint={seasonWithIcon(S).tint} title={t(seasonWithIcon(S).appIconTitle)} accessory="chevron"
           onClick={() => nav('/settings/look', { state: { find: 'App icon' } })} />
       </Section>}
@@ -1063,11 +1058,11 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           subtitle={autoBackupSubtitle(android && S.autoBackup ? backupDir : null, 14)}>
           <Switch checked={!!S.autoBackup} onChange={v => update(s => { s.autoBackup = v })} />
         </Row>}
-        {/* Android only: the system folder picker (#161). iOS shows Documents in Files already. */}
+        {/* Android system folder picker (#161). */}
         {MOBILE && android && S.autoBackup && <BackupFolderRow />}
       </Section>
-      {/* Apple Health / Health Connect moved to Integrations (1.4.4); the way there stays here. */}
-      {MOBILE && on('health') && <HealthLinkRow android={android} nav={nav} />}
+      {/* Health Connect lives in Integrations; keep the link here. */}
+      {MOBILE && on('health') && <HealthLinkRow nav={nav} />}
       <Section title={t('Bring data in')}>
         <Row icon="download" iconTint="var(--teal)" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} tour="data-import" />
         <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
@@ -1090,8 +1085,8 @@ export default function Settings({ page = null, find = null, via = null, entryKe
     about: () => <>
       {/* Updates. On Android the row is always there: it checks on demand and installs when a
           release is newer (checksum verified, see onUpdateRowClick). On the web the app updates
-          with its server, so the row points at the APK for the phone instead. iOS and the Google
-          Play build are updated by their store. */}
+          with its server, so the row points at the APK for the phone instead. The Google
+          Play build is updated by its store. */}
       <Section footer={MOBILE ? (selfUpdate ? t('Releases are checked on GitHub. The download is verified against its checksum before the installer opens.') : fdroid ? t('F-Droid installs the updates for this build.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.')}>
         {/* The sideloaded APK comes in three kinds that differ only in the animations built in
             (lib/apk-variant.js): which one this is, so nobody has to guess from the file size. */}
@@ -1120,14 +1115,11 @@ export default function Settings({ page = null, find = null, via = null, entryKe
             onClick={() => (useStore.getState().S.active ? toast(t('Finish your workout first, then the tour is all yours.')) : startTour(null, f))} />
         })}
       </Section>
-      {/* Support: the project's own donation pages, and on the iPhone a straight line to writing a
-          review. Plain links, no pop-up asking for anything (App Store 5.6.1). The Google Play build
+      {/* Support: the project's own donation pages. The Google Play build
           shows only its rating link: Play's payments policy wants Play billing for anything paid
           inside an app, donations to a project that isn't a registered charity included, so the
-          coffee links stay on the APK, the iPhone and the web (docs/APP_STORES.md). */}
+          coffee links stay on the APK and the web (docs/APP_STORES.md). */}
       <Section title={t('Support openGym')} footer={play ? undefined : t('openGym is free: no ads, no subscriptions, no tracking. A coffee keeps it that way.')}>
-        {MOBILE && ios && <Row icon="star" iconTint="var(--orange)" title={t('Rate openGym on the App Store')} accessory="chevron"
-          onClick={() => window.open('https://apps.apple.com/app/id6822275400?action=write-review', '_blank', 'noopener')} />}
         {play && <Row icon="star" iconTint="var(--orange)" title={t('Rate openGym on Google Play')} accessory="chevron"
           onClick={() => window.open('https://play.google.com/store/apps/details?id=ch.duartesantos.opengym', '_blank', 'noopener')} />}
         {!play && <>
@@ -1800,44 +1792,33 @@ function RegisterInline({ close, setUser, pushState, pullState, toast }) {
 // own store for health data, where other apps can read them. A fact about this phone, kept in
 // its own file (lib/health-sync.js) and not in S, so it never switches on anywhere else. The card
 // stays out of the way on a phone without Health Connect, and only points to installing it on
-// Android 13 and lower, where it is an app of its own. The iPhone app's card is the same switch for
-// Apple Health.
-const HEALTH_COPY = {
-  android: () => ({
+// Android 13 and lower, where it is an app of its own.
+const healthCopy = () => ({
     section: t('Health Connect'), write: t('Write to Health Connect'), open: t('Open Health Connect'),
     footer: t('Workouts and weigh-ins go to Health Connect when you finish or change them.'),
     on: t('Writing to Health Connect'), denied: t('Health Connect permission not granted'), failed: t('Could not write to Health Connect'),
     removeFailed: t('Could not remove it from Health Connect'), stop: t('Stop writing to Health Connect?'),
     stopSub: t('What openGym already wrote can stay in Health Connect as your data, or be removed from it.'),
-  }),
-  ios: () => ({
-    section: t('Apple Health'), write: t('Write to Apple Health'), open: t('Open Apple Health'),
-    footer: t('Workouts and weigh-ins go to Apple Health when you finish or change them.'),
-    on: t('Writing to Apple Health'), denied: t('Apple Health permission not granted'), failed: t('Could not write to Apple Health'),
-    removeFailed: t('Could not remove it from Apple Health'), stop: t('Stop writing to Apple Health?'),
-    stopSub: t('What openGym already wrote can stay in Apple Health as your data, or be removed from it.'),
-  }),
-}
+})
 
-// Settings → Integrations → Apple Health / Health Connect. On a phone without the store, a line
+// Settings → Integrations → Health Connect. On a phone without the store, a line
 // that says so instead of an empty page.
 function HealthPage({ S, toast, android }) {
   if (!MOBILE) return <Section><Row icon="info" iconTint="var(--grey)" title={t('This lives in the openGym phone app.')} /></Section>
   return <>
     <HealthConnectCard S={S} toast={toast} android={android} page />
-    <p className="sect-f">{t('Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.')}</p>
+    {android && <p className="sect-f">{t('Your watch or scale writes here too? COROS, Fitbit, Withings, Oura and friends reach openGym this way.')}</p>}
   </>
 }
 
 // Data & backup's way to the health page, shown where the store is.
-function HealthLinkRow({ android, nav }) {
+function HealthLinkRow({ nav }) {
   const [st, setSt] = useState(null)
   useEffect(() => { let gone = false; healthStatus().then(s => { if (!gone) setSt(s) }).catch(() => {}); return () => { gone = true } }, [])
   if (!st || st.status === 'unsupported') return null
-  const ios = st.platform === 'ios' || (!st.platform && !android)
   return <Section>
-    <Row icon="heart" iconTint="var(--red)" title={ios ? t('Apple Health') : t('Health Connect')} subtitle={t('Now in Integrations')} accessory="chevron"
-      onClick={() => nav('/settings/' + (ios ? 'apple-health' : 'health-connect'))} />
+    <Row icon="heart" iconTint="var(--red)" title={t('Health Connect')} subtitle={t('Now in Integrations')} accessory="chevron"
+      onClick={() => nav('/settings/health-connect')} />
   </Section>
 }
 
@@ -1846,21 +1827,17 @@ function HealthConnectCard({ S, toast, android, page = false }) {
   const [st, setSt] = useState(null)
   const [h, setH] = useState(null)
   const [busy, setBusy] = useState(false)
-  // iOS 26+: AirPods that measure heart rate fill each set's reading (#818).
-  const [airpods, setAirpods] = useState(false)
   useEffect(() => {
     let gone = false
     Promise.all([healthStatus(), loadHealth()]).then(([s, f]) => { if (!gone) { setSt(s); setH(f) } }).catch(() => {})
-    if (!android) phoneSessionSupported().then(v => { if (!gone) setAirpods(v) }).catch(() => {})
     const off = onHealthChange(f => { if (!gone) setH(f) })
     return () => { gone = true; off() }
   }, [])
-  const ios = st?.platform === 'ios'
   if (!st || !h) return null
-  if (st.status === 'unsupported' || (!android && !ios)) {
+  if (st.status === 'unsupported' || !android) {
     return page ? <Section><Row icon="info" iconTint="var(--grey)" title={t('Not on this phone')} subtitle={t('This phone has no health store openGym can use.')} /></Section> : null
   }
-  const c = HEALTH_COPY[ios ? 'ios' : 'android']()
+  const c = healthCopy()
 
   if (st.status !== 'available') return (
     <Section title={t('Health Connect')} tour="data-health">
@@ -1916,7 +1893,7 @@ function HealthConnectCard({ S, toast, android, page = false }) {
 
   return (
     <Section title={c.section} tour="data-health"
-      footer={[h.on && c.footer, h.on && ios && airpods && t('AirPods Pro 3 or Powerbeats Pro 2 in? Your iPhone measures the heart rate for every set.'), reading && (h.readWeight && h.wHistory ? t('openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last year. Older workouts stay as they are.') : t('openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.'))].filter(Boolean).join(' ') || null}>
+      footer={[h.on && c.footer, reading && (h.readWeight && h.wHistory ? t('openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last year. Older workouts stay as they are.') : t('openGym reads only while it is open: heart rate for workouts of the last day, weigh-ins of the last 30 days. Older workouts stay as they are.'))].filter(Boolean).join(' ') || null}>
       <Row icon="heart" iconTint="var(--red)" title={c.write}
         subtitle={t('Finished workouts and weigh-ins, from this phone only.')}>
         <Switch checked={!!h.on} disabled={busy} onChange={v => (v ? turnOn() : askOff())} />

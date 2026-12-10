@@ -15,7 +15,6 @@
 <a href="https://github.com/DuarteSantos8/openGym/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/DuarteSantos8/openGym/test.yml?branch=main&label=tests&style=flat-square&labelColor=0c0e12&color=a3e635" alt="Tests"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-a3e635?style=flat-square&labelColor=0c0e12&color=a3e635" alt="AGPL-3.0"></a>
 
-<a href="https://apps.apple.com/app/id6822275400"><img src="website/app-store-badge.svg" alt="Download on the App Store" height="40"></a>
 <a href="https://github.com/DuarteSantos8/openGym/releases/latest"><img src="assets/readme/badge-android.svg" alt="Download the Android APK" height="40"></a>
 <a href="docs/SELF_HOSTING.md"><img src="assets/readme/badge-selfhost.svg" alt="Self-host with Docker" height="40"></a>
 
@@ -111,13 +110,11 @@ if you want to try it before installing anything.
 
 **On the phone**
 
-- Apps for iPhone, iPad and Android that work on their own (no server, no account) or connected to
-  yours. Rest timer in the notification shade, reminders, and Health Connect or Apple Health in both
-  directions: workouts go out, weigh-ins and heart rate per set come back in.
+- An Android app that works on its own (no server, no account) or connected to yours. Rest timer
+  in the notification shade, reminders, and Health Connect in both directions: workouts go out,
+  weigh-ins and heart rate per set come back in. The browser/PWA remains available on Apple devices.
 - A gym reminder, off by default: walk into one of your gyms and the phone nudges you to hit
   Start. Once a day at most, never after you trained, and your gyms stay on the phone.
-- Widgets and a Live Activity on the iPhone: log a set, skip the rest or jump to the next exercise
-  from the Lock Screen without opening the app.
 
 **Only what you use**
 
@@ -127,8 +124,8 @@ if you want to try it before installing anything.
 
 **Optional extras, off by default**
 
-- [Integrations](docs/INTEGRATIONS.md) in one place: Apple Health, Health Connect (Fitbit,
-  Withings and friends come in through them), imports and CSV export.
+- [Integrations](docs/INTEGRATIONS.md) in one place: Health Connect, imports (including Apple
+  Health weight exports) and CSV export.
 
 The full list of what changed release by release is in the [changelog](CHANGELOG.md).
 
@@ -192,12 +189,12 @@ variable. The [self-hosting guide](docs/SELF_HOSTING.md) covers every option in 
 
 ## Phone app
 
-The same codebase builds the phone apps with Capacitor. Use them on their own (everything stays on
-the phone, no account) or connect them to your server and sync.
+The same codebase builds the Android app with Capacitor. Use it on its own (everything stays on
+the phone, no account) or connect it to your server and sync. The links below are upstream
+Android releases, not builds of this personal POC.
 
 | | Get it |
 |---|---|
-| **iPhone and iPad** | The [App Store](https://apps.apple.com/app/id6822275400), in every App Store country |
 | **Android** | The signed APK from the [latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or [opengym.ch](https://opengym.ch), in three sizes: **Standard** (`openGym-X.Y.Z.apk`, animations at 180 px, about 315 MB), **Plus** (`openGym-Plus-X.Y.Z.apk`, 240 px, about 424 MB) and **HD** (`openGym-HD-X.Y.Z.apk`, 360 px, about 760 MB). It updates itself and stays the kind you picked |
 | **Google Play** | Coming: a new developer account has to run a closed test first |
 
@@ -265,7 +262,7 @@ The [documentation index](docs/README.md) sorts every guide by who it's for. The
 |---|---|
 | Get a quick answer | [FAQ](docs/FAQ.md) |
 | Set up my own instance | [Self-hosting](docs/SELF_HOSTING.md) |
-| Use the Android or iPhone app | [Phone app](docs/MOBILE.md) |
+| Use the Android app | [Phone app](docs/MOBILE.md) |
 | Bring my history from another app | [Importing data](docs/DATA_IMPORTS.md) |
 | Contribute code | [Contributing](CONTRIBUTING.md) |
 | Report a security problem | [Security](SECURITY.md) |
@@ -337,8 +334,7 @@ the same way.
 
 openGym is free and stays free: AGPL, no paid tier, nothing held back for sponsors. If it replaced a
 paid tracker for you and you'd like to chip in, there's Buy Me a Coffee, Ko-fi and GitHub Sponsors
-(the app has the same three under Settings → About & updates, and on the iPhone a shortcut to
-leaving an App Store review). A star, a bug report or a pull request helps just as much.
+(the app has the same three under Settings → About & updates). A star, a bug report or a pull request helps just as much.
 
 <a href="https://buymeacoffee.com/duartesantos" target="_blank">
   <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" width="217">
@@ -364,6 +360,6 @@ version's source under the same license.
 
 **Contributing:** pull requests are signed off once with the [Contributor License Agreement](CLA.md):
 you keep the copyright in your work, openGym may use and relicense it (so the app can stay in the
-App Store and Google Play long term), and every version released under the AGPL stays AGPL.
+Google Play long term), and every version released under the AGPL stays AGPL.
 
 Full third-party notices, including the body-diagram geometry, are in [NOTICE.md](NOTICE.md).

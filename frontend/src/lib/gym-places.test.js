@@ -1,25 +1,10 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The gym search's places (1.4.4): the Photon type-ahead and the Nominatim fallback with their
-// manners (a gap between requests, cached, no repeats in flight, an honest User-Agent), the
-// ranking that puts gyms first, the address lookup, the maps links, and the iPhone's MapKit calls
-// (complete / resolve / reverse) with the fallback for builds that do not have them.
-const cap = vi.hoisted(() => ({ platform: 'ios', available: true, calls: [], complete: null, resolve: null, reverse: null }))
-vi.mock('./mobile.js', () => ({ MOBILE: true }))
-vi.mock('@capacitor/core', () => ({
-  Capacitor: { getPlatform: () => cap.platform, isPluginAvailable: () => cap.available, isNativePlatform: () => false },
-  registerPlugin: () => ({
-    complete: o => { cap.calls.push(['complete', o]); return cap.complete(o) },
-    resolve: o => { cap.calls.push(['resolve', o]); return cap.resolve(o) },
-    reverse: o => { cap.calls.push(['reverse', o]); return cap.reverse(o) },
-  }),
-}))
-
 import {
   createPlaceSearch, createTypeahead, createReverse, placeOf, photonPlaceOf, rankPlaces, isFitness, kindOf,
-  googleMapsUrl, appleMapsUrl, findPlaces, placeOfPick, addressAt, searchSource, nativeComplete, fmtDistance,
-  MIN_GAP_MS, PHOTON_GAP_MS, _resetGymPlaces,
+  googleMapsUrl, findPlaces, placeOfPick, fmtDistance,
+  MIN_GAP_MS, PHOTON_GAP_MS,
 } from './gym-places.js'
 
 const row = (o = {}) => ({ place_id: 1, lat: '47.1', lon: '8.2', name: 'Iron Temple', display_name: 'Iron Temple, Gym St 1, Zürich, Switzerland', category: 'leisure', type: 'fitness_centre', address: { road: 'Gym St', house_number: '1', postcode: '8000', city: 'Zürich' }, ...o })
@@ -109,10 +94,6 @@ describe('the search', () => {
 describe('the maps links and the distance', () => {
   it('a plain Google Maps link, no key', () => {
     expect(googleMapsUrl({ lat: 47.3769, lng: 8.5417 })).toBe('https://www.google.com/maps/search/?api=1&query=47.376900%2C8.541700')
-  })
-  it('Apple Maps at the spot, named after the gym', () => {
-    expect(appleMapsUrl({ lat: 47.3769, lng: 8.5417 }, 'Iron & Co')).toBe('https://maps.apple.com/?ll=47.376900%2C8.541700&q=Iron%20%26%20Co')
-    expect(appleMapsUrl({ lat: 47.3769, lng: 8.5417 })).toBe('https://maps.apple.com/?ll=47.376900%2C8.541700')
   })
   it('metres up close, kilometres further off, in the app\'s number format', () => {
     expect(fmtDistance(343, 'en')).toBe('340 m')
@@ -204,50 +185,22 @@ describe('the address of a spot', () => {
   })
 })
 
-describe('the iPhone: Apple\'s search', () => {
-  beforeEach(() => { _resetGymPlaces(); cap.platform = 'ios'; cap.available = true; cap.calls = [] })
-
-  it('type-ahead rows from MapKit, gyms marked; the place comes with the pick', async () => {
-    cap.complete = async () => ({ results: [{ id: '4', title: 'Iron Temple', subtitle: 'Zürich', fitness: true }, { id: '5', title: 'Iron Street', subtitle: 'Bern', fitness: false }] })
-    cap.resolve = async () => ({ name: 'Iron Temple', address: 'Gym St 1, 8000 Zürich', lat: 47.1, lng: 8.2, fitness: true })
-    expect(await searchSource()).toBe('apple')
-    const rows = await findPlaces(' iron ', { near: { lat: 47, lng: 8 } })
-    expect(cap.calls[0]).toEqual(['complete', { query: 'iron', lat: 47, lng: 8 }])
-    expect(rows.map(r => [r.name, r.address, r.kind, r.distance])).toEqual([['Iron Temple', 'Zürich', 'gym', null], ['Iron Street', 'Bern', null, null]])
-    const picked = await placeOfPick(rows[0])
-    expect(cap.calls.at(-1)).toEqual(['resolve', { id: '4' }])
-    expect(picked).toMatchObject({ name: 'Iron Temple', address: 'Gym St 1, 8000 Zürich', lat: 47.1, lng: 8.2 })
-  })
-  it('an answer overtaken by a newer question: null (the page drops it)', async () => {
-    cap.complete = async () => ({ stale: true, results: [] })
-    expect(await findPlaces('iron')).toBe(null)
-  })
-  it('Apple has no place for a row: null', async () => {
-    cap.resolve = async () => ({})
-    expect(await placeOfPick({ id: 'a:1', ref: '1', name: 'X', apple: true, lat: null, lng: null })).toBe(null)
-  })
-  it('the address of a spot from Apple', async () => {
-    cap.reverse = async () => ({ address: 'Side St 9, 8000 Zürich' })
-    expect(await addressAt({ lat: 47, lng: 8 })).toBe('Side St 9, 8000 Zürich')
-  })
-  it('build 45 (only the old picker, UNIMPLEMENTED): OpenStreetMap from then on', async () => {
-    cap.complete = async () => { const e = new Error('"GymMapPicker.complete()" is not implemented on ios'); e.code = 'UNIMPLEMENTED'; throw e }
-    const suggest = vi.fn(async () => [{ id: 'o', name: 'OSM Gym', lat: 47.01, lng: 8, fitness: true }])
-    const rows = await findPlaces('iron', { near: { lat: 47, lng: 8 }, suggest })
-    expect(suggest).toHaveBeenCalledWith('iron', { near: { lat: 47, lng: 8 } })
+describe('the retained OpenStreetMap search', () => {
+  it('normalizes typed text and adds distance; the chosen row already contains its place', async () => {
+    const near = { lat: 47, lng: 8 }
+    const place = { id: 'o', name: 'OSM Gym', lat: 47.01, lng: 8, fitness: true }
+    const suggest = vi.fn(async () => [place])
+    const rows = await findPlaces(' iron  gym ', { near, suggest })
+    expect(suggest).toHaveBeenCalledWith('iron gym', { near })
     expect(rows[0].distance).toBeGreaterThan(1000)
     expect(rows[0].distance).toBeLessThan(1200)
-    expect(await searchSource()).toBe('osm')
-    expect(await nativeComplete('iron')).toBe(undefined)
+    expect(placeOfPick(rows[0])).toBe(rows[0])
+    expect(placeOfPick({ lat: null, lng: null })).toBeNull()
   })
-  it('Android, or no plugin: OpenStreetMap', async () => {
-    cap.platform = 'android'
-    expect(await searchSource()).toBe('osm')
-    _resetGymPlaces(); cap.platform = 'ios'; cap.available = false
-    expect(await searchSource()).toBe('osm')
-    const suggest = vi.fn(async () => [])
-    await findPlaces('iron', { suggest })
-    expect(suggest).toHaveBeenCalled()
-    expect(cap.calls).toEqual([])
+  it('asks nothing for a short query, and preserves a superseded response', async () => {
+    const suggest = vi.fn(async () => null)
+    expect(await findPlaces('i', { suggest })).toEqual([])
+    expect(suggest).not.toHaveBeenCalled()
+    expect(await findPlaces('iron', { suggest })).toBeNull()
   })
 })

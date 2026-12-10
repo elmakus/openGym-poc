@@ -2,10 +2,10 @@
 // and the person's choice of quality. The rules are lib/anim-quality.js; this is the state around
 // them and the bridge to the native AnimationPacks plugin:
 //
-//   available()                              → { available, testflight, packs? }   iOS 26+ with Apple-hosted packs;
-//                                              Android (Play build): `packs`, the ids this build has
+//   available()                              → { available, debug, packs? }
+//                                              `packs`, the ids this Play build has
 //   status({ packId, probe })                → { state: 'ready'|'none', bytes?, base? }
-//   info({ packId })                         → { downloadSize? } what the download costs, from Apple
+//   info({ packId })                         → { downloadSize? } what the download costs, from Play
 //   diagnose({ packId, probe })              → what the native side knows, for the details row
 //   download({ packId, wifiOnly, probe })    → resolves once installed; 'progress' events
 //                                              { packId, fraction }; rejects with a code:
@@ -13,15 +13,12 @@
 //   remove({ packId })
 //   localPath({ packId, probe })             → { base } (older native sides: { path })
 //
-// A pack's files are read from `base` + '/<drawing>.webp'. On iOS that is opengym-pack://<packId>,
-// which the app answers from Background Assets itself: a downloaded pack is not a folder a page
-// could be pointed at (build 30: "downloaded, 0.1 MB", no new animations). `probe` is one drawing
+// A pack's files are read from `base` + '/<drawing>.webp'. `probe` is one drawing
 // the pack holds, the native side's test that the pack can really be read.
-// iOS: ios/App/App/AnimationPacksPlugin.swift. Android answers
-// "unavailable" until Play Asset Delivery comes (and the sideloaded APK never has packs).
+// The Play build uses Play Asset Delivery; sideloaded and F-Droid APKs have no packs.
 //
 // The choice is this device's, not the profile's: kept in localStorage, never in S, so it never
-// syncs. Packs are downloaded per device, and a phone and an iPad want different sizes; the
+// syncs. Packs are downloaded per device, and phones and tablets want different sizes; the
 // profile, its workouts and its history are not touched by any of this.
 import { MOBILE } from './mobile.js'
 import { EXIDX } from './exercises.js'
@@ -30,9 +27,6 @@ import { PACK_QUALITIES, FIGURES, packId, packDrawingId, readChoice, wantedPack,
 export const PREFS_KEY = 'gym_anim_v1'
 export const ALL_PACKS = PACK_QUALITIES.flatMap(px => FIGURES.map(f => packId(px, f)))
 const PROBE_EX = '0001'
-const MB = 1024 * 1024
-// What the packs uploaded so far take to download, until Apple's own figure (info) is in.
-export const KNOWN_DOWNLOAD_BYTES = { 'anim-480-male': 749.5 * MB, 'anim-480-female': 742.0 * MB }
 export const probeFor = id => packDrawingId(EXIDX[PROBE_EX], id.endsWith('-female') ? 'female' : 'male')
 
 /* ---------------------------------------------------------------- the choice, per device */
@@ -58,8 +52,8 @@ export const deviceInfo = () => {
 
 /* ---------------------------------------------------------------- state */
 // packs: { [packId]: { state: 'none'|'ready'|'downloading'|'failed'|'needs-wifi', progress, bytes, base, downloadSize } }
-// offered: the pack ids this build has (Android's Play build says), or null for all of them (iOS)
-let state = { available: false, testflight: false, offered: null, checked: false, packs: {}, prefs: readPrefs() }
+// offered: the pack ids this build has, or null if the plugin did not report them
+let state = { available: false, debug: false, offered: null, checked: false, packs: {}, prefs: readPrefs() }
 const listeners = new Set()
 const emit = () => { for (const fn of listeners) fn() }
 export const subscribe = fn => { listeners.add(fn); return () => listeners.delete(fn) }
@@ -93,7 +87,7 @@ async function readPack(p, id) {
   } catch { setPack(id, { state: 'none', base: null }) }
 }
 
-// Apple's download size for a pack, when it says (it needs the network once).
+// The store's download size for a pack, when known.
 async function readInfo(p, id) {
   try {
     const r = await p.Packs.info({ packId: id })
@@ -102,9 +96,8 @@ async function readInfo(p, id) {
   } catch { /* the built-in figure, or none */ }
 }
 
-/** What downloading a pack takes, in bytes: Apple's figure, else the known one, else null. */
-// (The known figures are Apple's packs: a build that names its own packs gets its sizes from its store.)
-export const downloadBytes = (id, s = state) => s.packs[id]?.downloadSize || (s.offered ? null : KNOWN_DOWNLOAD_BYTES[id]) || null
+/** What downloading a pack takes, in bytes, or null until the store reports it. */
+export const downloadBytes = (id, s = state) => s.packs[id]?.downloadSize || null
 
 /** The qualities this build has a pack of for a figure: all the sharper ones, or those it names. */
 export const offeredQualities = (figure, s = state) =>
@@ -126,13 +119,13 @@ export function targetPack(choice, figure, device = deviceInfo(), s = state) {
 export async function refresh() {
   const p = await packsPlugin()
   if (!p) { state = { ...state, checked: true, available: false }; emit(); return state }
-  let available = false, testflight = false, offered = null
+  let available = false, debug = false, offered = null
   try {
     const r = await p.Packs.available()
-    available = !!r?.available; testflight = !!r?.testflight
+    available = !!r?.available; debug = !!r?.debug
     if (Array.isArray(r?.packs)) offered = r.packs.filter(id => ALL_PACKS.includes(id))
   } catch { available = false }
-  state = { ...state, checked: true, available, testflight, offered }
+  state = { ...state, checked: true, available, debug, offered }
   emit()
   if (available) {
     const ids = offered || ALL_PACKS
@@ -195,7 +188,7 @@ export function ensureWanted(figure, device = deviceInfo()) {
 }
 
 /**
- * For the details row (TestFlight builds): what the native side says about one pack, and whether
+ * For the details row (debug builds): what the native side says about one pack, and whether
  * its probe drawing really loads as an image from where the page reads it.
  */
 export async function diagnose(id, loadImage = defaultLoadImage) {
@@ -222,5 +215,5 @@ function defaultLoadImage(src) {
 
 export function _resetAnimPacks(next = {}) {
   pluginP = null; progressHooked = false; downloads.clear()
-  state = { available: false, testflight: false, offered: null, checked: false, packs: {}, prefs: readPrefs(), ...next }
+  state = { available: false, debug: false, offered: null, checked: false, packs: {}, prefs: readPrefs(), ...next }
 }

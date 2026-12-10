@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { MOBILE } from '../lib/mobile.js'
-import { platformNow } from '../lib/platform-now.js'
 import { MODULES, GROUPS, PRESETS, isOn, presetOf, presetModules, applyPreset, setModule, turnedOff, onCount } from '../lib/modules.js'
 import { moduleCopy, groupCopy, presetCopy } from '../lib/modules-copy.js'
 import { confirmSheet } from '../sheets.jsx'
@@ -22,7 +21,7 @@ function useConnections() {
     const put = patch => { if (!gone) setFound(f => ({ ...f, ...patch })) }
     if (MOBILE) {
       import('../lib/health-sync.js').then(m => m.loadHealth()).then(h => {
-        if (h && (h.on || h.readHr || h.readWeight)) put({ health: platformNow() === 'android' ? 'Health Connect' : 'Apple Health' })
+        if (h && (h.on || h.readHr || h.readWeight)) put({ health: 'Health Connect' })
       }).catch(() => {})
     }
     return () => { gone = true }

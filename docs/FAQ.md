@@ -18,12 +18,10 @@ No, there are three ways to use it:
 - **Your own instance:** `docker compose up` on any machine with Docker gives you sync between
   devices and profiles for friends and family. See [SELF_HOSTING.md](SELF_HOSTING.md).
 
-### Is there an iPhone app?
+### Can I use it on an iPhone or iPad?
 
-Yes: [openGym is in the App Store](https://apps.apple.com/app/id6822275400), for iPhone and iPad,
-in every App Store country. It works on the phone alone or connected to your own server.
-You can also add a self-hosted openGym to your home screen from Safari (a full PWA that works
-offline), or build the app onto your own phone with Xcode; both are in [MOBILE.md](MOBILE.md).
+This personal POC supports the browser/PWA on Apple devices, not the native iOS app. Open
+your self-hosted instance in Safari and choose Share → Add to Home Screen. See [MOBILE.md](MOBILE.md).
 
 ### Is it on Google Play?
 

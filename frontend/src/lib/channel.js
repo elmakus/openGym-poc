@@ -3,7 +3,6 @@
 //   'play'     Google Play, which updates it (and does not allow an app to update itself)
 //   'fdroid'   F-Droid, which builds it from source and updates it. Nothing from Google Play
 //              services in it: the check-in scanner is the browser's
-//   'appstore' the iPhone app, updated by the App Store
 //   'web'      the browser, updated with its server
 // Android says which build it is (ChannelPlugin.java, the build flavour). An APK from before the
 // plugin existed is a sideloaded one: the Play build never shipped without it.
@@ -18,7 +17,6 @@ function channelInfo() {
     if (!MOBILE) return { channel: 'web', gymReminder: false }
     const { Capacitor, registerPlugin } = await import('@capacitor/core')
     const platform = Capacitor.getPlatform()
-    if (platform === 'ios') return { channel: 'appstore', gymReminder: true }
     if (platform !== 'android') return { channel: 'web', gymReminder: false }
     try {
       const r = await registerPlugin('Channel').get()
@@ -48,6 +46,7 @@ export async function selfUpdates() {
  *  (closed source) and scans with the WebView's camera, like the browser (lib/scan.js). */
 export async function nativeScanner() {
   if (!MOBILE) return false
-  return (await getChannel()) !== 'fdroid'
+  const channel = await getChannel()
+  return channel === 'sideload' || channel === 'play'
 }
 

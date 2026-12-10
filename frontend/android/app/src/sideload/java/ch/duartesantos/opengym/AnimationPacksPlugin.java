@@ -10,8 +10,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * The sharper exercise animations as asset packs (frontend lib/anim-packs.js), in the sideloaded
  * APK: it has no Play Store behind it to deliver them, so there are none. Every call answers
  * "unavailable" and the app shows the animations built into it (240 px in the release APK). The
- * Google Play build has the real one (src/play, Play Asset Delivery); the interface is the iOS
- * plugin's, so the page needs no Android branch.
+ * Google Play build has the real one (src/play, Play Asset Delivery); both use the same interface.
  */
 @CapacitorPlugin(name = "AnimationPacks")
 public class AnimationPacksPlugin extends Plugin {

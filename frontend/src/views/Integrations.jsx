@@ -17,7 +17,7 @@ import { isOn } from '../lib/modules.js'
 
 /* Settings → Integrations (v1.4.4): one directory of what openGym can talk to, grouped, each card
    with what it is, whether it is on, and the one thing to do next. The cards are thin on purpose:
-   Apple Health and Health Connect keep their switches on their own page, the imports and the CSV
+   Health Connect keeps its switches on their own page, the imports and the CSV
    export open the sheets Data & backup has always opened. lib/integrations.js decides
    which card shows where; this file only draws them. */
 
@@ -79,12 +79,12 @@ function Card({ card, onOpen, onAction }) {
   </div>
 }
 
-export default function IntegrationsPage({ android = false, ios = false }) {
+export default function IntegrationsPage({ android = false }) {
   const nav = useNavigate()
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
   const health = useHealth()
-  const platform = MOBILE ? (ios ? 'ios' : android ? 'android' : health?.platform || platformNow()) : null
+  const platform = MOBILE ? (android ? 'android' : health?.platform || platformNow()) : null
   const S = useStore(s => s.S)
   const ctx = {
     mobile: MOBILE, platform, demo: DEMO, health,
@@ -95,8 +95,8 @@ export default function IntegrationsPage({ android = false, ios = false }) {
   const act = card => {
     const { status } = card.state
     switch (card.id) {
-      case 'apple-health': case 'health-connect':
-        if (status === 'device') return infoSheet(card, t('This one lives in the openGym phone app: Apple Health on iPhone, Health Connect on Android.'))
+      case 'health-connect':
+        if (status === 'device') return infoSheet(card, t('This lives in the openGym phone app.'))
         return nav('/settings/' + card.id)
       case 'hevy': return importFromHevy()
       case 'files': return fileRef.current?.click()
@@ -106,7 +106,7 @@ export default function IntegrationsPage({ android = false, ios = false }) {
   }
   const open = card => {
     if (card.state.status === 'device') return act(card)
-    if (card.id === 'apple-health' || card.id === 'health-connect') {
+    if (card.id === 'health-connect') {
       return detailSheet(card, { act: () => act(card), health, onDisconnect: healthOn(health) ? () => disconnectHealth(card, toast) : null, retry: () => nav('/settings/' + card.id) })
     }
     detailSheet(card, { act: () => act(card) })
@@ -149,10 +149,7 @@ async function offAll(removeWritten, toast) {
 /* ---------------- "works with" ---------------- */
 
 function WorksWith({ platform, nav }) {
-  const store = platform === 'ios' ? 'Apple Health' : platform === 'android' ? 'Health Connect' : null
-  return <Section title={t('Works with')} footer={store
-    ? t('No extra connection needed: they write to {0}, and openGym reads from there.', store)
-    : t('No extra connection needed: they write to Apple Health or Health Connect, and the openGym phone app reads from there.')}>
+  return <Section title={t('Works with')} footer={platform === 'android' ? t('No extra connection needed: they write to {0}, and openGym reads from there.', 'Health Connect') : null}>
     <div className="intg-chips">
       {WORKS_WITH.map(w => <button key={w.name} className="btn xs intg-chip" onClick={() => worksWithSheet(w, platform, nav)}>
         <Icon name={w.glyph} /><span translate="no">{w.name}</span>
@@ -168,20 +165,22 @@ const READS = {
 }
 
 function worksWithSheet(w, platform, nav) {
-  const store = platform === 'ios' ? 'apple-health' : platform === 'android' ? 'health-connect' : null
+  const store = platform === 'android' ? 'health-connect' : null
   sheet(close => <>
     <SheetHead icon={w.glyph} title={w.name} />
-    <p className="intg-lead">{t('{0} has no direct line to openGym, and it does not need one.', w.name)}</p>
+    {store && <p className="intg-lead">{t('{0} has no direct line to openGym, and it does not need one.', w.name)}</p>}
     {/* Three facts, not three settings: plain rows, no tinted tile on each (Integrations pass, I6). */}
     <Section className="intg-facts">
       <Row title={t('How it gets here')}
-        subtitle={t('{0} saves to Apple Health on iPhone or Health Connect on Android. openGym reads from there.', w.name)} />
-      <Row title={t('What openGym reads')} subtitle={t(READS[w.reads])} />
-      <Row title={t('What it does not do')} subtitle={t('Workouts logged in openGym go to the health store, not back into {0} itself.', w.name)} />
+        subtitle={store ? t('Health Connect') : t('Not available on this device')} />
+      {store && <>
+        <Row title={t('What openGym reads')} subtitle={t(READS[w.reads])} />
+        <Row title={t('What it does not do')} subtitle={t('Workouts logged in openGym go to the health store, not back into {0} itself.', w.name)} />
+      </>}
     </Section>
     {store
       ? <Button variant="primary" onClick={() => { close(); nav('/settings/' + store) }}>{t('Set up {0}', CARD[store].name)}</Button>
-      : <p className="intg-note">{t('Install the openGym app on your phone to use this.')}</p>}
+      : null}
   </>)
 }
 

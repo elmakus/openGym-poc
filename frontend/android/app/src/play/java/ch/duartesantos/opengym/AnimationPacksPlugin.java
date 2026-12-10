@@ -43,8 +43,7 @@ import org.json.JSONObject;
 
 /**
  * The sharper exercise animations as Google Play asset packs (Play Asset Delivery, on demand),
- * the Google Play build's side of frontend lib/anim-packs.js; the same calls as the iPhone's
- * AnimationPacksPlugin.swift.
+ * the Google Play build's side of frontend lib/anim-packs.js.
  *
  * Which packs this build has is assets/anim-packs.json, written with the packs themselves by
  * scripts/android/make-asset-packs.mjs on the release machine: one entry per pack the page knows
@@ -168,7 +167,7 @@ public class AnimationPacksPlugin extends Plugin {
     public void available(PluginCall call) {
         JSObject ret = new JSObject();
         ret.put("available", !parts.isEmpty());
-        ret.put("testflight", BuildConfig.DEBUG);
+        ret.put("debug", BuildConfig.DEBUG);
         // The packs this build has: the page offers only those (a quality may not be encoded yet).
         JSArray ids = new JSArray();
         for (String id : parts.keySet()) ids.put(id);

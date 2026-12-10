@@ -9,7 +9,7 @@
 // Since v1.4.3 the same fields can also come from the phone's health hub (hrFromSamples below),
 // they only ever fill a set that has none, so an existing reading is never replaced. A finished workout may carry the session's too:
 //
-//   hr      { avg, max, src, n }  src: 'watch' | 'hc' (Health Connect) | 'ah' (Apple Health),
+//   hr      { avg, max, src, n }  src: 'watch' | 'hc' (Health Connect) | 'ah' (historical Apple Health),
 //                                 n: how many samples it was worked out from
 import { modeOf } from './history.js'
 import { isSideSet, dropsOf } from './workout-model.js'
@@ -34,8 +34,8 @@ export function hrLabel(set) {
 
 /* ------------------------------------------------ heart rate read back from the phone's hub -- */
 //
-// Health Connect (Android) and Apple Health (iPhone) collect the heart rate every watch and band
-// saves there: Fitbit, Galaxy Watch, Pixel Watch, Polar, Amazfit, Xiaomi, Gadgetbridge...
+// Health Connect collects the heart rate every watch and band saves there:
+// Fitbit, Galaxy Watch, Pixel Watch, Polar, Amazfit, Xiaomi, Gadgetbridge...
 // lib/health-sync.js reads the samples between a finished workout's start and end; this works
 // out which of them belong to which set. openGym keeps a tick per set (`at`), not a start, so a
 // set's window is estimated: it ends at the

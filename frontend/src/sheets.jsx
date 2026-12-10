@@ -4031,7 +4031,7 @@ export function finishWorkoutSheet({ onDiscard } = {}) {
     ],
   })
 }
-// Finish and save without a question (also used by the Live Activity).
+// Finish and save without a question.
 export const finishWorkoutNow = () => doFinishWorkout()
 function doFinishWorkout() {
   const st = S()

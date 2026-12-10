@@ -4,13 +4,12 @@
 //
 // LICENCE. The animations are licensed from Gym visual. The repository, the web build and every
 // self-hosted server only ever have the 180 px files; anything larger reaches people only inside
-// the official store apps: built into the package, or in an Apple-hosted asset pack (Background
-// Assets) / a Play asset pack that the store itself delivers. Never from a server of ours, never as
+// the official store apps: built into the package, or in a Play asset pack that the store itself delivers. Never from a server of ours, never as
 // a URL anyone can fetch. This file only ever names files by drawing id; it never reads one.
 //
 // The packs: one per quality and figure, `anim-<px>-male` / `anim-<px>-female`. A figure's pack
 // holds every drawing that figure shows: each catalogue exercise's drawing for that figure, or its
-// own when it is drawn once (those are in both packs). scripts/media/make-pack-manifests.mjs writes
+// own when it is drawn once (those are in both packs). scripts/android/make-asset-packs.mjs writes
 // them from the catalogue with the same rule (packDrawingId below). Inside a pack a drawing sits at
 // `<packId>/<drawing id>.webp`, so two packs installed side by side never share a path.
 //

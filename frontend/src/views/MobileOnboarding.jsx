@@ -97,7 +97,7 @@ export function ConnectSheet({ close, initialUrl = '', again = false }) {
   const ref = useRef(null)
   const codeRef = useRef(null)
   // The sheet stands on the keyboard and scrolls the focused field into view itself (index.css
-  // .kb-lift). On iOS the code field went out of sight above the screen (TestFlight build 26):
+  // .kb-lift). On WebKit the code field previously went out of sight above the screen:
   // the sheet sat at the bottom under the keys, so WebKit scrolled the pinned page to reach the
   // field, and the first focus came 250 ms into the sheet's 340 ms slide-up, measured on a
   // sheet still moving. The autofocus now waits for the sheet to land.

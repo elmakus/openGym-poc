@@ -1,5 +1,5 @@
-// What openGym takes back from the phone's health hub (#544, #127): Health Connect on Android,
-// Apple Health on the iPhone. Two things, each behind its own switch in Settings:
+// What openGym takes back from the phone's health hub (#544, #127): Health Connect on Android.
+// Two things, each behind its own switch in Settings:
 //
 //   - the heart rate during a finished workout, per set and for the session (lib/heart-rate.js
 //     works out which samples belong to which set), for every watch that saves to the hub;

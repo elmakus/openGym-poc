@@ -3,24 +3,23 @@ import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { planPacks, splitParts, moduleName, packIndex, moduleGradle, write, clean, PART_MAX_BYTES } from '../../../scripts/android/make-asset-packs.mjs'
-import { buildPacks } from '../../../scripts/media/make-pack-manifests.mjs'
 import { EXDB } from './exercises-data.js'
 import { packDrawingId } from './anim-quality.js'
 
 /* The Google Play asset packs scripts/android/make-asset-packs.mjs puts into the Android project
-   on the release machine: the same drawings per pack as the iPhone's, Play-valid names, split under
+   on the release machine: all drawings for each figure, Play-valid names, split under
    Play's 1.5 GB per-pack limit. File sizes are made up here: nothing reads a media file. */
 const sizeOf = () => 100_000
 const srcFor = px => `/media/${px}`
 
 describe('Play asset packs', () => {
-  it('hold exactly the drawings of the iPhone packs, at <packId>/<drawing>.webp', () => {
+  it('hold exactly the required drawings, at <packId>/<drawing>.webp', () => {
     const plan = planPacks({ qualities: [480], srcFor, sizeOf })
-    const ios = Object.fromEntries(buildPacks(EXDB, { qualities: [480] }).packs.map(p => [p.id, p.ids]))
     expect(plan.map(p => p.id).sort()).toEqual(['anim-480-female', 'anim-480-male'])
     for (const p of plan) {
       const ids = p.parts.flatMap(x => x.files.map(f => f.id))
-      expect(ids).toEqual(ios[p.id])
+      const required = [...new Set(EXDB.map(ex => packDrawingId(ex, p.figure)).filter(Boolean))].sort()
+      expect(ids).toEqual(required)
       expect(p.parts[0].files[0].src).toBe(`/media/480/${ids[0]}.webp`)
     }
   })

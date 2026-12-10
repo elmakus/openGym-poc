@@ -9,7 +9,7 @@ import { accentValue, applyAccent } from './lib/accent.js'
 import { seasonAccent } from './lib/seasonal.js'
 import { setLang, useLang, baseLang } from './lib/i18n.js'
 import { effectiveLang } from './lib/default-lang.js'
-import { setPlayOnSilent, setVibrate, setAlarmBuzzer, setNativeBuzzer } from './lib/sound.js'
+import { setPlayOnSilent, setVibrate, setAlarmBuzzer } from './lib/sound.js'
 import { buzzAsAlarm } from './lib/rest-alert.js'
 import { setNav, notePath, keyBefore, navToWorkout, nav } from './lib/nav.js'
 import { onGymReminderOpen } from './lib/gym-reminder.js'
@@ -18,17 +18,13 @@ import { setSystemBarsLight } from './lib/system-bars.js'
 import { initBackButton } from './lib/back.js'
 import { installEdgeSwipeBack, BACK_PREVIEW_EVENT } from './lib/edge-swipe-back.js'
 import { pageMotion } from './lib/page-motion.js'
-import { startPhoneWorkout, patchSetHr } from './lib/phone-workout.js'
-import { stampWorkout } from './lib/sync-merge.js'
-import { startWidgetSync } from './lib/widgets.js'
 import { startWidgetLinks } from './lib/widget-links.js'
-import { startVoice, todayRoutineIds } from './lib/voice.js'
-import { startLiveActivitySync } from './lib/live-activity.js'
+import { todayRoutineIds } from './lib/voice.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
 import { syncPushSubscription } from './lib/push.js'
-import { MOBILE, nativePlatform } from './lib/mobile.js'
+import { MOBILE } from './lib/mobile.js'
 import { isOn } from './lib/modules.js'
 import { useTour, tourState, openTour, readTour, shouldOffer, resumeAt } from './lib/tour.js'
 import { exitWorkoutEdit, startFlow, bwSheet } from './sheets.jsx'
@@ -119,16 +115,14 @@ function Shell() {
   const loc = useLocation()
   const navType = useNavigationType()
   const { S, user, ready } = useStore()
-  // iOS: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
+  // WebKit: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
   // so it is applied here on load and on change rather than at each beep.
   useEffect(() => { setPlayOnSilent(!!S.soundOnSilent) }, [S.soundOnSilent])
   // Settings → Vibrate, the same way: one page-level switch rather than a check at each buzz.
   useEffect(() => { setVibrate(S.vibrate !== false) }, [S.vibrate])
   // Android app: "Vibrate when the phone is on silent" sends the end-of-rest buzz through the
-  // native side as an alarm (#375). buzzAsAlarm answers false off Android, so iOS buzzes as before.
+  // native side as an alarm (#375). buzzAsAlarm answers false off Android.
   useEffect(() => { setAlarmBuzzer(MOBILE && S.vibrate !== false && S.vibrateOnSilent ? buzzAsAlarm : null) }, [S.vibrate, S.vibrateOnSilent])
-  // iPhone app: the page cannot buzz (no navigator.vibrate), its native side can.
-  useEffect(() => { if (MOBILE) nativePlatform().then(p => { if (p === 'ios') setNativeBuzzer(buzzAsAlarm) }) }, [])
   // Store apps: which animation packs this device has, and the one the chosen quality wants for
   // the figure shown (components/Animations.jsx). Nothing on the web.
   useAnimPacksBoot()
@@ -417,43 +411,13 @@ export default function App() {
     initBackButton().then(fn => { if (gone) fn(); else stop = fn })
     return () => { gone = true; stop?.() }
   }, [])
-  // iOS: swipe from the left edge for the page's own back button (lib/edge-swipe-back.js)
+  // iOS home-screen web app: swipe from the edge for the page's own back button (lib/edge-swipe-back.js)
   useEffect(() => installEdgeSwipeBack(), [])
-  // iPhone app on iOS 26+: the phone's own workout session measures heart rate (#818).
-  useEffect(() => {
-    if (!MOBILE) return
-    let stop = null, gone = false
-    startPhoneWorkout({
-      useStore, useUI,
-      apply: patches => useStore.getState().update(s => {
-        for (const { where, fields } of patches) patchSetHr(s, where, fields, stampWorkout)
-      }),
-    }).then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
-    return () => { gone = true; stop?.() }
-  }, [])
-  // iPhone app: the Home Screen and Lock Screen widgets (lib/widgets.js) and
-  // the workout's Live Activity (lib/live-activity.js, iPhone). Nothing at all on the web.
-  useEffect(() => {
-    if (!MOBILE) return
-    const stops = [], gone = { v: false }
-    const keep = fn => { if (gone.v) fn(); else stops.push(fn) }
-    startWidgetSync({ useStore }).then(keep).catch(() => {})
-    startLiveActivitySync({ useStore, useUI }).then(keep).catch(() => {})
-    return () => { gone.v = true; stops.forEach(fn => fn()) }
-  }, [])
-  // Phone app: a tap on a widget opens the screen it is about (lib/widget-links.js).
+  // Android launcher shortcuts open the corresponding screen (lib/widget-links.js).
   useEffect(() => {
     if (!MOBILE) return
     let stop = null, gone = false
     startWidgetLinks({ getS: () => useStore.getState().S, nav, navToWorkout, startFlow, bwSheet, todayIds: todayRoutineIds })
-      .then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
-    return () => { gone = true; stop?.() }
-  }, [])
-  // iPhone app: weigh-ins Siri logged while the app was closed (lib/voice.js), brought in once.
-  useEffect(() => {
-    if (!MOBILE) return
-    let stop = null, gone = false
-    startVoice({ useStore, toast: msg => useUI.getState().toast(msg) })
       .then(fn => { if (gone) fn(); else stop = fn }).catch(() => {})
     return () => { gone = true; stop?.() }
   }, [])

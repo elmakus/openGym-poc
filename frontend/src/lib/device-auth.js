@@ -1,8 +1,7 @@
-// The phone's own screen lock (Face ID, Touch ID, a fingerprint, the passcode), asked before the
+// The Android device's own screen lock, asked before the
 // phone app deletes an account its pairing proves (components/DeleteAccount.jsx): the server takes
 // a paired phone's word for a profile with no password, so the phone makes sure its owner is the
-// one holding it. The local `DeviceAuth` plugin does the asking: ios/App/App/DeviceAuthPlugin.swift
-// (LocalAuthentication, .deviceOwnerAuthentication) and android/.../DeviceAuthPlugin.java
+// one holding it. The local `DeviceAuth` plugin does the asking: android/.../DeviceAuthPlugin.java
 // (BiometricPrompt, or the lock screen's own confirm before Android 10). The web build never
 // gets here: every call answers as if there were no plugin and registers nothing.
 import { MOBILE } from './mobile.js'

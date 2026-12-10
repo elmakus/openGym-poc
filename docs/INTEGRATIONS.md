@@ -6,22 +6,20 @@ you switch it on.
 
 | Card | Where it works | What it does |
 |---|---|---|
-| **Apple Health** | iPhone app | Finished workouts and weigh-ins go to Apple Health; heart rate from your watch and weigh-ins from your scale come back. |
-| **Health Connect** | Android app | The same, with Health Connect. |
+| **Health Connect** | Android app | Finished workouts and weigh-ins go to Health Connect; recorded heart rate and weigh-ins can be read back. |
 | **Hevy** | everywhere | A one-off import of your Hevy history with a Hevy Pro API key. |
 | **Import a file** | everywhere | Strong, FitNotes, Hevy CSV, GymMane or an Apple Health export, once ([details](DATA_IMPORTS.md)). |
 | **Spreadsheet (CSV)** | everywhere | Every set, weigh-in and measurement as a CSV openGym can read back. |
 
-Apple Health and Health Connect keep their switches on their own page (Settings → Integrations →
-Apple Health / Health Connect; Data & backup has a way there too). The imports and the CSV export
+Health Connect keeps its switches on its own page (Settings → Integrations →
+Health Connect; Data & backup has a way there too). The imports and the CSV export
 are the same sheets Data & backup opens.
 
 ## Works with: COROS, Polar, Fitbit, Samsung Health, Oura, Withings, Renpho
 
-None of these has a direct line to openGym, and none needs one. Their own apps save to Apple Health
-on iPhone or Health Connect on Android, and openGym reads from there:
+None of these has a direct line to openGym, and none needs one. Their own apps can save to Health Connect on Android, and openGym reads from there:
 
-- **Heart rate** during your workouts (Settings → Integrations → Apple Health / Health Connect →
+- **Heart rate** during your workouts (Settings → Integrations → Health Connect →
   *Heart rate from your watch*): each set gets the heart rate your watch saved.
 - **Weigh-ins** from a smart scale (*Weigh-ins from other apps*). One you type in yourself always
   wins.

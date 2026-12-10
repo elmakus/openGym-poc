@@ -8,10 +8,8 @@
 //   https://opengym.ch/nfc?ex=ID               a machine: jump to that exercise in the workout
 //
 // An https link and not only our own scheme, because that is what a phone reads with the app
-// closed: Android hands the tag to the app through the NDEF_DISCOVERED filter in the manifest,
-// and iOS background tag reading only routes web links (custom schemes are not supported there);
-// until opengym.ch is an associated domain of the iPhone app, the link opens opengym.ch/nfc in
-// Safari, which hands it on as opengym://nfc?... A phone without openGym lands on that page too.
+// closed: Android hands the tag to the app through the NDEF_DISCOVERED filter in the manifest.
+// A phone without openGym lands on the website page.
 // The short opengym:// forms (opengym://checkin, opengym://exercise/ID) are read as well.
 //
 // Only our own stickers: nothing here reads, copies or emulates a gym's access card.

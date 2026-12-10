@@ -1,6 +1,6 @@
 // A fetch for the phone that does not go through the WebView.
 //
-// In the native app the WebView's origin is capacitor://localhost, and an endpoint that has no
+// In the Android app the WebView's origin is https://localhost, and an endpoint that has no
 // CORS story for that origin would refuse the preflight before a byte of the request went out.
 // CapacitorHttp.request() makes the call from native code instead, where CORS does not exist.
 //
@@ -20,10 +20,8 @@ export async function nativeFetch(url, init = {}) {
   if (typeof data === 'string') { try { data = JSON.parse(data) } catch { /* send as-is */ } }
 
   const readTimeout = 40 * 60000
-  // Capacitor iOS maps connectTimeout to URLRequest.timeoutInterval and ignores readTimeout
-  // whenever both are present. Give that single timer the full transport budget; Android keeps
-  // the two phases separate and can still fail a dead connection quickly.
-  const connectTimeout = cap.Capacitor.getPlatform() === 'ios' ? readTimeout : 30000
+  // Android keeps the connection and read phases separate.
+  const connectTimeout = 30000
   const request = cap.CapacitorHttp.request({
     url, method: init.method || 'GET', headers, data,
     // The read timeout is not the caller's timeout: that is the AbortSignal's job. This only

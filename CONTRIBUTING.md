@@ -7,7 +7,7 @@ to keep it that way: easy to read, easy to self-host.
 
 ```
 frontend/  React + Vite app (src/views, src/components, src/store, src/lib). Builds to static files.
-           android/ and ios/ are the Capacitor shells for the phone apps (docs/MOBILE.md).
+           android/ is the Capacitor shell for the phone app (docs/MOBILE.md).
 api/       Backend: server.js on plain node:http, two direct dependencies (@simplewebauthn/server,
            web-push). openapi.yaml documents every route.
 web/       Multi-stage Dockerfile (builds the frontend, serves it with nginx) and the nginx template.
@@ -76,11 +76,8 @@ it in review.
 
 See the [CI and release diagram](docs/ARCHITECTURE.md#ci-and-releases).
 
-A pull request runs the two test suites and builds and boots both api image targets. Changes to
-the iPhone app (`frontend/ios`) can run the `iOS` workflow too (build, UI tests and the
-HealthReadCore tests on a macOS runner); ask in the pull request if a maintainer should start it. Signed
-APKs, TestFlight and App Store builds are made by the maintainer at release time, so if your change
-needs a phone build to be judged, say so and we'll put it on TestFlight or send you an APK.
+The test workflow runs the two test suites, builds and boots the api image, and compiles Android.
+This personal POC does not publish signed APKs or store builds.
 A first-time contributor's workflows wait for a maintainer to approve them, so "no checks yet"
 just means nobody has pressed the button.
 
@@ -122,5 +119,5 @@ login issues are an origin mismatch.
 Before your first pull request is merged, you sign the [Contributor License Agreement](CLA.md) once,
 by commenting the sentence the CLA check asks for on your pull request. It covers all your past and
 future contributions. You keep the copyright in your work; openGym may use and relicense it, which
-is what keeps the app possible in the App Store and Google Play long term. Every version released
+is what keeps the app possible in Google Play long term. Every version released
 under the [GNU AGPL v3.0](LICENSE) stays available under it.

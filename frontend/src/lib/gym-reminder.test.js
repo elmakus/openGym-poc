@@ -28,15 +28,10 @@ vi.mock('@capacitor/core', () => ({
     })
   },
 }))
-const ln = vi.hoisted(() => ({ listeners: {} }))
-vi.mock('@capacitor/local-notifications', () => ({
-  LocalNotifications: { addListener: async (ev, fn) => { ln.listeners[ev] = fn; return { remove: () => { delete ln.listeners[ev] } } } },
-}))
-
 import {
   clampRadius, normGym, normConfig, normWindow, inWindow, skipReason, statusOf, copyFor, distanceM,
   readGymConfig, saveGymConfig, loadGymConfig, pushGymStatus, onGymReminderOpen, _resetGymReminder,
-  GYM_KEY, RADIUS, MAX_GYMS, NOTIFICATION_ID,
+  GYM_KEY, RADIUS, MAX_GYMS,
 } from './gym-reminder.js'
 
 const at = (iso, hhmm) => new Date(`${iso}T${hhmm}:00`)
@@ -47,7 +42,6 @@ const flush = () => new Promise(r => setTimeout(r, 0))
 beforeEach(() => {
   mocks.MOBILE = true; mocks.platform = 'android'; mocks.registered = 0; mocks.calls = []; mocks.listeners = {}; mocks.auth = null
   mocks.get = null; mocks.configure = { watching: 1, permission: { location: 'granted', background: 'granted' } }; mocks.status = undefined
-  ln.listeners = {}
   localStorage.clear()
   _resetGymReminder()
 })
@@ -228,16 +222,14 @@ describe('a tap on the notification', () => {
     stop()
     expect(mocks.listeners.open).toBeUndefined()
   })
-  it('iOS: Capacitor\'s local-notification tap with our id, not the other notifications', async () => {
+  it('does not register the reminder on a retired native platform', async () => {
     mocks.platform = 'ios'
     const cb = vi.fn()
-    onGymReminderOpen(cb)
-    await flush(); await flush(); await flush()
-    const fire = ln.listeners.localNotificationActionPerformed
-    fire({ actionId: 'tap', notification: { id: 1000 } })
-    fire({ actionId: 'dismiss', notification: { id: NOTIFICATION_ID } })
+    const stop = onGymReminderOpen(cb)
+    await flush(); await flush()
+    expect(mocks.registered).toBe(0)
+    expect(mocks.listeners).toEqual({})
     expect(cb).not.toHaveBeenCalled()
-    fire({ actionId: 'tap', notification: { id: NOTIFICATION_ID } })
-    expect(cb).toHaveBeenCalledTimes(1)
+    stop()
   })
 })

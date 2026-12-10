@@ -22,14 +22,14 @@ cannot be switched off.
 | **Strength levels** | The Strength levels card in Stats, the level in an exercise's detail, the About you row. |
 | **Form videos** | Filming a set, the video badge on a set row, the form videos in an exercise's detail. Videos you filmed stay. |
 | **Gym check-in** | The check-in card on Home, the check-in screen with your membership codes, NFC stickers. Your cards stay. Before 1.4.4 this had its own switch in Look & Home, which still counts until you set the module. |
-| **Body** | The body weight card on Home, the Body part of Stats (weight chart, goal, measurements, progress photos) and its Weight 30d figure, the weigh-in before a workout, the measurements and photos screens, the weight block of the widgets, the body weight settings. |
-| **Health** | The Apple Health and Health Connect pages and cards, the Works with list, live heart rate during a workout, recovery tips on Home. Syncing with the health app pauses (see below). |
+| **Body** | The body weight card on Home, the Body part of Stats (weight chart, goal, measurements, progress photos) and its Weight 30d figure, the weigh-in before a workout, the measurements and photos screens and the body weight settings. |
+| **Health** | The Health Connect pages and cards, the Works with list, recovery tips on Home. Syncing with the health app pauses (see below). |
 | **Motivation** | The streak card on Home and in Stats, monthly challenges and the trophy shelf, the week and month recap, Your year (its Home card, its Stats rows and its December notification), Share as image. With it off, Weekly sets on Home gets a small card of its own. |
 | **Seasonal themes** | Halloween, Christmas and the advent calendar, their colours and decorations, the Seasonal themes page. |
 
 A module that is off is gone everywhere it shows: Home, Stats and its index, Settings pages and
 rows, the Settings search, tour stops that point at it (they are passed over), notifications it
-would send, widget fields.
+would send.
 
 ## Presets
 
@@ -51,7 +51,7 @@ it was.
 
 A module that is connected to something asks once before it goes off and says what pauses:
 
-- **Health**: the sync with Apple Health or Health Connect pauses, in both directions. Nothing is
+- **Health**: the sync with Health Connect pauses, in both directions. Nothing is
   disconnected; switched back on, it catches up with what changed meanwhile.
 
 ## Sync

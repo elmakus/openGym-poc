@@ -1,7 +1,5 @@
-// The pairing file (opengym-remote.json) holds the phone's session token. On iOS it lives in
-// Library/NoCloud, which the Filesystem plugin excludes from iCloud and computer backups, and an
-// iPhone paired before that has its file moved there out of Documents once. Android keeps it in
-// the app's files, excluded by name in its backup rules (android-backup.test.js).
+// The pairing file holds the Android app's session token and is excluded by name from backups
+// and transfers (android-backup.test.js). Unsupported native shells must not touch it.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const h = vi.hoisted(() => ({ files: new Map(), platform: 'ios', stats: [] }))
@@ -32,22 +30,19 @@ beforeEach(async () => {
 const PAIRED = { mode: 'remote', base: 'https://gym.example', token: 'tok', user: { id: 'u1' } }
 
 describe('the pairing file', () => {
-  it('on iOS is written to Library/NoCloud, never to Documents, and the folder is marked right away', async () => {
+  it('does not read, write or migrate existing pairing data on unsupported platforms', async () => {
     expect(M.MOBILE).toBe(true)
-    await M.saveRemoteFile(PAIRED)
-    expect([...h.files.keys()]).toEqual(['LIBRARY_NO_CLOUD/opengym-remote.json'])
-    expect(h.stats).toEqual(['LIBRARY_NO_CLOUD/opengym-remote.json'])
-    expect(await M.loadRemoteFile()).toEqual(PAIRED)
-  })
-
-  it('on iOS moves a pairing made before out of Documents, once', async () => {
     h.files.set('DATA/opengym-remote.json', JSON.stringify(PAIRED))
-    expect(await M.loadRemoteFile()).toEqual(PAIRED)
-    expect([...h.files.keys()]).toEqual(['LIBRARY_NO_CLOUD/opengym-remote.json'])
-    expect(await M.loadRemoteFile()).toEqual(PAIRED)
+    h.files.set('LIBRARY_NO_CLOUD/opengym-remote.json', JSON.stringify(PAIRED))
+    const before = [...h.files.entries()]
+    expect(await M.loadRemoteFile()).toBeNull()
+    await M.saveRemoteFile({ mode: 'local' })
+    expect([...h.files.entries()]).toEqual(before)
+    expect(h.stats).toEqual([])
   })
 
-  it('on iOS with nothing anywhere is still "never decided"', async () => {
+  it('on Android with no saved pairing is still "never decided"', async () => {
+    h.platform = 'android'
     expect(await M.loadRemoteFile()).toBeNull()
   })
 

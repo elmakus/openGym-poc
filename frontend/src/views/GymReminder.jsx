@@ -3,8 +3,7 @@
 // the second time (after the owner tried build 45 on an iPhone) to work like Apple Maps: adding a
 // gym is a search first (type, the results come as you type, tap one), and only then a small map
 // to fine-tune it, where you drag the map under a pin that stays in the middle. Everything else is
-// plain Settings rows. On the iPhone the search is Apple's (lib/gym-places.js findPlaces), on
-// Android OpenStreetMap's; the map is OpenStreetMap on both (components/GymMap.jsx).
+// plain Settings rows. Search and map use OpenStreetMap data.
 // What is kept and how the phone watches it: lib/gym-reminder.js.
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -16,25 +15,23 @@ import { gymsOf, gymLabel } from '../lib/gym-inventory.js'
 import Icon from '../components/Icon.jsx'
 import GymMap from '../components/GymMap.jsx'
 import { confirmSheet } from '../sheets.jsx'
-import { platformNow } from '../lib/platform-now.js'
-import { findPlaces, placeOfPick, addressAt, searchSource, fmtDistance, googleMapsUrl, appleMapsUrl } from '../lib/gym-places.js'
+import { findPlaces, placeOfPick, addressAt, fmtDistance, googleMapsUrl } from '../lib/gym-places.js'
 import {
   RADIUS_PRESETS, MAX_GYMS, DEFAULT_WINDOW, normConfig, normGym, statusOf,
   loadGymConfig, saveGymConfig, gymPermissions, askForegroundLocation, askBackgroundLocation,
   currentPosition, openAppSettings,
 } from '../lib/gym-reminder.js'
 
-const ios = () => platformNow() === 'ios'
 // How long the search waits after the last key before it asks.
 export const TYPE_PAUSE_MS = 350
 
 // The one place a permission is explained before the system asks for it.
 const explainAlways = () => new Promise(resolve => confirmSheet({
-  title: ios() ? t('Allow location “Always”?') : t('Allow location “All the time”?'),
+  title: t('Allow location “All the time”?'),
   message: <>
     <p>{t('To notice that you walked into your gym while openGym is closed, the phone needs to let it see your location in the background.')}</p>
     <p style={{ marginTop: 8 }}>{t('The phone itself watches the gyms you added and only wakes openGym when you arrive. No tracking in between, and your locations never leave this phone.')}</p>
-    {!ios() && <p style={{ marginTop: 8 }}>{t('On the next screen, pick “Allow all the time”.')}</p>}
+    <p style={{ marginTop: 8 }}>{t('On the next screen, pick “Allow all the time”.')}</p>
   </>,
   // One button that always leads to the phone's own dialog, where the no belongs (App Review
   // 5.1.1(iv), the same rule as the first-start permission screens).
@@ -44,7 +41,7 @@ const explainAlways = () => new Promise(resolve => confirmSheet({
   onConfirm: () => resolve(true),
 }))
 
-const permLabel = p => !p ? '' : p.background === 'granted' ? (ios() ? t('Always') : t('All the time'))
+const permLabel = p => !p ? '' : p.background === 'granted' ? t('All the time')
   : p.location === 'granted' ? t('Only while using the app') : p.location === 'denied' ? t('Not allowed') : t('Not asked yet')
 
 const noLocation = () => t('Location isn’t allowed for openGym. You can change that in the phone’s settings.')
@@ -185,13 +182,10 @@ export function GymFindPage({ find = findPlaces }) {
   const [hits, setHits] = useState(null)
   const [status, setStatus] = useState('idle')
   const [near, setNear] = useState(null)
-  const [source, setSource] = useState(null)
   const [locating, setLocating] = useState(false)
-  const [picking, setPicking] = useState(null)
   const asked = useRef(0)
   useEffect(() => {
     let gone = false
-    searchSource().then(s => { if (!gone) setSource(s) })
     whereQuietly().then(p => { if (!gone && p) setNear(p) })
     return () => { gone = true }
   }, [])
@@ -211,12 +205,8 @@ export function GymFindPage({ find = findPlaces }) {
   }, [query, near?.lat, near?.lng])
 
   const open = draft => nav('/settings/gym-edit', { state: { draft, from: 'find' } })
-  const pick = async h => {
-    if (picking) return
-    setPicking(h.id)
-    let p = null
-    try { p = await placeOfPick(h) } catch { /* answered below */ }
-    setPicking(null)
+  const pick = h => {
+    const p = placeOfPick(h)
     if (!p) { toast(t('The search didn’t answer. Try again in a moment.')); return }
     open({ name: p.name || '', address: p.address || '', lat: p.lat, lng: p.lng })
   }
@@ -234,7 +224,7 @@ export function GymFindPage({ find = findPlaces }) {
     : status === 'error' && !hits?.length ? <Row className="gym-hit-none" title={t('The search didn’t answer. Try again in a moment.')} />
       : hits === null ? <Row className="gym-hit-none" title={t('Searching…')} />
         : !hits.length ? (status === 'busy' ? <Row className="gym-hit-none" title={t('Searching…')} /> : <Row className="gym-hit-none" title={t('Nothing found. Try a street and a town.')} />)
-          : hits.map(h => <Row key={h.id} className={'gym-hit' + (picking === h.id ? ' busy' : '')}
+          : hits.map(h => <Row key={h.id} className="gym-hit"
             icon={h.fitness ? 'dumbbell' : 'mapPin'} iconTint={h.fitness ? 'var(--acc)' : 'var(--grey)'}
             title={h.name} subtitle={[fmtDistance(h.distance), hintOf(h.kind), h.address].filter(Boolean).join(' · ')}
             onClick={() => pick(h)} />)
@@ -245,12 +235,12 @@ export function GymFindPage({ find = findPlaces }) {
         placeholder={t('Find your gym…')} aria-label={t('Find your gym…')} inputMode="search" enterKeyHint="search"
         autoComplete="off" autoCorrect="off" spellCheck={false} />
     </div>
-    <p className="gym-find-note">{source === 'apple' ? t('Searches go to Apple Maps. Your gyms stay on this phone.') : t('Searches go to OpenStreetMap. Your gyms stay on this phone.')}</p>
+    <p className="gym-find-note">{t('Searches go to OpenStreetMap. Your gyms stay on this phone.')}</p>
     <Section>
       <Row icon="location" iconTint="var(--blue)" className="gym-here" title={t('Current location')}
         subtitle={locating ? t('Finding you…') : null} onClick={here} />
     </Section>
-    {results && <Section className="gym-hits" footer={source === 'osm' && hits?.length ? '© OpenStreetMap' : null}>
+    {results && <Section className="gym-hits" footer={hits?.length ? '© OpenStreetMap' : null}>
       <div aria-live="polite" aria-busy={status === 'busy'}>{results}</div>
     </Section>}
   </>
@@ -334,7 +324,7 @@ export function GymEditPage() {
   })
   const radii = PRESETS.includes(gym.radius) ? PRESETS : [...PRESETS, gym.radius].sort((a, b) => a - b)
   const sizeName = r => r === RADIUS_PRESETS.small ? t('Small') : r === RADIUS_PRESETS.medium ? t('Medium') : r === RADIUS_PRESETS.large ? t('Large') : t('Custom')
-  const mapsLink = () => window.open(ios() ? appleMapsUrl(pos, gym.name) : googleMapsUrl(pos), '_blank', 'noopener')
+  const mapsLink = () => window.open(googleMapsUrl(pos), '_blank', 'noopener')
 
   return <>
     <div className="gmap">
@@ -380,7 +370,7 @@ export function GymEditPage() {
       <Button variant="primary" onClick={save} disabled={!pos}>{t('Save')}</Button>
     </div>
     <Section>
-      <Row icon="map" iconTint="var(--blue)" title={ios() ? t('Open in Apple Maps') : t('Open in Google Maps')} accessory="chevron" onClick={mapsLink} />
+      <Row icon="map" iconTint="var(--blue)" title={t('Open in Google Maps')} accessory="chevron" onClick={mapsLink} />
     </Section>
     {gym.id && <Section>
       <Row className="gym-remove" danger title={t('Remove')} onClick={remove} />

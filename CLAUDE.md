@@ -7,15 +7,14 @@ For people, the same map with diagrams is [docs/ARCHITECTURE.md](docs/ARCHITECTU
 
 openGym is a self-hosted gym and body-weight tracker. Two containers (`api` + `web`) plus a
 `./data` folder the user owns: no third-party account, no telemetry. Passkey (WebAuthn) login,
-installable as a PWA, and Capacitor apps for Android and iPhone (with widgets on iPhone) that work on their own or synced to a server. License: AGPL-3.0-or-later; the exercise
+installable as a PWA, and an Android Capacitor app that works on its own or synced to a server. License: AGPL-3.0-or-later; the exercise
 media are licensed separately (NOTICE.md).
 
 ## Project layout
 
 ```
 frontend/   React 19 + Vite app (src/views, src/components, src/store, src/lib, src/sheets.jsx).
-            android/ + ios/ are the Capacitor shells (docs/MOBILE.md); ios/ also holds
-            the widgets and the animation-pack downloader.
+            android/ is the Capacitor shell (docs/MOBILE.md).
 api/        Backend: server.js (plain node:http) plus small testable modules beside it.
             openapi.yaml documents every route.
 web/        Multi-stage Dockerfile (builds frontend, adds catalogue/media, serves with nginx) and
@@ -57,9 +56,9 @@ There is no linter/formatter config and no TypeScript; match the existing style 
 
 GitHub (`github.com/DuarteSantos8/openGym`) is the home of the project; `.github/workflows/mirror.yml`
 pushes `main` and `v*` tags to the GitLab mirror (fast-forward only, never push or merge there).
-Pull requests are gated by `.github/workflows/test.yml`; `ios.yml` compiles the iPhone app on a Mac
-runner. Release packages (APK, Play bundle, App Store IPA) are built and signed on the release
-machine, never in CI (see "Exercise media" below and docs/APP_STORES.md).
+Changes are gated by `.github/workflows/test.yml`, including Android compilation. Upstream
+release packages (APK and Play bundle) are built and signed on the release machine, never in CI
+(see "Exercise media" below and docs/APP_STORES.md). This personal POC does not publish releases.
 
 ## Architecture
 
@@ -153,7 +152,7 @@ which passkeys require). `web/nginx.conf.template` is rendered from env vars at 
 The stills and animations are licensed from Gym visual, not AGPL. Only 180 px files may be in the
 repository, CI, the web image, the demo or a self-hosted server (`scripts/catalogue/check-media.mjs`
 enforces it). Larger sizes exist only inside the APK and store packages, built on the release
-machine, or as Apple-hosted / Play asset packs. Never commit, upload or serve anything larger, and
+machine, or as Play asset packs. Never commit, upload or serve anything larger, and
 never feed the media to an AI tool.
 
 ## Guidelines from CONTRIBUTING.md worth knowing before changing code
