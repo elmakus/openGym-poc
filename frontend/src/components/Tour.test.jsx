@@ -133,7 +133,8 @@ describe('the first-run question', () => {
     expect(card().textContent).toContain('Change it anytime in Settings → Modules.')
     await click(radios[0])
     expect(useStore.getState().S.modules.body).toBe(false)
-    expect(useStore.getState().S.modules.effort).toBe(true)
+    expect(useStore.getState().S.modules.plates).toBe(true)
+    expect(useStore.getState().S.modules).not.toHaveProperty('effort')
     expect(card().querySelector('[data-preset="training"]').getAttribute('aria-checked')).toBe('true')
     // the choice holds whichever way the card closes, and the tour question is still there
     await click(btn('Skip'))
