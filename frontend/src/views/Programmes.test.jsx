@@ -103,7 +103,7 @@ describe('a programme', () => {
     expect(mocks.S.programmes.P.weeks).toEqual([{ rpe: 7 }, {}, {}])
   })
 
-  it('the week sheet sets a deload and an RPE', () => {
+  it('the week sheet sets a deload, without authoring RPE', () => {
     seed()
     mocks.S.programmes.P.days = { 1: ['r1'] }
     render(<ProgrammeEdit />)
@@ -114,8 +114,8 @@ describe('a programme', () => {
     click(host.querySelector('[role="switch"]'))
     expect(mocks.S.programmes.P.weeks[1]).toEqual({ deload: true })
     render(sheet(close))
-    click(button('RPE 8.5'))
-    expect(mocks.S.programmes.P.weeks[1]).toEqual({ deload: true, rpe: 8.5 })
+    expect(button('RPE 8.5')).toBeUndefined()
+    expect(mocks.S.programmes.P.weeks[0]).toEqual({ rpe: 7 })
     // The lift of its routine is there to get a %1RM.
     expect(host.querySelector('.prog-pct input')).not.toBeNull()
     render(sheet(close))

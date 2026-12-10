@@ -1191,8 +1191,7 @@ function ActiveWorkout() {
     // the row would centre a first row that a tall first block (a note, "Last time", the
     // progression line) pushes partly under the tab bar, and scroll the header away.
     if (!moved && scrollRestorePending()) return
-    // Rating the set (RIR or RPE, one picker) closes the sheet and ticks the set in one tap, and
-    // the sheet's un-pin puts the page back where it stood, now and once more a frame later
+    // A sheet's un-pin puts the page back where it stood, now and once more a frame later
     // (components/Modals.jsx). A scroll asked for in this same commit was undone a few ms later,
     // every time, and the partner's row stayed below the fold. With no sheet closing in the last
     // third of a second, afterScrollRestore runs this at once, as the tick always did.
