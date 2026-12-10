@@ -9,11 +9,12 @@ import crypto from 'node:crypto';
 import { atomicWrite } from './durable.js';
 
 const DAY = 86400000;
-// Only events still authored by Lite participate in its rolling retention.
-// Retired trainer/gym and unknown historical entries are preserved as stored.
-const retainedEvent = e => e?.ev === 'data.admin-view' ||
-  ['token.create', 'token.end', 'token.write'].includes(e?.ev) ||
-  (e?.ev === 'access' && e.actor?.kind === 'token');
+// Upstream Calendar and OAuth connectors used ordinary token event shapes too.
+// Only explicitly marked events authored by Lite may participate in retention.
+const RETENTION = 'lite-v1';
+const retainedEvent = e => e?.retention === RETENTION && (
+  e.ev === 'data.admin-view' || ['token.create', 'token.end', 'token.write'].includes(e.ev) ||
+  (e.ev === 'access' && e.actor?.kind === 'token'));
 const safe = uid => String(uid).replace(/[^a-zA-Z0-9_-]/g, '');
 
 export function createShareLog({ dir, maxEntries = 5000, keepDays = 365, now = Date.now } = {}) {
@@ -48,7 +49,7 @@ export function createShareLog({ dir, maxEntries = 5000, keepDays = 365, now = D
      *  a deleted trainer's name can be taken out again. */
     append(uid, { ev, actor, peer, cat, grantId, msg }) {
       const doc = structuredClone(read(uid));
-      const entry = { id: 'l_' + crypto.randomBytes(6).toString('base64url'), at: now(), ev,
+      const entry = { id: 'l_' + crypto.randomBytes(6).toString('base64url'), at: now(), ev, retention: RETENTION,
         ...(actor ? { actor: actorOf(actor) } : {}), ...(peer ? { peer: actorOf(peer) } : {}), ...(cat ? { cat } : {}), ...(grantId ? { grantId } : {}),
         ...(msg ? { msg: String(msg).slice(0, 200) } : {}) };
       doc.log.push(entry);
@@ -59,9 +60,9 @@ export function createShareLog({ dir, maxEntries = 5000, keepDays = 365, now = D
     noteAccess(uid, actor, cat) {
       const doc = structuredClone(read(uid));
       const day = new Date(now()).toISOString().slice(0, 10);
-      const hit = doc.log.findLast?.(e => e.ev === 'access' && e.day === day && e.cat === cat && e.actor?.id === actor.id && e.actor?.kind === actor.kind);
+      const hit = doc.log.findLast?.(e => retainedEvent(e) && e.ev === 'access' && e.day === day && e.cat === cat && e.actor?.id === actor.id && e.actor?.kind === actor.kind);
       if (hit) { hit.n = (hit.n || 1) + 1; hit.last = now(); }
-      else doc.log.push({ id: 'l_' + crypto.randomBytes(6).toString('base64url'), at: now(), ev: 'access', day, cat, actor: actorOf(actor), n: 1 });
+      else doc.log.push({ id: 'l_' + crypto.randomBytes(6).toString('base64url'), at: now(), ev: 'access', retention: RETENTION, day, cat, actor: actorOf(actor), n: 1 });
       write(uid, doc);
     },
     /** Newest first, paged by `before` (an `at`). */

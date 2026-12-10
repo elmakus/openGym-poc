@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createShareLog } from '../share-log.js';
 
-test('retention applies to active token/admin events, not historical trainer data', t => {
+test('retention applies only to explicitly marked Lite events, preserving ambiguous historical data', t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-share-log-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const DAY = 86400000;
@@ -14,18 +14,28 @@ test('retention applies to active token/admin events, not historical trainer dat
   const trainer = { id: 'trainer', ev: 'grant.create', at: DAY, peer: { kind: 'trainer', id: 'old' } };
   const oldRead = { id: 'trainer-read', ev: 'access', at: DAY, actor: { kind: 'trainer', id: 'old' } };
   const unknown = { id: 'future', ev: 'future.event', at: DAY, extra: true };
-  const oldToken = { id: 'expired', ev: 'token.write', at: DAY, actor: { kind: 'token', id: 'old' } };
-  const recent = { id: 'recent', ev: 'data.admin-view', at: now() - 1 };
-  const orig = { v: 1, log: [trainer, oldRead, unknown, oldToken, recent], inbox: [{ id: 'legacy' }], undo: [{ at: 1 }] };
+  const oldToken = { id: 'old-write', ev: 'token.write', at: DAY, actor: { kind: 'token', id: 'old' } };
+  const calendar = { id: 'calendar', ev: 'token.create', at: DAY, actor: { kind: 'self', id: 'member', name: '' }, peer: { kind: 'token', id: 'cal', name: 'Calendar feed' }, msg: 'workouts:view' };
+  const connector = { id: 'connector', ev: 'token.end', at: DAY, actor: { kind: 'self', id: 'member', name: '' }, peer: { kind: 'token', id: 'oauth', name: 'Connector' }, msg: 'workouts:view' };
+  const oldAccess = { id: 'old-access', ev: 'access', at: now() - 1, day: new Date(now()).toISOString().slice(0, 10), actor: { kind: 'token', id: 'active' }, cat: 'workouts', n: 7 };
+  const legacy = [trainer, oldRead, unknown, oldToken, calendar, connector, oldAccess];
+  const expired = { id: 'expired', ev: 'token.write', at: DAY, retention: 'lite-v1', actor: { kind: 'token', id: 'old' } };
+  const recent = { id: 'recent', ev: 'data.admin-view', at: now() - 1, retention: 'lite-v1' };
+  const orig = { v: 1, log: [...legacy, expired, recent], inbox: [{ id: 'legacy' }], undo: [{ at: 1 }] };
   fs.writeFileSync(file, JSON.stringify(orig));
   const share = createShareLog({ dir, now, keepDays: 30, maxEntries: 2 });
   const first = share.append('member', { ev: 'token.create', actor: { kind: 'self', id: 'member' } });
   share.noteAccess('member', { kind: 'token', id: 'active' }, 'workouts');
+  share.noteAccess('member', { kind: 'token', id: 'active' }, 'workouts');
   const after = JSON.parse(fs.readFileSync(file, 'utf8'));
-  assert.deepEqual(after.log.slice(0, 3), [trainer, oldRead, unknown]);
-  assert.equal(after.log.length, 5);
-  assert.equal(after.log[3].id, first.id);
-  assert.equal(after.log[4].ev, 'access');
+  assert.deepEqual(after.log.slice(0, legacy.length), legacy);
+  assert.equal(after.log.length, legacy.length + 2);
+  assert.equal(after.log[legacy.length].id, first.id);
+  assert.equal(first.retention, 'lite-v1');
+  assert.equal(after.log.at(-1).ev, 'access');
+  assert.equal(after.log.at(-1).retention, 'lite-v1');
+  assert.equal(after.log.at(-1).n, 2);
+  assert.ok(!after.log.some(e => e.id === expired.id || e.id === recent.id));
   assert.deepEqual(after.inbox, orig.inbox);
   assert.deepEqual(after.undo, orig.undo);
   assert.deepEqual(createShareLog({ dir, now }).list('member').log, [...after.log].reverse());

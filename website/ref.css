@@ -35,20 +35,13 @@
 .ref-doc li::marker { color: var(--r-green); }
 .ref-doc b, .ref-doc strong { color: var(--r-text); font-weight: 650; }
 .ref-doc a { color: var(--r-green); }
-.ref-doc a.btn, .ref-doc a.ref-btn { color: var(--r-ink) !important; text-decoration: none; }
-.ref-doc a.ref-btn-2, .ref-doc a.btn.ghost { color: var(--r-text) !important; }
+.ref-doc a.btn { color: var(--r-ink) !important; text-decoration: none; }
+.ref-doc a.btn.ghost { color: var(--r-text) !important; }
 .ref-doc section { scroll-margin-top: 76px; }
 /* the page's opening */
 .ref-crumb { font-size: 14px; color: var(--r-muted); margin: 0 0 14px !important; }
 .ref-crumb a { color: var(--r-muted) !important; }
 .ref-lead, .ref-doc > .lead { font-size: clamp(18px, 1.6vw, 21px) !important; line-height: 1.55; color: var(--r-text) !important; margin: 18px 0 0 !important; max-width: 62ch !important; }
-.ref-meta { font-size: 13px !important; color: var(--r-muted) !important; margin-top: 16px !important; }
-.ref-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.ref-btn { display: inline-flex; align-items: baseline; gap: 9px; background: var(--r-green); color: var(--r-ink) !important; font-weight: 600; font-size: 16px;
-  padding: 13px 22px; border-radius: 999px; text-decoration: none !important; transition: transform .15s var(--r-e), background .15s; } /* the site's .btn, as on home */
-.ref-btn small { font-weight: 500; font-size: 13px; opacity: .72; }
-.ref-btn:hover { background: #b8ee5e; } .ref-btn:active { transform: scale(.97); }
-.ref-btn-2 { background: var(--r-surf-2); color: var(--r-text) !important; } .ref-btn-2:hover { background: #262b33; }
 /* the in-page chip list the old layout had: the contents column does its job now */
 .ref-doc > .toc { display: none; }
 /* text blocks */
