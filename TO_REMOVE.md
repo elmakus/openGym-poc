@@ -1,10 +1,10 @@
 # OpenGym Lite — removal backlog
 
-Status: Owner-approved feature exclusions, pending implementation and verification. Additional proposals below are not approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
+Status: Owner-approved feature exclusions, pending implementation and verification. All numbered decisions 1–91 and the assisted-tonnage rule are approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88. Count: 73 DROP selections, 18 KEEP. Assisted full-body tonnage exception approved under 81; other assisted models pending. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88. Count: 73 DROP selections, 18 KEEP. Assisted tonnage rules under 81 fully approved. Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -102,7 +102,7 @@ DROP 61, 65–67, 70, 72–73; KEEP 62–64, 68–69, 71. Latest owner decision 
 
 ## Decisions (74–91)
 
-DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered feature decisions resolved; full-body assisted tonnage exception approved, other assisted-model handling remains pending under 81. Preserve the Modules presets and toggles for future upstream additions. Fixed daily trend aggregation uses the first actual reading of the calendar day; preserve all measurements and independent workout-specific bodyweight. Ordinary bodyweight addition to tonnage always OFF. Approved fixed rules: kg display with up to two decimal places (e.g. 1.25 kg plates), no warm-ups in volume, Android portrait only, Cards as the only workout layout, always visible weight/reps steppers with direct numeric entry retained. Remove Triple and Greyskull progression but retain ordinary linear/double/time progression, Skill Ladders and automatic deload. One equipment inventory per profile. Preserve native Rotation and Fixed Week, not external planner queues. KEEP Best set/Last time choice and near-record hints. Remove custom recorded cue lines and audio-file import, keep built-in spoken cues and tones.
+DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered feature decisions resolved; all assisted-tonnage rules under 81 approved. Preserve the Modules presets and toggles for future upstream additions. Fixed daily trend aggregation uses the first actual reading of the calendar day; preserve all measurements and independent workout-specific bodyweight. Ordinary bodyweight addition to tonnage always OFF. Approved fixed rules: kg display with up to two decimal places (e.g. 1.25 kg plates), no warm-ups in volume, Android portrait only, Cards as the only workout layout, always visible weight/reps steppers with direct numeric entry retained. Remove Triple and Greyskull progression but retain ordinary linear/double/time progression, Skill Ladders and automatic deload. One equipment inventory per profile. Preserve native Rotation and Fixed Week, not external planner queues. KEEP Best set/Last time choice and near-record hints. Remove custom recorded cue lines and audio-file import, keep built-in spoken cues and tones.
 
 | ID | Candidate | Scope / reason |
 |---:|---|---|
@@ -113,7 +113,7 @@ DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered
 | 78 | Runtime Modules presets and feature switches | KEEP; useful for future upstream additions. Retain independent preferences, privacy/consent and per-profile settings. |
 | 79 | Weight decimals selector | DROP; fixed up to two decimal places (1.25 kg plates), preserve legal fractional load data and increments. |
 | 80 | Count warm-ups in volume switch | DROP; always exclude warm-ups from work volume; keep all approved warm-up modes and actual warm-up rows. |
-| 81 | Count bodyweight in bodyweight-lift volume switch | DROP selector; ordinary bodyweight addition always OFF. Owner approves effective known workout resistance (bodyweight minus assistance) × completed reps for full-body assisted pull-up/chin-up/dip machines; no guessed bodyweight. Retain actual assistance and existing ADP/PR/relative-strength semantics. Other assisted models: proposed exclude assistance from tonnage when effective resistance cannot be established, pending owner agreement. |
+| 81 | Count bodyweight in bodyweight-lift volume switch | DROP selector; ordinary bodyweight addition always OFF. Owner approves effective known workout resistance (bodyweight minus assistance) × completed reps for full-body assisted pull-up/chin-up/dip machines; no guessed bodyweight. Retain actual assistance and existing ADP/PR/relative-strength semantics. Other assisted models: exclude assistance from tonnage when effective resistance cannot be established (owner approved). Preserve actual logged assistance, reps and working-set counts. |
 | 82 | Daily weigh-in aggregation selector | DROP selector; fixed first reading of calendar day for daily trend/chart, keep all actual readings/times and separate workout-specific bodyweight resolution. |
 | 83 | Best set as alternative live reference | KEEP both Last time and Best set reference choices. |
 | 84 | How close to a record live hints | KEEP hints, trophies and PR records. |
@@ -156,9 +156,9 @@ Verify both profiles and intended backups using read-only schema/value inventory
 
 ## Assisted tonnage scope (81)
 
-The full-body assisted exception is approved in principle. The catalogue inventory on 2026-12-10 has 5632 exercises each in PoC and Personal. The eight full-body candidate IDs are 0017, 0015, 1432, 1431, 0572, 0009, 0019, 2364. Verify their actual machine semantics at implementation; do not infer resistance from the word assisted alone. Existing ADP bodyweight resolution and inverse assistance semantics are retained. Ordinary weighted/bodyweight exercise volume uses logged additional load, with existing per-hand/per-side handling. No change to muscle set counts.
+The full-body assisted exception and exclusion of unquantifiable assisted resistance from tonnage are owner-approved. The catalogue inventory on 2026-12-10 has 5632 exercises each in PoC and Personal. The eight full-body candidate IDs are 0017, 0015, 1432, 1431, 0572, 0009, 0019, 2364. Verify their actual machine semantics at implementation; do not infer resistance from the word assisted alone. Existing ADP bodyweight resolution and inverse assistance semantics are retained. Ordinary weighted/bodyweight exercise volume uses logged additional load, with existing per-hand/per-side handling. No change to muscle set counts.
 
-PoC also classifies 1027 and 2749 as assisted; Personal additionally explicitly marks 3235 as assisted. These are not proven full-body counterweight models. Proposed exclude true assistance from tonnage when effective resistance is unknown; no new fractional biomechanical estimates. Await owner decision on this remaining detail. Bands and other unquantified partner/self-assistance do not justify bodyweight estimation. The repository catalogue inventory does not include profile-specific custom exercise definitions; verify those during migration.
+PoC also classifies 1027 and 2749 as assisted; Personal additionally explicitly marks 3235 as assisted. These are not proven full-body counterweight models. Exclude true assistance from tonnage when effective resistance is unknown; no new fractional biomechanical estimates. Owner approved on 2026-12-10. Bands and other unquantified partner/self-assistance do not justify bodyweight estimation. The repository catalogue inventory does not include profile-specific custom exercise definitions; verify those during migration.
 
 ## Historical change tracing
 
