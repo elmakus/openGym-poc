@@ -376,7 +376,7 @@ describe('pinning the page behind a sheet', () => {
     vi.useRealTimers()
   })
 
-  // Rating a set closes the effort picker AND ticks it in one tap, so the superset card's own
+  // A sheet closes and a set advances in one tap, so the superset card's own
   // "bring the partner's row into view" is asked for in the same commit as the restore, and the
   // re-assert overwrote it a few ms later, every time. Anything scrolling for its own reasons
   // waits for the restores, and then has the last word.
@@ -387,7 +387,7 @@ describe('pinning the page behind a sheet', () => {
     Object.defineProperty(dom, 'scrollY', { configurable: true, value: 974 })
     const rafs = []
     dom.requestAnimationFrame = fn => { rafs.push(fn); return rafs.length }
-    await setSheets([sheet('effort-picker')])
+    await setSheets([sheet('set-menu')])
     await setSheets([])                                        // the pick closes it and ticks the set
     expect(scrollRestorePending()).toBe(true)
 
@@ -415,7 +415,7 @@ describe('pinning the page behind a sheet', () => {
     Object.defineProperty(dom, 'scrollY', { configurable: true, value: 974 })
     const rafs = []
     dom.requestAnimationFrame = fn => { rafs.push(fn); return rafs.length }
-    await setSheets([sheet('effort-picker')])
+    await setSheets([sheet('set-menu')])
     await setSheets([])
     const order = []
     dom.scrollTo.mockImplementation(() => order.push('scrollTo'))
@@ -459,7 +459,7 @@ describe('pinning the page behind a sheet', () => {
     dom.visualViewport = { height: 800 }
     Object.defineProperty(dom, 'scrollY', { configurable: true, value: 974 })
     dom.requestAnimationFrame = () => 0
-    await setSheets([sheet('effort-picker')])
+    await setSheets([sheet('set-menu')])
     await setSheets([])
     const ran = vi.fn()
     afterScrollRestore(ran)

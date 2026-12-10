@@ -4,9 +4,8 @@ import { keyboardOpen } from '../lib/viewport-guard.js'
 
 // Putting the page back after a sheet closes takes up to three goes (see the un-pin below): now,
 // next frame, and once the keyboard's dismiss animation is over. Anything else that wants to
-// scroll in that same commit is overwritten. Rating a set closes the effort picker AND ticks the
-// set in one tap, and the superset card's "bring the partner's row into view" was undone about
-// 3 ms after it was asked for, every time. afterScrollRestore runs fn once the sequence is done,
+// scroll in that same commit is overwritten. Closing a sheet while moving to the next set
+// can undo the superset card's scroll to the partner row. afterScrollRestore runs fn once the sequence is done,
 // or straight away when none is running, and returns a canceller for the caller's effect cleanup.
 //
 // It does not get a timer of its own. Two ~350 ms timers armed a few milliseconds apart run in
@@ -216,7 +215,7 @@ export default function Modals() {
   // A layout effect, not a passive one: the pin and, above all, the un-pin plus the scroll
   // restore have to land in the same frame as the sheet's own mount/unmount. Run after paint,
   // iOS showed a frame with the body un-pinned at scroll 0 — the page "jumped down and back" on
-  // every RIR pick, which closes the sheet and starts a rest in one tap (2026-09-18).
+  // sheet closure followed by a rest timer (2026-09-18).
   useLayoutEffect(() => {
     if (!sheets.length) return
     // A text field on the page behind (a set's weight, the Library search) keeps focus when a

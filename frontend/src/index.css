@@ -2966,12 +2966,6 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .slegend-m.tick{width:2px;height:12px;border-radius:1px;background:var(--label)}
 .slegend-m.dot{width:8px;height:8px;border-radius:50%}
 .slegend-v{color:var(--label);font-variant-numeric:tabular-nums;white-space:nowrap}
-/* a share of a whole: one bar, 2px seams, its legend as a two-column key with the figures */
-.sstack-bar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;background:var(--surface-2)}
-.sstack-bar>span{min-width:2px}
-.sstack-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;margin-top:10px}
-.sstack-legend .slegend-v{margin-inline-start:auto}
-
 /* The Muscles card: one line of controls, the week or the period's note, the map, the bars, the key. */
 .mus-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 .mus-ctl>.seg{flex:1 1 150px;margin:0;min-width:0}

@@ -1,13 +1,4 @@
-// The one bar system of Stats (stats redesign). Stats had four bar styles, each with its own number
-// format: thin bars with a %, range bars with a dark band, segmented strength bars and yellow RIR
-// bars. Now every list of amounts is a BarRow and every share of a whole is one StackBar, both with
-// the same track, the same 4px ends and one legend style (ChartLegend), so a reader learns the
-// marks once.
-//
-//   BarRow    name | track (fill, optional target band, optional tick) | value
-//   StackBar  one 100% bar split by 2px seams, its legend under it
-//   ChartLegend  swatches that are the marks themselves, scaled down
-//
+// Shared Stats amount bars and chart legends.
 // Pure presentation: the callers work the numbers out. Fractions are 0..1 of the row's scale.
 import { tappable } from '../lib/use-sheet-keyboard.js'
 
@@ -32,21 +23,6 @@ export function BarRow({ label, labelClass = '', value, fill = 0, band = null, t
     </span>
     <span className="sbar-v">{value}</span>
     {after}
-  </div>
-}
-
-/**
- * A share of a whole as one bar: `parts` [{ key, label, n, share (0..1), color, opacity? }], in order
- * with a 2px surface seam between them; an empty part takes no room. The legend under it carries
- * each part's count and share, so nothing is read from colour alone or hidden in a tooltip.
- */
-export function StackBar({ parts, ariaLabel, fmtValue = p => p.n }) {
-  const shown = parts.filter(p => p.share > 0)
-  return <div className="sstack">
-    <div className="sstack-bar" role="img" aria-label={ariaLabel + ': ' + parts.map(p => p.label + ' ' + fmtValue(p)).join(', ')}>
-      {shown.map(p => <span key={p.key} style={{ flexGrow: p.share, background: p.color, opacity: p.opacity }} />)}
-    </div>
-    <ChartLegend className="sstack-legend" items={parts.map(p => ({ key: p.key, mark: 'fill', color: p.color, opacity: p.opacity, label: p.label, value: fmtValue(p), muted: !(p.share > 0) }))} />
   </div>
 }
 

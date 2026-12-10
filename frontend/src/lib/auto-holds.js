@@ -100,8 +100,8 @@ export function heldSec (wk, now = Date.now(), { early = true, overtimeMax = 0 }
 }
 
 /**
- * Whether the chain should wait before it counts in: a sheet is open on top (the effort picker, a
- * note, the exercise's settings) or a field has the keyboard. A hold never starts under a sheet
+ * Whether the chain should wait before it counts in: a sheet is open on top (a note, the
+ * exercise's settings) or a field has the keyboard. A hold never starts under a sheet
  * someone is typing in; the count-in waits held at 3 and goes on once the sheet is closed.
  */
 export function shouldWait ({ sheets = 0, activeTag = '', editable = false } = {}) {

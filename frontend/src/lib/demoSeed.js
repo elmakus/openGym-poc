@@ -16,22 +16,16 @@ const WEEKS = 12                       // how much history to fabricate
 const BW_FROM = 82.4, BW_TO = 78.3     // body-weight trend across those weeks
 const TARGET_W = 77
 
-// --- Effort -----------------------------------------------------------------------------
-// The demo has to show the effort stats, not just the volume ones, so the history carries
-// ratings. Flat ratings would draw a flat trend and prove nothing, so this fabricates the
-// shape the charts exist to make visible: a block grinding toward failure, a deload jumping
-// back off it, another block going a little deeper than the first.
+// Historical rated example sessions exercise the retained recovery and strength estimates.
 const DELOAD_WEEK = 5
 // Reps left in the tank the block is aiming for, by week.
 const weekTarget = wk =>
   wk === DELOAD_WEEK ? 4.5
     : wk < DELOAD_WEEK ? 2.8 - wk * 0.3
       : 2.6 - (wk - DELOAD_WEEK - 1) * 0.26
-// Leg day is trained further from failure than the upper body — deliberate, so the muscle
-// map's "hard sets" mode shows a different picture from its all-sets mode.
+// Leg day is trained further from failure than the upper body.
 const EASY = new Set(['0043', '0085', '0739', '0585', '0586'])
-// One exercise nobody ever rates: partial coverage is the normal case (rating is optional and
-// off by default), and it shows the per-exercise Effort toggle correctly staying away.
+// One exercise has no historical ratings; other sets also have partial coverage.
 const NEVER_RATED = '0605'
 const UNRATED = 0.1                    // …plus this share of the remaining sets, at random
 // The first weeks are logged in RPE, as if they came out of another app before the profile
@@ -52,9 +46,7 @@ function rng(seed) {
 }
 const round = (w, step) => Math.round(w / step) * step
 const at = (date, h, m) => { const d = new Date(date); d.setHours(h, m, 0, 0); return d.getTime() }
-// The Monday of a date. The effort trend is plotted per calendar week, so the training block
-// has to run on calendar weeks too — a deload counted off the first day of the history would
-// straddle two points and average itself away in both.
+// The Monday of a date keeps the training block aligned to calendar weeks.
 const monday = date => { const d = new Date(date); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); d.setHours(12, 0, 0, 0); return +d }
 
 // A full example profile: 12 weeks of Mon/Wed/Fri sessions on the starter plan, with linear
@@ -184,8 +176,7 @@ export function buildDemoState() {
     dayPlan,
     workouts, bodyweight, measurements, exWeights,
     targetW: TARGET_W,
-    // The history is rated, so the demo turns the column on and the stats get a scale to
-    // label their aggregates with instead of guessing one (see displayScale).
+    // Keep the example profile's original rating preference for historical labels.
     effort: 'rir'
   }
 }

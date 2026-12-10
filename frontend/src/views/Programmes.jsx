@@ -127,7 +127,7 @@ export default function Programmes() {
   return <div className="narrow">
     <div className="hdr">
       <button className="iconbtn" data-back="/plan" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, margin: '0 12px', minWidth: 0 }}><h1>{t('Programmes')}</h1></div>
+      <div style={{ flex: 1, margin: '0 12px', minWidth: 0 }}><h1>{t('Programmes')}</h1><div className="sub">{t('Your routines as a block of weeks, with starter programmes to try.')}</div></div>
     </div>
     <RunningCard S={S} nav={nav} />
     <Section title={t('Your programmes')}>

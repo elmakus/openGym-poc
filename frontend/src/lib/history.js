@@ -102,10 +102,8 @@ export const EFFORT = {
   rir: { hd: 'RIR' },
   rpe: { hd: 'RPE' }
 }
-// Which scale a profile logs. `showRir` is the boolean this replaced and is only consulted
-// when the profile has no answer of its own — an explicit 'none' has to win over it, or a
-// backup or another device that still carries the old flag would switch the column back on.
-// Settings → Modules: with Effort off there is no column to rate in; the ratings already logged stay.
+// Legacy rating preference used to display saved programme targets in the original scale.
+// Keep the old showRir and module preference semantics for existing profiles.
 export const effortOf = S => {
   if (S && !isOn(S, 'effort')) return 'none'
   const e = S && S.effort

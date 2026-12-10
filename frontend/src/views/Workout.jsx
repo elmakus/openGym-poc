@@ -2034,7 +2034,7 @@ function ActiveWorkout() {
   // After the finished exercise folded away (toggle, above): the new current one is the next thing
   // to do, so if it now sits under the header or low on the screen with little more than its title
   // showing, it glides up under the header. Where it is already in reach the page stays put. Run
-  // after a closing sheet has put the page back (the effort picker ticks the set as it closes).
+  // after a closing sheet has put the page back.
   const revealCur = useRef(false)
   useEffect(() => {
     if (!revealCur.current) return

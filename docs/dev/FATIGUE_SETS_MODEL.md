@@ -123,19 +123,11 @@ Measured on the same state: gluteal 0.533 fatigued, hamstring/quads/calves
 discounted), chest 0.156 ready (upper 1.9d ago). Phase 1 read 0.54-0.66/0.251
 on the same day; the direction is the same, the magnitudes now respect quality.
 
-## Follow-up: estimated effort in the Stats Effort card
+## Historical follow-up: estimated effort
 
-`EffortCard` only rendered on logged ratings, so import histories saw nothing.
-It now falls back to estimates with the same precedence fatigue uses (logged >
-Epley-inverse vs 90-day anchor > nothing), sharing `anchorsByWorkout` /
-`resolveSetRir` from `recovery.js` (no import cycle: the view wires both,
-`effort.js` takes an injected resolver defaulting to logged-only, so default-path
-numbers are byte-identical). Well-rated windows (`rated >= MIN_RATED`) keep
-logged numbers; the badge `· estimated` plus the `{rated} · {estimated} of
-{sets}` denominator keep estimates labeled. Two new locale strings in all 16
-packs, pt-BR fingerprint refreshed. Measured on the reporter's history (30d):
-358 estimated of 407 sets, avg RIR ~5.3, 37% hard — the Jefit pyramids read
-exactly as trained: heavy top sets plus light ramp volume.
+The upstream Stats Effort card used estimated ratings for unrated histories. This POC
+removes that card and its dedicated aggregates; the recovery model's logged/estimated
+rating precedence and fatigue calculations remain unchanged.
 
 - `frontend/src/lib/recovery.js` — phase 1: sets stimulus + per-muscle HL; phase 2:
   RIR weighting, 90-day anchors (kg-canonical), acute:chronic gain, 120d info pool.
