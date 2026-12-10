@@ -43,26 +43,13 @@ describe('WorkoutDetail — save as routine', () => {
 
   afterEach(() => { act(() => { mounted.splice(0).forEach(root => root.unmount()) }) })
 
-  it('requires an explicit confirmation, then creates a flat routine and keeps history unchanged', () => {
+  it('does not offer the retired conversion and leaves history unchanged', () => {
     const saved = workout()
     useStore.setState(s => ({ S: { ...s.S, workouts: [saved] } }))
     const host = (workoutDetailSheet(saved), renderTop())
-    expect(workoutOption(host, 'Save as routine')).toBeTruthy()
-
-    const option = workoutOption(host, 'Save as routine')
-
-    act(() => { option.click() })
-    const confirm = renderTop()
-    expect(confirm.textContent).toContain('Create an independent routine')
+    expect(workoutOption(host, 'Save as routine')).toBeFalsy()
     expect(useStore.getState().S.routines).toHaveLength(0)
-
-    act(() => { button(confirm, 'Save').click() })
-    const routine = useStore.getState().S.routines[0]
-    expect(routine).toMatchObject({ name: 'Push' })
-    expect(routine.ex.map(e => e.id)).toEqual(['bench', 'row'])
-    expect(routine.ex[0].side).toBe(true)
-    expect(routine.ex[0].warmupSets).toBe(1)
     expect(useStore.getState().S.workouts[0]).toEqual(saved)
-    expect(navigated).toBe('/plan/r/' + routine.id)
+    expect(navigated).toBeNull()
   })
 })

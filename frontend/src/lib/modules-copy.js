@@ -12,7 +12,7 @@ export const moduleCopy = () => ({
   body: [t('Body'), t('Weigh-ins, measurements, progress photos and your weight goal.')],
   health: [t('Health'), t('Health Connect, heart rate and recovery tips.')],
   motivation: [t('Motivation'), t('Streaks, challenges, badges, recaps and your year in openGym.')],
-  seasonal: [t('Seasonal themes'), t('Halloween, Christmas and the advent calendar. Spooky, festive, optional.')],
+  seasonal: [t('Seasonal themes'), t('Halloween and friends, little extras for the time of year. All optional.')],
 })
 
 export const groupCopy = () => ({

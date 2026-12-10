@@ -21,7 +21,7 @@ function mount(id, sets, more = {}) {
   const S = JSON.parse(JSON.stringify(DEF))
   S.active = {
     id: 'incline-test', d: '2026-10-09', start: Date.now(), routineId: null, name: 'Cardio', bw: null, cur: 0, ...more,
-    entries: [{ id, target: { sets: 1, min: 20, speed: 5 }, sets }],
+    entries: [{ id, target: more.target || { sets: 1, min: 20, speed: 5 }, sets }],
   }
   useStore.setState({ S, user: null })
   container = document.createElement('div')
@@ -55,26 +55,44 @@ describe('the incline column', () => {
     // No grade logged yet: the field is empty, not a 0 nobody typed.
     expect(inclineCell().querySelector('input').value).toBe('')
     expect('incline' in stored()).toBe(false)
-    act(() => inclineCell().querySelector('button[aria-label="Increase"]').click())
+    act(() => inclineCell().querySelector('button[aria-label*=": Increase"]').click())
     expect(stored().incline).toBe(0.5)
     type(inclineCell().querySelector('input'), '12')
     expect(stored().incline).toBe(12)
     // A typo past what any treadmill does lands on the top, never on a grade nobody can walk.
     type(inclineCell().querySelector('input'), '60')
     expect(stored().incline).toBe(40)
-    act(() => inclineCell().querySelector('button[aria-label="Increase"]').click())
+    act(() => inclineCell().querySelector('button[aria-label*=": Increase"]').click())
     expect(stored().incline).toBe(40)
     // Cleared, the key goes, and the set is a flat one again.
     type(inclineCell().querySelector('input'), '')
     expect('incline' in stored()).toBe(false)
   })
 
-  it('is not offered on a bike, unless its rows already carry a grade', () => {
-    mount(BIKE, [{ min: 20, speed: 25, done: false }])
+  it('does not expose resistance logging on a bike and preserves a legacy grade', () => {
+    mount(BIKE, [{ min: 20, speed: 25, level: 9, done: false }])
     expect(cells()).toHaveLength(2)
-    expect(inclineCell()).toBe(null)
+    expect(heads()).toEqual(['Duration (min)', 'Speed (km/h)'])
+    expect(stored().level).toBe(9)
+    expect(container.textContent).toContain('Level 9')
+    const add = [...container.querySelectorAll('button')].find(b => /Add set/.test(b.textContent))
+    act(() => add.click())
+    expect(useStore.getState().S.active.entries[0].sets[1]).not.toHaveProperty('level')
     mount(BIKE, [{ min: 20, speed: 25, incline: 3, done: false }])
     expect(inclineCell().querySelector('input').value).toBe('3')
+    expect(heads()).toContain('Incline (%)')
+  })
+
+  it('shows metres of a legacy distance routine without a reps input or editable distance', () => {
+    mount('4428', [{ m: 35, w: 25, done: false }], { target: { mode: 'distance', sets: 1, m: 35, weight: 25 } })
+    expect(heads()).toEqual(['Weight (kg)', 'Metres'])
+    expect(container.querySelector('.setrow').textContent).toContain('35 m')
+    expect(container.querySelectorAll('.setrow input')).toHaveLength(1)
+    const add = [...container.querySelectorAll('button')].find(b => /Add set/.test(b.textContent))
+    act(() => add.click())
+    const rows = useStore.getState().S.active.entries[0].sets
+    expect(rows).toEqual([{ m: 35, w: 25, done: false }, { m: 35, w: 25, done: false }])
+    expect(rows.every(r => !('r' in r))).toBe(true)
   })
 
   it('copies the grade onto a set added below', () => {

@@ -255,7 +255,9 @@ export function ProveOwner({ passkey, password, onProof, explain = passwordError
       const body = await proof(ctl.signal)
       if (!live.current) return
       await onProof(body)
-    } catch (e) { if (live.current && !dismissed(e)) setErr(explain(e)) }
+    } catch (e) {
+      if (live.current && !dismissed(e)) setErr(explain(e))
+    }
     finally {
       if (prompt.current === ctl) prompt.current = null
       if (live.current) setBusy(false)

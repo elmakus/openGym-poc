@@ -1,0 +1,26 @@
+import { describe, it, expect } from 'vitest'
+import { makeWarmupAt, makeWorkAt } from './history.js'
+
+// A historical set turned into a warm-up keeps its identity, timestamp and measured heart rate.
+describe('a warm-up move keeps the set\'s identity', () => {
+  const state = () => {
+    const S = { active: { id: 'w1', entries: [{ id: '0025', sets: [{ sid: 'historical-sid', w: 60, r: 8, done: true, at: 1000, hr: 141 }, { w: 60, r: 8, done: false }] }] } }
+    return S
+  }
+
+  it('keeps sid, at and hr through Make it a warm-up set, and back', () => {
+    const S = state()
+    const sid = S.active.entries[0].sets[0].sid
+    expect(sid).toBeTruthy()
+    const rows = makeWarmupAt(S.active.entries[0].sets, 0)
+    const warm = rows.find(r => r.warmup)
+    expect(warm).toMatchObject({ sid, at: 1000, hr: 141, done: true })
+    const back = makeWorkAt(rows, rows.indexOf(warm))
+    expect(back.find(r => r.sid === sid)).toMatchObject({ at: 1000, hr: 141, done: true })
+  })
+
+  it('a per-side set keeps its id too', () => {
+    const rows = [{ sid: 's-side', at: 5, sides: { L: { w: 10, r: 8, done: true }, R: { w: 10, r: 8, done: true } }, w: 10, r: 16, done: true }]
+    expect(makeWarmupAt(rows, 0)[0]).toMatchObject({ sid: 's-side', at: 5, warmup: true })
+  })
+})

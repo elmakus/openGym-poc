@@ -14,6 +14,7 @@ import { csvExportSheet } from '../components/CsvExportSheet.jsx'
 import Icon from '../components/Icon.jsx'
 import { Section, Row, Button } from '../components/ui.jsx'
 import { isOn } from '../lib/modules.js'
+import { tokensOn } from '../lib/api-tokens.js'
 
 /* Settings → Integrations (v1.4.4): one directory of what openGym can talk to, grouped, each card
    with what it is, whether it is on, and the one thing to do next. The cards are thin on purpose:
@@ -86,6 +87,9 @@ export default function IntegrationsPage({ android = false }) {
   const health = useHealth()
   const platform = MOBILE ? (android ? 'android' : health?.platform || platformNow()) : null
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
+  const config = useStore(s => s.config)
+  const tokens = tokensOn(config, user, DEMO)
   const ctx = {
     mobile: MOBILE, platform, demo: DEMO, health,
     mod: id => isOn(S, id),
@@ -120,12 +124,15 @@ export default function IntegrationsPage({ android = false }) {
       </Section>
       {cat.id === 'health' && <WorksWith platform={platform} nav={nav} />}
     </div>)}
+    {tokens && <Section footer={t('A token lets one program see or change only what you tick.')}>
+      <Row icon="key" iconTint="var(--purple)" title={t('API tokens')} accessory="chevron" onClick={() => nav('/settings/api-tokens')} />
+    </Section>}
     <input ref={fileRef} type="file" accept=".csv,.xml,text/csv,text/xml" style={{ display: 'none' }}
       onChange={ev => { const f = ev.target.files[0]; if (f) importFromApp(f); ev.target.value = '' }} />
   </>
 }
 
-const healthOn = h => !!(h && (h.on || h.readHr || h.readWeight))
+const healthOn = h => !!(h && (h.on || h.readHr || h.readWeight || h.readBody || h.readVitals))
 
 function disconnectHealth(card, toast) {
   const where = card.name
@@ -141,8 +148,8 @@ function disconnectHealth(card, toast) {
 async function offAll(removeWritten, toast) {
   try {
     await disableHealth({ removeWritten })
-    await disableRead('hr')
-    await disableRead('weight')
+    // Every read, not just the first two: body composition and vitals kept reading after a disconnect.
+    for (const kind of ['hr', 'weight', 'body', 'vitals']) await disableRead(kind)
   } catch { toast?.(t('Something went wrong')) }
 }
 

@@ -72,9 +72,19 @@ describe('a cardio exercise logged as sets x reps (#678)', () => {
     expect(modeOf({ ...saved, id: HIGH_KNEES })).toBe('cardio')
   })
 
-  it('a strength exercise still only offers Reps and Time', () => {
+  it('a strength exercise offers Reps and Time, not retired Distance', () => {
     const bench = EXDB.find(e => e.bp === 'chest' && e.eq === 'barbell')
     const v = open(bench)
     expect(v.modes()).toEqual(['Reps', 'Time'])
+  })
+
+  it('a new sled push cannot author distance, but an old plan keeps its saved metres', () => {
+    const fresh = open(EXIDX['4428'])
+    expect(fresh.modes()).not.toContain('Distance')
+    const legacy = open(EXIDX['4428'], { sets: 3, mode: 'distance', m: 35, weight: 25 })
+    expect(legacy.picked()).toBe('Distance')
+    expect(legacy.labels()).not.toContain('Metres')
+    legacy.save()
+    expect(legacy.onSave.mock.calls[0][0]).toMatchObject({ mode: 'distance', m: 35, weight: 25 })
   })
 })

@@ -66,3 +66,19 @@ describe('beginWorkout with a routine-id list', () => {
     expect(useStore.getState().S.active.routineIds).toEqual(['core'])
   })
 })
+
+describe('retired leftovers cannot start or extend a workout', () => {
+  it('ignores legacy carryover arguments and keeps today’s routine', () => {
+    const lead = { key: 'w1', d: '2026-11-05', routines: [{ id: 'core', name: 'Core' }], ex: [{ rid: 'core', id: ids[2] }] }
+    act(() => beginWorkout(['strength'], null, { lead }))
+    const a = useStore.getState().S.active
+    expect(a.entries.map(e => [e.id, e.rid])).toEqual([[ids[0], 'strength']])
+    expect(a.routineIds).toEqual(['strength'])
+    expect(a.name).toBe('Strength')
+  })
+  it('cannot create a session from leftovers alone', () => {
+    const lead = { key: 'w1', d: '2026-11-05', routines: [{ id: 'core', name: 'Core' }], ex: [{ rid: 'core', id: ids[1] }] }
+    act(() => beginWorkout([], null, { lead }))
+    expect(useStore.getState().S.active).toBeNull()
+  })
+})

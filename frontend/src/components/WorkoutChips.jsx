@@ -7,9 +7,9 @@ import { revealChip } from '../lib/use-sheet-keyboard.js'
 import { t } from '../lib/i18n.js'
 
 // The chip row at the top of a running workout (#323, the "coloured dots" of #163): one numbered
-// chip per exercise, a superset as one chip, filled as far as it is done (empty, half, full), so
-// the state reads without the colour too. The current one wears the accent ring. A tap jumps
-// there; what "there" means is the view's call (onPick), since Cards and List go to
+// chip per exercise, a superset as one chip, filled in as far as its work sets are ticked (the fill
+// rises and falls with them), so the state reads without the colour too. The current one wears the accent ring. A tap jumps
+// there; what "there" means is the view's call (onPick), since Cards and List each go to
 // an exercise differently.
 //
 // The row has one fixed height whatever happens in it, so ticking a set or typing a weight never
@@ -38,7 +38,7 @@ export default function WorkoutChips({ entries, cur, onPick }) {
         : t('Exercise {0}: {1} ({2})', c.n, names, STATE_WORD[c.state]())
       return <button key={c.key} type="button" className={'wchip ' + c.state + (c.current ? ' cur' : '')}
         data-unit-key={c.key} aria-current={c.current ? 'step' : undefined} aria-label={label} title={names}
-        onClick={() => onPick(c)}>
+        style={{ '--f': c.fill }} onClick={() => onPick(c)}>
         <span>{c.n}</span>{c.unit.length > 1 && <Icon name="link" />}
       </button>
     })}

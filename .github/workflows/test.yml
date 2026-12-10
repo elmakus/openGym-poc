@@ -95,6 +95,7 @@ jobs:
               - 'frontend/package*.json'
               - 'frontend/capacitor.config.json'
               - 'frontend/scripts/check-mobile-bundle.mjs'
+              - 'frontend/scripts/check-app-media.mjs'
               - 'scripts/android/**'
               - 'scripts/catalogue/stage-media.mjs'
             catalogue:
@@ -140,6 +141,10 @@ jobs:
       # A broken import or bad JSX fails the build long before any test covers it.
       - name: Web build
         run: npm run build
+        working-directory: frontend
+      # The seasonal QA date hook (src/lib/season-clock.js) must be compiled out of a real build.
+      - name: No seasonal date hook in the build
+        run: node scripts/check-season-clock.mjs dist
         working-directory: frontend
       - name: Bundle size
         run: node scripts/bundle-size.mjs --out bundle-size.json
@@ -265,6 +270,7 @@ jobs:
       - name: api, default target
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
+          pull: true
           context: ./api
           target: default
           load: true
@@ -276,6 +282,7 @@ jobs:
       - name: api, as published
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
+          pull: true
           context: ./api
           load: true
           tags: opengym-api:published
@@ -283,13 +290,13 @@ jobs:
       - name: web
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
+          pull: true
           context: .
           file: ./web/Dockerfile
           load: true
           tags: opengym-web:ci
           cache-from: type=gha,scope=ci-web
           cache-to: type=gha,mode=max,scope=ci-web
-
       - name: the image published as :latest has no AI runtime either
         run: |
           docker run --rm opengym-api:published node -e \

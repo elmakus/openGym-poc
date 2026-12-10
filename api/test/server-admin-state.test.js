@@ -25,7 +25,7 @@ function mintSession(uid) {
 const ADMIN = 'u_adm_1', VICTIM = 'u_vic_1';
 const asAdmin = { Cookie: `gymsid=${mintSession(ADMIN)}`, 'Content-Type': 'application/json' };
 
-async function startServer(t) {
+async function startServer(t, env = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-admin-'));
   fs.writeFileSync(path.join(dataDir, 'secret'), SECRET, { mode: 0o600 });
   fs.writeFileSync(path.join(dataDir, 'db.json'), JSON.stringify({
@@ -36,7 +36,8 @@ async function startServer(t) {
   }));
   const child = spawn(process.execPath, ['server.js'], {
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost' }
+    // The drill-down and the live row with their contents: ADMIN_DATA_VIEW on unless a test explicitly turns it off.
+    env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', ADMIN_DATA_VIEW: 'on', ...env }
   });
   const h = { api: '', log: '', dataDir };
   child.stdout.on('data', d => h.log += d);
@@ -101,12 +102,21 @@ test('GET /api/admin/user opens a profile whose stored state predates the entry 
 test('GET /api/admin/user leaves a workout\'s photos and videos out', async t => {
   const h = await startServer(t);
   const ref = { kind: 'image', hash: 'a'.repeat(64), mime: 'image/webp', size: 10, width: 8, height: 6, at: 1 };
-  h.plant({ workouts: [{ ...okW, media: [ref] }], routines: [okR], bodyweight: [okB], unit: 'kg' });
+  const video = { ...ref, kind: 'video', hash: 'b'.repeat(64), mime: 'video/mp4', poster: { ...ref, hash: 'c'.repeat(64) } };
+  const workout = { ...okW, media: [ref], entries: [{ ...okW.entries[0], sets: [{ ...okW.entries[0].sets[0], media: [video] }] }] };
+  const state = { workouts: [workout], routines: [okR], bodyweight: [okB], unit: 'kg' };
+  h.plant(state);
   const r = await h.get(`/api/admin/user?id=${VICTIM}`);
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.workouts.map(w => w.id), ['w1']);
   assert.equal('media' in r.body.workouts[0], false);
-  assert.equal(JSON.stringify(r.body).includes('a'.repeat(64)), false);
+  assert.deepEqual(r.body.workouts[0], okW);
+  for (const hash of [ref.hash, video.hash, video.poster.hash]) {
+    assert.equal(JSON.stringify(r.body).includes(hash), false);
+  }
+  // Filtering an admin response must never remove references from the owner's state.
+  const own = await fetch(h.api + '/api/data', { headers: { Cookie: `gymsid=${mintSession(VICTIM)}` } }).then(r => r.json());
+  assert.deepEqual(own.state.workouts, state.workouts);
 });
 
 test('the user list and the disable switch survive the same document', async t => {
@@ -152,4 +162,36 @@ test('a pull shows as the last sync, in the list and the drill-down', async t =>
   h.plant({ _rev: 4, _ts: Date.now() + 60000, workouts: [okW] });
   row = (await h.get('/api/admin/users')).body.users.find(u => u.id === VICTIM);
   assert.ok(row.lastSync > Date.now());
+});
+
+
+test('ADMIN_DATA_VIEW off: only counts, never the other profile’s details', async t => {
+  const h = await startServer(t, { ADMIN_DATA_VIEW: 'off' });
+  h.plant({ workouts: [okW], routines: [okR], bodyweight: [okB] });
+  const d = (await h.get(`/api/admin/user?id=${VICTIM}`)).body;
+  assert.equal(d.data_view, false);
+  assert.deepEqual(d.counts, { workouts: 1, bodyweight: 1, measurements: 0, routines: 1 });
+  for (const k of ['workouts', 'bodyweight', 'routines']) assert.equal(d[k], undefined, k);
+  const list = (await h.get('/api/admin/users')).body;
+  assert.equal(list.data_view, false);
+  assert.equal('lastWorkout' in list.users.find(u => u.id === VICTIM), false);
+});
+
+test('ADMIN_DATA_VIEW on: authorized read is audited for the target and non-admins are refused', async t => {
+  const h = await startServer(t);
+  h.plant({ workouts: [okW], routines: [okR], bodyweight: [okB] });
+  const d = await h.get(`/api/admin/user?id=${VICTIM}`);
+  assert.equal(d.body.data_view, true);
+  assert.equal(d.body.workouts[0].name, okW.name);
+  assert.deepEqual(d.body.bodyweight, [okB]);
+  const headers = { Cookie: `gymsid=${mintSession(VICTIM)}` };
+  assert.equal((await fetch(h.api + '/api/admin/user?id=' + VICTIM, { headers })).status, 403);
+  const mine = await fetch(h.api + '/api/sharing/log', { headers }).then(r => r.json());
+  assert.equal(mine.log[0].ev, 'data.admin-view');
+  assert.equal(mine.log[0].actor.name, 'Adminna');
+  const own = await h.get('/api/sharing/log?uid=' + VICTIM);
+  assert.equal(own.body.log.some(e => e.ev === 'data.admin-view'), false);
+  assert.equal((await fetch(h.api + '/api/sharing/log')).status, 401);
+  const events = fs.readFileSync(path.join(h.dataDir, 'audit.log'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+  assert.ok(events.some(e => e.ev === 'admin.data-view' && e.tgt === VICTIM));
 });

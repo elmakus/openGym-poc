@@ -84,6 +84,25 @@ describe('History grows as it is scrolled', () => {
     expect(observers).toHaveLength(0)
   })
 
+  it('displays legacy recovery and sport rows without offering new logging or editing', () => {
+    install(0)
+    const activities = { a: { d: '2025-01-02', sport: 'run', min: 42, km: 8, note: 'Old run', src: 'import' } }
+    const recoverySessions = { r: { d: '2025-01-01', kind: 'sauna', min: 20, note: 'Old sauna' } }
+    useStore.setState(st => ({ S: { ...st.S, activities, recoverySessions } }))
+    const host = mount(History)
+    expect(host.textContent).toContain('Old run')
+    expect(host.textContent).toContain('Old sauna')
+    expect(host.textContent).not.toContain('Log recovery')
+    for (const row of host.querySelectorAll('.act-row, .rec-row')) {
+      expect(row.getAttribute('role')).toBeNull()
+      expect(row.getAttribute('tabindex')).toBeNull()
+      expect(row.querySelector('button')).toBeNull()
+    }
+    expect(host.querySelectorAll('.act-row, .rec-row')).toHaveLength(2)
+    expect(useStore.getState().S.activities).toEqual(activities)
+    expect(useStore.getState().S.recoverySessions).toEqual(recoverySessions)
+  })
+
   it('without IntersectionObserver the whole list renders, as before', async () => {
     delete window.IntersectionObserver
     install(150)

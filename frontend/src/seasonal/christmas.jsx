@@ -1,29 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useUI } from '../store/useUI.js'
-import { useStore } from '../store/useStore.js'
-import { t, dateLocale } from '../lib/i18n.js'
+import { t } from '../lib/i18n.js'
 import { vibrate } from '../lib/sound.js'
 import { onceToday, doneToday, reducedMotion } from '../lib/seasonal.js'
-import { DOORS, LAYOUT, inAdvent, adventOf, doorState, openDoor, markDone, nextDoor } from '../lib/advent.js'
-import { MOBILE } from '../lib/mobile.js'
-import { appIconState, setAppIcon } from '../lib/app-icon.js'
-import { yearStats, workoutsOfYear } from '../lib/wrapped.js'
-import { bestWeightForEntry, defaultConfig } from '../lib/history.js'
-import { EXIDX } from '../lib/exercises.js'
-import { exerciseNameText, fmtNum, fmtVol, uid } from '../lib/format.js'
-import { shownWeight, exUnitOf } from '../lib/ex-unit.js'
-import { tappable } from '../lib/use-sheet-keyboard.js'
-import Icon from '../components/Icon.jsx'
-import { Button } from '../components/ui.jsx'
-import { doorFor, STRETCH } from './advent-doors.js'
+import { seasonNow } from '../lib/season-clock.js'
 import './christmas.css'
 
-/* Christmas (v1.4.4), fetched only while the theme shows (components/Seasonal.jsx), with the
-   advent calendar (lib/advent.js, seasonal/advent-doors.js). Like Halloween: hand-drawn inline
-   SVG, moved with transforms and opacity only, every animation with an end, and everything
-   aria-hidden and letting taps through except the present and the calendar. The snow and the
-   sleigh go behind the page (z-index -1), so they can never sit on a button. */
-
+// Basic seasonal decoration; no calendar or extra workout activities.
 /* ---------------------------------------------------------------- art -- */
 
 const Flake = () => (
@@ -188,7 +171,6 @@ export function Deco({ spot }) {
     case 'home-hero': return <Holly className="xm-holly-br" />
     case 'home-streak': return <PeekPresent />
     case 'streak-flame': return <span className="xm-hat" aria-hidden="true"><Hat /></span>
-    case 'home-advent': return <><IconSuggest /><AdventCard /></>
     // Stats: lights along the header, two baubles in the lifetime tile, a gingerbread person
     // hanging off the activity card, holly in a corner and a snowman peeking over a card.
     case 'stats-hdr': return <Lights />
@@ -269,7 +251,7 @@ function PeekPresent() {
       const r = ref.current?.getBoundingClientRect()
       if (r && !reducedMotion()) setBurst({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
       vibrate([20, 40, 20])
-      toast(t(GIFTS[new Date().getDate() % GIFTS.length]))
+      toast(t(GIFTS[seasonNow().getDate() % GIFTS.length]))
     } else toast(t('That one is unwrapped. A new present turns up tomorrow.'))
   }
   return <>
@@ -286,244 +268,3 @@ const Confetti = ({ at }) => (
     {CONFETTI.map(([dx, dy, r], i) => <span key={i} className={'xm-bit xm-c' + (i % 4)} style={{ '--dx': dx + 'px', '--dy': dy + 'px', '--r': r * 6 + 'deg', animationDelay: i * 30 + 'ms' }} />)}
   </div>
 )
-
-/* ------------------------------------------------ the festive icon -- */
-
-// Asked once per phone: the icon is the phone's own (lib/app-icon.js), so is the answer.
-export const ICON_ASKED = 'og_season_xmas_icon'
-const asked = () => { try { return !!localStorage.getItem(ICON_ASKED) } catch (e) { return true } }
-const markAsked = () => { try { localStorage.setItem(ICON_ASKED, '1') } catch (e) { /* no storage: it simply asks again */ } }
-
-async function wearFestiveIcon() {
-  const toast = useUI.getState().toast
-  try {
-    const r = await setAppIcon('christmas')
-    toast(r.later ? t('New icon on its way. It shows up once you leave the app.') : t('Festive icon on. Very fetching.'))
-    return true
-  } catch (e) {
-    toast(t('The icon could not be changed.'))
-    return false
-  }
-}
-
-/** Home, on a phone that can switch icons, from 1 December: one gentle question, once. */
-function IconSuggest() {
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    if (!MOBILE || asked()) return
-    let live = true
-    appIconState().then(s => { if (live && s && s.name !== 'christmas') setShow(true) })
-    return () => { live = false }
-  }, [])
-  if (!show) return null
-  const done = () => { markAsked(); setShow(false) }
-  return <div className="card xm-ask" data-xmas-icon>
-    <button type="button" className="iconbtn wr-x" aria-label={t('Not now')} onClick={done}><Icon name="xmark" /></button>
-    <div className="row" style={{ gap: 12, alignItems: 'center', paddingInlineEnd: 34 }}>
-      <img src="app-icons/christmas.png" alt="" width="48" height="48" className="xm-ask-img" draggable="false" />
-      <div style={{ minWidth: 0 }}>
-        <div className="ttl">{t('Fancy a festive icon?')}</div>
-        <div className="muted small">{t('The barbell has put on its Santa hat. Just for this phone, and you can switch back in Settings any time.')}</div>
-      </div>
-    </div>
-    <div className="row" style={{ gap: 8, marginTop: 12 }}>
-      <Button size="sm" variant="primary" icon="gift" onClick={async () => { done(); await wearFestiveIcon() }}>{t('Try it')}</Button>
-      <Button size="sm" variant="ghost" onClick={done}>{t('No thanks')}</Button>
-    </div>
-  </div>
-}
-
-/* -------------------------------------------------- the calendar -- */
-
-/** Opens something from outside the chunk (components/Seasonal.jsx openSeasonal). */
-export function open(what) {
-  if (what !== 'advent') return false
-  openAdvent()
-  return true
-}
-
-const openAdvent = day => useUI.getState().openSheet(close => <AdventCalendar close={close} initial={day} />)
-
-/** Home, 1 to 24 December: today's door, one tap away. */
-function AdventCard() {
-  const S = useStore(s => s.S)
-  const now = new Date()
-  if (!inAdvent(now)) return null
-  const a = adventOf(S, now)
-  const next = nextDoor(S, now)
-  const today = now.getDate()
-  const title = next === today ? t('Door {0} is waiting for you', today)
-    : next ? t('Door {0} is still waiting', next)
-    : a.opened.length >= DOORS ? t('All 24 doors open. Merry everything!')
-    : t('All caught up. See you tomorrow!')
-  return <div className="card tappable xm-advent" data-advent-home style={{ cursor: 'pointer' }} {...tappable(() => openAdvent())}>
-    <div className="row between">
-      <div className="row" style={{ gap: 9, minWidth: 0 }}>
-        <span className="lrow-i xm-advent-i" aria-hidden="true">🎄</span>
-        <div style={{ minWidth: 0 }}>
-          <div className="lbl2">{t('Advent calendar')}</div>
-          <div className="ttl">{title}</div>
-        </div>
-      </div>
-      <Icon name="chevronRight" className="chev" />
-    </div>
-    <div className="xm-dots" aria-label={t('{0} of 24 doors open', a.opened.length)} role="img">
-      {Array.from({ length: DOORS }, (_, i) => <i key={i} className={a.opened.includes(i + 1) ? 'on' : i + 1 === today ? 'now' : i + 1 > today ? 'later' : ''} />)}
-    </div>
-  </div>
-}
-
-const KIND = {
-  fact: ['💡', 'Fun fact'],
-  joke: ['😄', 'A little joke'],
-  tip: ['🏋️', 'Training tip'],
-  challenge: ['💪', 'Mini challenge'],
-  stretch: ['🧘', 'Cosy stretch'],
-  stat: ['📊', 'Stat of the day'],
-  special: ['⭐', 'Merry everything!'],
-}
-
-function AdventCalendar({ close, initial }) {
-  const S = useStore(s => s.S)
-  const update = useStore(s => s.update)
-  const now = new Date()
-  const year = now.getFullYear()
-  const [shown, setShown] = useState(initial || null)
-  const [opening, setOpening] = useState(null)
-  const [shake, setShake] = useState(null)
-  const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const a = adventOf(S, now)
-  const tap = day => {
-    const st = doorState(S, day, now)
-    if (st === 'locked') {
-      setShake(day)
-      useUI.getState().toast(t('No peeking 👀'))
-      return
-    }
-    if (st === 'open') { setShown(day); return }
-    update(s => { openDoor(s, day, now) })
-    vibrate(15)
-    if (reducedMotion()) { setShown(day); return }
-    setOpening(day)
-    timer.current = setTimeout(() => { setOpening(null); setShown(day) }, 700)
-  }
-  if (shown) return <DoorView day={shown} year={year} back={() => setShown(null)} close={close} />
-  return <div className="xm-cal">
-    <h3>🎄 {t('Advent calendar')}</h3>
-    <div className="muted small" style={{ marginBottom: 14 }}>{t('One door a day until the 24th. Missed one? It waits for you.')}</div>
-    <div className="xm-grid">
-      {LAYOUT.map(day => {
-        const st = opening === day ? 'opening' : doorState(S, day, now)
-        const kind = doorFor(day, year).kind
-        const label = st === 'locked' ? t('Door {0}, locked', day) : st === 'open' ? t('Door {0}, open', day) : t('Door {0}', day)
-        return <button key={day} type="button" data-door={day} aria-label={label}
-          className={'xm-door xm-' + st + ' xm-paper' + (day % 3) + (shake === day ? ' xm-shake' : '')}
-          onClick={() => tap(day)} onAnimationEnd={e => { if (e.animationName === 'xm-shake') setShake(null) }}>
-          <span className="xm-door-in" aria-hidden="true">{KIND[kind][0]}</span>
-          <span className="xm-flap" aria-hidden="true"><span className="xm-num">{day}</span></span>
-          {a.done.includes(day) && <span className="xm-done" aria-hidden="true">🏅</span>}
-        </button>
-      })}
-    </div>
-    <div className="muted small xm-tally">
-      {t('{0} of 24 doors open', a.opened.length)}{a.done.length ? ' · ' + t('Challenges done: {0}', a.done.length) : ''}
-    </div>
-  </div>
-}
-
-function DoorView({ day, year, back, close }) {
-  const S = useStore(s => s.S)
-  const update = useStore(s => s.update)
-  const door = doorFor(day, year)
-  const [icon, title] = KIND[door.kind]
-  const date = new Date(year, 11, day).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' })
-  const done = adventOf(S).done.includes(day)
-  const [burst, setBurst] = useState(null)
-  const btn = useRef(null)
-  const tick = () => {
-    update(s => { markDone(s, day) })
-    vibrate([15, 30, 15])
-    const r = btn.current?.getBoundingClientRect()
-    if (r && !reducedMotion()) { setBurst({ x: r.left + r.width / 2, y: r.top }); setTimeout(() => setBurst(null), 1500) }
-  }
-  return <div className="xm-reveal-wrap">
-    <button type="button" className="btn ghost sm xm-back" onClick={back}><Icon name="chevronLeft" /><span>{t('Back to the calendar')}</span></button>
-    <div className={'xm-reveal xm-k-' + door.kind} data-door-open={day}>
-      <div className="xm-reveal-top"><span className="xm-reveal-day">{date}</span><span className="xm-reveal-kind">{t(title)}</span></div>
-      <div className="xm-reveal-icon" aria-hidden="true">{icon}</div>
-      {door.text && <p className="xm-reveal-text">{t(door.text)}</p>}
-      {door.kind === 'stat' && <StatDoor S={S} stat={door.stat} year={year} />}
-      {door.kind === 'stretch' && <StretchDoor close={close} />}
-      {door.kind === 'special' && <SpecialDoor />}
-      {door.kind === 'challenge' && (done
-        ? <div className="xm-badge">🏅 {t('Done! Badge earned.')}</div>
-        : <span ref={btn} style={{ display: 'inline-block' }}><Button variant="primary" icon="check" onClick={tick}>{t('I did it')}</Button></span>)}
-    </div>
-    {burst && <Confetti at={burst} />}
-  </div>
-}
-
-/** A number from the user's own year: the best set of their most-done lift, or the year so far. */
-export function statOf(S, stat, year) {
-  const st = yearStats(S, year)
-  if (!st) return null
-  if (stat === 'best' && st.topExercise) {
-    const id = st.topExercise.id
-    let best = 0
-    for (const w of workoutsOfYear(S, year)) for (const e of Array.isArray(w.entries) ? w.entries : []) if (e?.id === id) best = Math.max(best, bestWeightForEntry(e) || 0)
-    if (best > 0) {
-      const name = EXIDX[id] ? exerciseNameText(EXIDX[id]) : st.topExercise.name || id
-      return { line: t('Your {0} best on {1}', String(year), name), big: fmtNum(shownWeight(S, id, best)) + ' ' + exUnitOf(S, id), sub: t('Santa checked it twice. Still a very good number.') }
-    }
-  }
-  return { line: t('Workouts in {0} so far', String(year)), big: fmtNum(st.workouts), sub: t('Lifted in total: {0}', fmtVol(Math.round(st.volume), st.unit)) }
-}
-
-function StatDoor({ S, stat, year }) {
-  const s = statOf(S, stat, year)
-  if (!s) return <p className="xm-reveal-text">{t('Your numbers turn up behind this door once you log a workout. No rush, it is the season of naps.')}</p>
-  return <div className="xm-stat">
-    <div className="muted small">{s.line}</div>
-    <div className="xm-stat-big">{s.big}</div>
-    <div className="muted small">{s.sub}</div>
-  </div>
-}
-
-function StretchDoor({ close }) {
-  const S = useStore(s => s.S)
-  const update = useStore(s => s.update)
-  const name = t('Cosy stretch')
-  const ids = STRETCH.map(([id]) => id).filter(id => EXIDX[id])
-  const have = S.routines.some(r => r.name === name && r.ex?.length === ids.length && r.ex.every((e, i) => e.id === ids[i]))
-  const add = () => {
-    update(s => {
-      s.routines.push({ id: uid(), name, emoji: 'stretch', ex: STRETCH.filter(([id]) => EXIDX[id]).map(([id, sets, sec]) => ({ ...defaultConfig(id, 'time'), id, sets, sec })) })
-    })
-    useUI.getState().toast(t('Added to your routines. Socks optional.'))
-    close()
-  }
-  return <>
-    <p className="xm-reveal-text">{t('Six gentle holds for a cold evening, about ten minutes. Best done in your comfiest socks.')}</p>
-    <ul className="xm-stretch">{ids.map(id => <li key={id}>{exerciseNameText(EXIDX[id])}</li>)}</ul>
-    {have ? <div className="xm-badge">✓ {t('Already in your routines.')}</div>
-      : <Button variant="primary" icon="plus" onClick={add}>{t('Add to my routines')}</Button>}
-  </>
-}
-
-function SpecialDoor() {
-  const [canIcon, setCanIcon] = useState(false)
-  useEffect(() => {
-    if (!MOBILE) return
-    let live = true
-    appIconState().then(s => { if (live && s && s.name !== 'christmas') setCanIcon(true) })
-    return () => { live = false }
-  }, [])
-  return <>
-    <p className="xm-reveal-text">{t('Whatever you celebrate, even if it is mostly a day on the sofa: thank you for training with openGym this year. Rest well, eat well, see you in the new year.')}</p>
-    {canIcon && <>
-      <p className="xm-reveal-text muted small">{t('One more surprise: the barbell has a festive outfit for your home screen.')}</p>
-      <Button variant="primary" icon="gift" onClick={async () => { markAsked(); if (await wearFestiveIcon()) setCanIcon(false) }}>{t('Try the Christmas icon')}</Button>
-    </>}
-  </>
-}

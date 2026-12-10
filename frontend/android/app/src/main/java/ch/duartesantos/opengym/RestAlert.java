@@ -62,6 +62,11 @@ public final class RestAlert {
 
     private static AudioTrack current;
     private static long firedFor;
+    // Whether the end in firedFor was played by the page (RestAlertPlugin.tone with its `at`).
+    private static boolean firedByPage;
+    // The end of the rest booked last (schedule, chainNext): an alarm for another
+    // end is a left-over one (#995). 0 after cancel, and after the process restarted.
+    private static volatile long bookedAt;
 
     private RestAlert() {}
 
@@ -102,6 +107,7 @@ public final class RestAlert {
         intent.putExtra("localOnly", localOnly);
         intent.putExtra("at", at);
         intent.putExtra("cues", cues == null ? "" : cues);
+        bookedAt = at;
         PendingIntent pi = PendingIntent.getBroadcast(ctx, id, intent, FLAGS);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         boolean exact = canExact(am);
@@ -168,6 +174,7 @@ public final class RestAlert {
             next.putExtra("cues", rest.toString());
             lastAlertTitle = title;
             lastCues = rest.toString();
+            bookedAt = at;
             PendingIntent pi = PendingIntent.getBroadcast(ctx, NOTIFICATION_ID, next, FLAGS);
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             try {
@@ -187,6 +194,7 @@ public final class RestAlert {
 
     public static void cancel(Context ctx, int id) {
         lastCues = "";
+        bookedAt = 0;
         stopCountdown(ctx);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         PendingIntent pi = PendingIntent.getBroadcast(ctx, id, alarmIntent(ctx), FLAGS);
@@ -214,26 +222,73 @@ public final class RestAlert {
         intent.putExtra("channelId", lastChannel);
         intent.putExtra("at", at);
         intent.putExtra("cues", lastCues);
+        intent.putExtra("fromCountdown", true);
         new Thread(() -> fire(ctx, intent), "opengym-rest").start();
     }
 
-    /** One alert per end: the countdown and an exact alarm reach the same end in the same instant. */
+    /**
+     * One alert per end: the countdown and an exact alarm reach the same end in the same instant,
+     * and the page may have played it on screen already (#1007: a WebView that thawed late chimed
+     * a second time after the alarm). Near enough counts when the page is one of the two.
+     */
     private static synchronized boolean claim(long at) {
-        if (at > 0 && at == firedFor) return false;
+        if (RestCountdownPlan.alreadyRang(at, firedFor, firedByPage)) return false;
         firedFor = at;
+        firedByPage = false;
         return true;
+    }
+
+    /** The page is about to play the end of `at` itself: false when this end already rang. */
+    static synchronized boolean claimForPage(long at) {
+        if (RestCountdownPlan.alreadyRang(at, firedFor, true)) return false;
+        if (at > 0) {
+            firedFor = at;
+            firedByPage = true;
+        }
+        return true;
+    }
+
+    private static synchronized boolean pageRang(long at) {
+        return firedByPage && RestCountdownPlan.alreadyRang(at, firedFor, true);
     }
 
     /** Runs off the main thread. Holds the CPU until the tone has finished. */
     public static void fire(Context ctx, Intent intent) {
-        if (!claim(intent.getLongExtra("at", 0))) return;
+        long at = intent.getLongExtra("at", 0);
+        int verdict = RestCountdownPlan.alarmVerdict(at, System.currentTimeMillis(), bookedAt,
+                intent.getBooleanExtra("fromCountdown", false));
+        if (verdict == RestCountdownPlan.STALE) {
+            Log.w("openGym", "rest alarm for an end no longer booked, ignored");
+            return;
+        }
+        if (verdict == RestCountdownPlan.REBOOK) {
+            Log.w("openGym", "rest alarm came " + (at - System.currentTimeMillis()) + " ms early, booked again");
+            rebook(ctx, intent, at);
+            return;
+        }
+        if (!claim(at)) {
+            // The page rang this end on screen: the card is the only thing left to take down.
+            if (pageRang(at)) stopCountdown(ctx);
+            return;
+        }
         PowerManager.WakeLock cpu = null;
         try {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
             cpu = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "opengym:rest");
-            cpu.acquire(10_000);
+            cpu.acquire(10_000 + RestCountdownPlan.WAIT_MAX_MS);
         } catch (Exception ignored) { /* tone still attempts without the lock */ }
         try {
+            // A few seconds early: wait for the end here rather than book an alarm that close.
+            if (verdict == RestCountdownPlan.WAIT) {
+                long booked = bookedAt;
+                try {
+                    Thread.sleep(Math.max(0, at - System.currentTimeMillis()));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                // Called off or replaced while it waited (skip, a new rest).
+                if (booked > 0 && bookedAt != booked) return;
+            }
             // The app is on screen: the page has chimed, buzzed and flashed the end itself, and
             // its bar says Ready. A tone and a banner on top would say it twice. Asking the page
             // to hush this alarm instead raced it: the page's last tick and this alarm land in
@@ -265,6 +320,24 @@ public final class RestAlert {
             stopCountdown(ctx);
         } finally {
             if (cpu != null && cpu.isHeld()) cpu.release();
+        }
+    }
+
+    /**
+     * The same alert again for its own end, after it came early. As an alarm clock where exact
+     * alarms are allowed: phones that move exact alarms forward leave those alone.
+     */
+    private static void rebook(Context ctx, Intent fired, long at) {
+        Intent again = alarmIntent(ctx);
+        if (fired.getExtras() != null) again.putExtras(fired.getExtras());
+        int id = fired.getIntExtra("id", NOTIFICATION_ID);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, id, again, FLAGS);
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        try {
+            if (canExact(am)) am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openApp(ctx)), pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         }
     }
 
@@ -457,7 +530,6 @@ public final class RestAlert {
      * title/text/subtext slots are left empty: Samsung prints each of them, which stacked
      * the same time three times next to the bar.
      */
-    @SuppressWarnings("deprecation")
     static Notification countdownNotification(Context ctx, long leftMs, long totalMs, boolean paused,
                                               int accent) {
         int max = (int) Math.max(1, Math.round(totalMs / 1000.0));
@@ -552,7 +624,9 @@ public final class RestAlert {
     }
 
     private static void playSound(Context ctx, String tone) {
-        playClip(ctx, RestTone.render(tone));
+        // A sound of the user's own (RestTone.renderUser), or the chime when its file is gone.
+        short[] own = RestTone.userHash(tone) != null ? RestTone.renderUser(ctx.getFilesDir(), tone) : null;
+        playClip(ctx, own != null ? own : RestTone.render(tone));
     }
 
     /**
@@ -668,12 +742,12 @@ public final class RestAlert {
                         .setAudioAttributes(attrs)
                         .setOnAudioFocusChangeListener(change -> { /* a tone this short just plays on */ })
                         .build();
-                am.requestAudioFocus(req);
-                return req;
+                // Refused (a call): nothing to give back, and the sound still plays over the top.
+                return am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED ? req : null;
             }
             AudioManager.OnAudioFocusChangeListener listener = change -> { /* */ };
-            am.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
-            return listener;
+            int got = am.requestAudioFocus(listener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+            return got == AudioManager.AUDIOFOCUS_REQUEST_GRANTED ? listener : null;
         } catch (Exception e) {
             return null;
         }

@@ -64,20 +64,26 @@ modules are generated into `frontend/android/` for the build and removed after, 
 To try packs on an emulator: `make-asset-packs.mjs --px 240 --builtin 180 --limit 30`, then
 `./gradlew bundlePlayDebug` and `bundletool build-apks --local-testing` + `install-apks`.
 
-Only the bundle: `AAB_ONLY=1`. Only some packs: `PACK_PX=240,360` (the 1.4.4 closed test had
-180 built in plus 240 and 360 as packs, 2.0 GB to upload; the full set 240 to 1080 is about
-13 GB). On a box that must not run hot: `GRADLE_ARGS=-Dorg.gradle.workers.max=2` and
-`nice -n 19 ionice -c3`. `BUNDLETOOL=/path/bundletool.jar` validates the bundle at the end.
+Upload the `.aab` in Play Console → Test and release → Production (or a testing track first),
+with the release notes from the changelog.
 
-**Version codes.** One `versionCode` per version, shared by the APKs and the Play bundle
-(1.4.3 = 28, 1.4.4 = 30: 29 went to the 1.4.4 closed test, ...), so the same version from either source installs
-over the other. Google Play refuses a code it has seen: if a Play bundle of a version has to be
-uploaded twice, the second one takes the next code and the APK of that version gets it too.
+### F-Droid
 
-The very first bundle of the app goes up by hand in Play Console (the API cannot create an app).
-After that, `node /root/homelab/scripts/play/upload-aab.mjs <aab> --track internal|alpha|production`
-uploads it through the Google Play Developer API with a service account, release notes per
-language from a folder (`--notes`). `alpha` is Play's name for the closed testing track.
+F-Droid builds the `fdroid` flavour itself from the release tag (fdroiddata recipe
+`metadata/ch.duartesantos.opengym.yml`): the Wear OS module deleted, then
+`scripts/android/fdroid-prebuild.sh` (`npm ci`, the phone bundle with the repo's 180 px media,
+the ML Kit plugin out of the Gradle build), then `assembleFdroidRelease`. The build is
+reproducible, so F-Droid ships it with our signature when we give it a matching signed copy:
+
+```sh
+scripts/android/build-fdroid-reference.sh $K/opengym-release.keystore $K/keystore.pass $K/key.alias ~/release vX.Y.Z
+#  → openGym-FDroid-X.Y.Z.apk (+ .sha256): attach it to the GitHub release of vX.Y.Z
+```
+
+It builds in a fresh clone of the tag with JDK 21 and a clean environment, and signs without
+zipalign, with `--alignment-preserved` and no v1 signature: anything that moves the zip entries
+makes F-Droid's copied signature fail. Without the file F-Droid's build of that version fails
+(`Binaries` + `AllowedAPKSigningKeys` in the recipe), so it belongs to every release.
 
 ## F-Droid
 
@@ -135,27 +141,14 @@ it from the tagged source). The changelog for a version is `changelogs/<versionC
    separate apps on a phone. This cannot be changed later.
 4. Store listing, content rating questionnaire (no violence, no user content shared with
    others: "Everyone"), target audience 13+ or 16+, Data safety (below).
-5. Declarations Play asks for (the texts to paste are in the owner's Play Console notes):
-   - **Health Connect:** write exercise and weight (finished workouts and weigh-ins), read heart
-     rate (shown next to the sets of a workout just logged) and weight (weigh-ins from a scale
-     app), and `READ_HEALTH_DATA_HISTORY` (the first weigh-in read goes back a year instead of
-     30 days). Foreground only, no `READ_HEALTH_DATA_IN_BACKGROUND`. Use case: fitness, wellness
-     and coaching. The in-app reason screen exists (`ViewPermissionUsageActivity`).
-   - **Foreground services:** `specialUse` for the rest countdown in the notification shade
-     (`RestTimerService`), `location` for the gym reminder's short arrival check
-     (`GymScanService`, use case geofencing). Each needs a description, the user impact and a
-     video.
-   - **Background location** (`ACCESS_BACKGROUND_LOCATION`, the gym reminder): a declaration with
-     a video of the in-app explainer, the system prompt and the reminder firing. Play allows it
-     only for a feature that matters to the app; if it refuses, build with
-     `-PplayWithoutBackgroundLocation` (app/build.gradle): the Play build then asks for no
-     background location at all and hides the gym reminder (ChannelPlugin, `lib/channel.js`).
-   - **Exact alarms:** only the user-granted `SCHEDULE_EXACT_ALARM` (reminder to the minute, the
-     rest-over fallback alarm), no `USE_EXACT_ALARM` (that one is for alarm clock and calendar
-     apps).
-   - **Camera:** scanning the gym membership code and photos of your own exercises (a normal
-     runtime permission, no form). "Film this set" hands over to the camera app, so the app
-     itself never asks for the microphone.
+5. Declarations Play asks for:
+   - **Health Connect** (write exercise, write weight): the in-app reason screen exists; the
+     form asks what the data is used for: "writes finished workouts and weigh-ins, reads nothing".
+   - **Foreground service, special use:** the rest countdown in the notification shade
+     (`RestTimerService`). Play may ask for a short screen recording of a rest running.
+   - **Exact alarms:** only the user-granted `SCHEDULE_EXACT_ALARM` (reminder to the minute),
+     no `USE_EXACT_ALARM`.
+   - **Camera:** scanning the gym membership code and photos of your own exercises.
 
 **Data safety answers:** no data collected, no data shared. Data stays on the device; the
 optional sync goes to a server the user runs or picks themselves (not the developer's).

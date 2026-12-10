@@ -46,3 +46,17 @@ describe('the directory', () => {
     expect(Object.keys(PILL)).toEqual(['connected', 'off', 'attention', 'device'])
   })
 })
+
+
+it('retired integrations stay absent with legacy flags, including signed-in administrators', () => {
+  const ctx = { ...web, user: { id: 'u', admin: true }, tokens: true, coach: true, offered: ['strava', 'webhook'], webdav: {}, nutrition: {}, calendar: { on: true } }
+  for (const id of ['webhook', 'mcp', 'coach', 'calendar', 'strava', 'webdav', 'opennutrition', 'apple-health']) {
+    expect(cardState(id, ctx)).toBeNull()
+    expect(ids(ctx)).not.toContain(id)
+  }
+})
+it('body composition and vitals count as connected, not a retired sport read', () => {
+  const android = { ...web, mobile: true, platform: 'android' }
+  for (const k of ['readBody', 'readVitals']) expect(cardState('health-connect', { ...android, health: { status: 'available', [k]: true } }).status).toBe('connected')
+  expect(cardState('health-connect', { ...android, health: { status: 'available', readSport: true } }).status).toBe('off')
+})

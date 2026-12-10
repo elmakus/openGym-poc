@@ -12,7 +12,7 @@
 // as appUrlOpen, or as the launch URL when the tap started the app.
 //
 // Any app could open such a link too. None of them does more than a tap in the app would: a
-// start only starts routines the profile has, and still goes through the weigh-in step, and a
+// start only starts routines the profile has, and still goes through the weigh-in step, a
 // weigh-in link only fills the sheet in, saved by a tap on Save.
 import { MOBILE } from './mobile.js'
 import { parseSpokenWeight, convertWeight, weightInRange } from './voice.js'
@@ -37,6 +37,7 @@ export function parseWidgetLink (url) {
     }
     case 'start': {
       const ids = (q.get('r') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 8)
+      if (q.has('do')) return null
       return q.get('today') === '1' && !ids.length ? { action: 'start', ids, today: true } : { action: 'start', ids }
     }
     default: return null

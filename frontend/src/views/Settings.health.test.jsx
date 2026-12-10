@@ -22,10 +22,11 @@ const mocks = vi.hoisted(() => {
   state.readGrant = true
   state.enableRead = vi.fn(async kind => {
     if (!state.readGrant) return { ok: false, reason: 'denied' }
-    state.health = { ...state.health, [kind === 'hr' ? 'readHr' : 'readWeight']: true }
+    state.health = { ...state.health, [({ hr: 'readHr', weight: 'readWeight', body: 'readBody', vitals: 'readVitals' })[kind]]: true }
     return { ok: true, health: state.health }
   })
-  state.disableRead = vi.fn(async kind => { state.health = { ...state.health, [kind === 'hr' ? 'readHr' : 'readWeight']: false }; return state.health })
+  state.disableRead = vi.fn(async kind => { state.health = { ...state.health, [({ hr: 'readHr', weight: 'readWeight', body: 'readBody', vitals: 'readVitals' })[kind]]: false }; return state.health })
+  state.confirmSheet = vi.fn()
   state.menuSheet = vi.fn()
   state.toast = vi.fn()
   return state
@@ -63,7 +64,7 @@ vi.mock('../lib/health-sync.js', () => ({
 }))
 vi.mock('./MobileOnboarding.jsx', () => ({ ConnectSheet: () => null }))
 vi.mock('../sheets.jsx', () => ({
-  starterPlanSheet: vi.fn(), confirmSheet: vi.fn(), importFromApp: vi.fn(),
+  starterPlanSheet: vi.fn(), confirmSheet: (...a) => mocks.confirmSheet(...a), importFromApp: vi.fn(),
   importFromHevy: vi.fn(), equipmentProfileSheet: vi.fn(), menuSheet: (...a) => mocks.menuSheet(...a),
 }))
 
@@ -77,7 +78,7 @@ beforeEach(() => {
   mocks.status = { status: 'available', granted: false }
   mocks.health = { on: false, written: {}, error: null }
   mocks.readGrant = true
-  for (const k of ['enableHealth', 'disableHealth', 'openHealthConnect', 'menuSheet', 'toast', 'enableRead', 'disableRead']) mocks[k].mockClear()
+  for (const k of ['enableHealth', 'disableHealth', 'openHealthConnect', 'menuSheet', 'confirmSheet', 'toast', 'enableRead', 'disableRead']) mocks[k].mockClear()
   host = document.createElement('div')
   document.body.appendChild(host)
   root = createRoot(host)
@@ -192,4 +193,16 @@ describe('Settings — reading back', () => {
     expect(mocks.disableRead).toHaveBeenCalledWith('weight')
     expect(mocks.menuSheet).not.toHaveBeenCalled()
   })
+})
+
+it('preserves body and vitals controls, not retired sport or birth-date imports', async () => {
+  await mount()
+  expect(row('Runs, rides and matches from other apps')).toBeUndefined()
+  expect(row('Birth date, for heart-rate zones')).toBeUndefined()
+  await act(async () => row('Body composition from your scale').querySelector('[role="switch"]').click())
+  expect(mocks.enableRead).toHaveBeenCalledWith('body', expect.any(Function))
+  await act(async () => row('Sleep, resting heart rate, HRV and steps').querySelector('[role="switch"]').click())
+  expect(mocks.confirmSheet.mock.calls.at(-1)[0].title).toBe('Read your vitals?')
+  await act(async () => mocks.confirmSheet.mock.calls.at(-1)[0].onConfirm())
+  expect(mocks.enableRead).toHaveBeenCalledWith('vitals', expect.any(Function))
 })

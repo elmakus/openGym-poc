@@ -20,15 +20,16 @@ import { modeOf, repStep, rerampWarmups, isBw, isPerSide, entryExcluded, entryRo
 import { EXIDX, isAssisted, isLoadedEq, defaultIncrement } from './exercises.js'
 import { isWarmupRow, isSideSet, syncSideAggregate, makeSideSet } from './workout-model.js'
 import { normalizeRepRange } from './rep-range.js'
+import { nextRung } from './ladders.js'
 import { isPyramid } from './pyramid.js'
 import { backoffAt } from './backoff.js'
 import { ownedWeightsFor, ownedKindFor, ownedUp, ownedDeload, ownedAround } from './dumbbells.js'
 
-export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'triple', 'time']
+export const POLICIES = ['off', 'linear', 'greyskull', 'double', 'triple', 'ladder', 'time']
 
 // Which policies can sensibly drive which logging mode.
 export const POLICIES_FOR = {
-  reps: ['off', 'linear', 'greyskull', 'double', 'triple'],
+  reps: ['off', 'linear', 'greyskull', 'double', 'triple', 'ladder'],
   time: ['off', 'time'],
   cardio: ['off']
 }
@@ -39,6 +40,7 @@ export const POLICY_NAME = {
   greyskull: 'Greyskull LP',
   double: 'Double progression',
   triple: 'Triple progression',
+  ladder: 'Skill ladder',
   time: 'Add time'
 }
 export const POLICY_DESC = {
@@ -47,6 +49,7 @@ export const POLICY_DESC = {
   greyskull: 'Two straight sets plus a final set taken to failure. Beat the target on that set and the weight goes up (twice as much if you double the reps). One failure resets 10 %.',
   double: 'Work up through a rep range at the same weight. Reach the top of the range in every set and the weight goes up, reps back to the bottom.',
   triple: 'Reps climb to the top of the range, then a set is added, up to your most sets. All of them at the top and the weight goes up, back to your first sets and reps.',
+  ladder: 'For bodyweight skills. One more rep each clean session up to the top of the range, then the next, harder variation of the ladder, back at the bottom.',
   time: 'Hold every set for the full duration and the target goes up.'
 }
 
@@ -96,7 +99,12 @@ export const MAX_BW_SETS = 6
 // The profile's rule for a reps exercise whose routine sets none (Settings → Fine-tuning,
 // `S.progDefault`): linear, the way the app always behaved, unless the lifter picked another.
 // Someone who sets every weight by hand picks Off once instead of in every routine.
-export const profileRule = S => (POLICIES_FOR.reps.includes(S?.progDefault) ? S.progDefault : 'linear')
+export const profileRule = S => {
+  const p = S?.progDefault
+  if (POLICIES_FOR.reps.includes(p)) return p
+  // A retired rule must not silently switch to a weight-raising policy.
+  return ['steady', 'undulating', 'density'].includes(p) ? 'off' : 'linear'
+}
 
 // The policy in force for one exercise: its own override, else the routine's default, else
 // the mode's default: for reps the profile's (`fallback`, profileRule above), linear without one.
@@ -110,11 +118,20 @@ export function policyFor(cfg, routine, mode, fallback = 'linear') {
 }
 
 const round1 = v => Math.round(v * 10) / 10
+// The places a step needs: one at least, three at most. A 0.25 kg step lands on .25 and .75,
+// which one place stored as .3 and .8; a 0.1 step multiplied out leaves float dust
+// (52.300000000000004) that this rounds away.
+export const stepPlaces = step => {
+  const s = String(Number(step) || 0)
+  const i = s.indexOf('.')
+  return i < 0 || /e/i.test(s) ? 1 : Math.min(3, Math.max(1, s.length - i - 1))
+}
+export const roundToStep = (v, step) => { const p = 10 ** stepPlaces(step); return Math.round(v * p) / p + 0 }
 // Snap to a loadable multiple of the step. Manual weight controls use this same normalization
 // so fractional increments produce the same number as automatic progression.
 export function snapWeight(v, step) {
   if (!(step > 0)) return round1(v)
-  return round1(Math.round(v / step) * step)
+  return roundToStep(Math.round(v / step) * step, step)
 }
 // A tap moves by one step. Snapping to the grid keeps the number identical to what progression
 // would prescribe (61.3 → 62.5 with a 1.25 step, not 62.55) — but only when the current value
@@ -125,9 +142,11 @@ export function snapWeight(v, step) {
 // a 10 lb step goes to 407, not to the grid's 410.
 export function addStep(w, step, inc) {
   const v = +w || 0
-  const onGrid = inc > 0 && Math.abs(v - Math.round(v / inc) * inc) <= 0.1
+  // "On the grid" within a tenth (61.3 is 61.25 as one place stored it), or within a quarter of a
+  // step finer than 0.4: with a 0.1 step everything is within a tenth of the grid.
+  const onGrid = inc > 0 && Math.abs(v - Math.round(v / inc) * inc) <= Math.min(0.1, inc / 4) + 1e-9
   const next = v + step
-  return Math.max(0, onGrid ? snapWeight(next, inc) : round1(next))
+  return Math.max(0, onGrid ? snapWeight(next, inc) : roundToStep(next, Math.abs(step) || inc))
 }
 export function stepWeight(value, step, direction) {
   const v = Number(value) || 0
@@ -226,6 +245,9 @@ export function plannedOf(cfg) {
   if (mode === 'reps' && c.reps > 0) out.reps = c.reps
   if (mode === 'reps' && c.repsMin > 0) out.repsMin = c.repsMin
   if (mode === 'time' && c.sec > 0) out.sec = c.sec
+  // A carry or a sled is planned by its distance: without it the workout's plan line fell back to
+  // "2 × 20 m" for a routine asking for 40 (QA 1.4.5).
+  if (mode === 'distance' && c.m > 0) out.m = c.m
   // Triple progression's set ceiling is part of the plan: raising it changes where a cycle ends.
   if (mode === 'reps' && c.setsMax > 0) out.setsMax = c.setsMax
   if (c.weight != null) out.weight = c.weight
@@ -238,8 +260,10 @@ export function plannedOf(cfg) {
 // progression leads (issue #232), and from there the work is a plain pull-up or dip.
 const climbsReps = cfg => isBw(cfg) || !isLoadedEq(cfg.id) || isAssisted(cfg)
 
-const PLAN_KEYS = ['sets', 'reps', 'repsMin', 'sec', 'setsMax']
-const samePlan = (a, b) => PLAN_KEYS.every(k => (a[k] ?? null) === (b[k] ?? null))
+const PLAN_KEYS = ['sets', 'reps', 'repsMin', 'sec', 'm', 'setsMax']
+// A carry's distance joined the plan in 1.4.5: a session stamped before that has no `m`, and is not
+// a changed plan for lacking it.
+const samePlan = (a, b) => PLAN_KEYS.every(k => (k === 'm' && (a.m == null || b.m == null)) || (a[k] ?? null) === (b[k] ?? null))
 /** Did the routine's sets or reps change since the session that stamped `planned`? */
 export function planChanged(planned, cfg) {
   return !!planned && !samePlan(planned, plannedOf(cfg))
@@ -489,6 +513,7 @@ export function nextPrescription(S, cfg, routine) {
   const range3 = triple ? normalizeRepRange(cfg.reps || 10, cfg.repsMin, repStep(cfg)) : null
   const sets3 = triple ? tripleSetsOf(cfg) : null
   const startRows = reps => Array(sets3.setsMin).fill(reps)
+  if (policy === 'ladder' && mode === 'reps') return ladderPrescription(S, cfg, last, policy)
   if (!last) {
     if (triple) return { policy, kind: 'first', reps: range3.repsMin, sets: sets3.setsMin, rowReps: startRows(range3.repsMin), why: ['Nothing logged yet, so this session sets the baseline.'] }
     return { policy, kind: 'first', why: ['Nothing logged yet, so this session sets the baseline.'] }
@@ -759,6 +784,28 @@ export function nextPrescription(S, cfg, routine) {
     }
   }
   return { policy, kind: 'hold', weight: w, why: ['Missed reps last time. Same weight again ({0} of {1} to go).', deloadAt - stalls, deloadAt] }
+}
+
+// The skill ladder (lib/ladders.js): reps climb one at a time while every set is clean, at the
+// top of the range every set has to hit it, and then the plan names the next rung (`next`, an
+// exercise id) for the workout to offer. The reps start at the bottom on the new rung (a new
+// exercise has its own history). No deload: a missed session just repeats. A weighted rung
+// (a belt, a vest) keeps its weight; nothing here ever adds any.
+export const LADDER_TOP = 12
+export const LADDER_BOTTOM = 5
+function ladderPrescription(S, cfg, last, policy) {
+  const range = normalizeRepRange(cfg.reps || LADDER_TOP, cfg.repsMin ?? Math.min(LADDER_BOTTOM, Math.max(1, (cfg.reps || LADDER_TOP) - 1)), 1)
+  const weight = last && last.weight > 0 ? { weight: last.weight } : {}
+  if (!last) return { policy, kind: 'first', reps: range.repsMin, why: ['Nothing logged yet, so this session sets the baseline.'] }
+  const goal = Math.max(range.repsMin, Math.min(range.reps, last.goal || range.repsMin))
+  if (!last.ok) return { policy, kind: 'hold', ...weight, reps: goal, why: ['Not every set made {0} yet. Same again.', goal] }
+  if (goal >= range.reps) {
+    const next = nextRung(S, cfg.id)
+    return next
+      ? { policy, kind: 'ladder', ...weight, reps: range.reps, next, why: ['Every set at {0}. You’re ready for the next rung.', range.reps] }
+      : { policy, kind: 'hold', ...weight, reps: range.reps, why: ['Top of the ladder. Add weight, slow the tempo or make your own next rung.'] }
+  }
+  return { policy, kind: 'up', ...weight, reps: goal + 1, why: ['Every set hit {0}. One more rep each.', goal] }
 }
 
 /**

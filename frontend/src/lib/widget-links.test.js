@@ -109,3 +109,7 @@ describe('runWidgetLink', () => {
     expect(runWidgetLink(null, deps())).toBe(false)
   })
 })
+
+it('does not open the retired live-widget finish action', () => {
+  expect(parseWidgetLink('opengym://start?do=finish')).toBeNull()
+})

@@ -62,6 +62,7 @@ vi.mock('../lib/scan.js', () => ({
   scanCode: (...a) => mocks.scanCode(...a),
   importCodeFromImage: (...a) => mocks.importCodeFromImage(...a),
   webScanner: async () => !mocks.MOBILE || mocks.fdroid,
+  MODULE_MISSING: 'module-missing',
 }))
 vi.mock('../lib/mobile.js', () => ({ get MOBILE() { return mocks.MOBILE } }))
 // The browser camera sheet is a device surface; capture its props so a test can answer as the
@@ -72,6 +73,8 @@ vi.mock('../components/CameraScan.jsx', () => ({ default: props => { mocks.camer
 vi.mock('../components/QrCanvas.jsx', () => ({ default: ({ value, fmt }) => <i data-qr={value} data-fmt={fmt} /> }))
 
 import CheckIn, { openAddCard, openEditCard } from './CheckIn.jsx'
+import { bindUI } from '../components/ui.jsx'
+import { useUI as mockedUI } from '../store/useUI.js'
 
 /* ------------------------------- harness ------------------------------- */
 
@@ -115,7 +118,8 @@ const rail = () => host.querySelector('.ci-rail')
 const faces = () => [...host.querySelectorAll('.ci-card')]
 const dots = () => [...host.querySelectorAll('.ci-dot')]
 const litDots = () => dots().map(d => d.className.includes('on'))
-const byLabel = (scope, label) => [...scope.querySelectorAll('[aria-label="' + label + '"]')]
+// P4: a card's buttons carry the card's name ("A: Edit", "Remove A"), so two cards are two sets of names.
+const byLabel = (scope, label) => [...scope.querySelectorAll('[aria-label]')].filter(el => { const a = el.getAttribute('aria-label'); return a === label || a.endsWith(': ' + label) || a.startsWith(label + ' ') })
 
 const scrollTo = px => act(() => {
   rail().scrollLeft = px
@@ -288,6 +292,15 @@ describe('CheckIn — reordering the rail', () => {
     expect(host.querySelector('.ci-reorder')).toBeFalsy()
   })
 
+  it('names each card’s buttons after the card, so a screen reader does not hear "Edit" three times (P4)', () => {
+    mocks.S = { gymCards: [card('a'), card('b'), card('c')], lastGymCardId: 'a' }
+    mount()
+    const all = [...host.querySelectorAll('.ci-card-btn')].map(el => el.getAttribute('aria-label'))
+    expect(all).toHaveLength(12)
+    expect(new Set(all).size).toBe(12)
+    expect(all.slice(0, 4)).toEqual(['A: Edit', 'Remove A', 'A: Move left', 'A: Move right'])
+  })
+
   it('the ends are inert: ◀ on the first card and ▶ on the last are disabled', () => {
     mocks.S = { gymCards: [card('a'), card('b'), card('c')], lastGymCardId: 'a' }
     mount()
@@ -412,6 +425,16 @@ describe('CheckIn — adding a card', () => {
     await openAdd()
     await tap(sheetBtn('Scan'))
     expect(mocks.toast).toHaveBeenCalledWith(message)
+    expect(sheetBtn('Scan').disabled).toBe(false)
+  })
+
+  it('Google\'s scanner not on the phone yet: our own camera sheet, the Scan button usable again (QA66)', async () => {
+    mocks.MOBILE = true
+    mocks.scanCode.mockRejectedValue(new Error('module-missing'))
+    await openAdd()
+    await tap(sheetBtn('Scan'))
+    expect(mocks.toast).not.toHaveBeenCalled()
+    expect(mocks.sheets).toHaveLength(2)
     expect(sheetBtn('Scan').disabled).toBe(false)
   })
 
@@ -653,5 +676,54 @@ describe('CheckIn — the sheet openers', () => {
     expect(sheetHost.querySelector('h3').textContent).toBe('Edit card')
     expect(labelField().value).toBe('Zenith')
     expect(sheetHost.querySelector('[data-qr]').getAttribute('data-qr')).toBe('Z-1')
+  })
+})
+
+describe('CheckIn — no manual code authoring', () => {
+  beforeEach(() => bindUI(mockedUI))
+
+  const openAdd = async () => { mount(); await tap(host.querySelector('.ci-add')); return openSheet() }
+  const expectScanOnly = () => {
+    expect(sheetBtn('Type it in')).toBeUndefined()
+    expect(sheetHost.querySelector('input[aria-label="The number on your card"]')).toBeNull()
+    expect(sheetBtn('Save card').disabled).toBe(true)
+  }
+  it('only offers camera or photo, even when the image contains no code', async () => {
+    mocks.importCodeFromImage.mockResolvedValue(null)
+    await openAdd()
+    expectScanOnly()
+    const input = fileInput()
+    Object.defineProperty(input, 'files', { configurable: true, value: [new File(['bytes'], 'card.jpg', { type: 'image/jpeg' })] })
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 0)) })
+    expectScanOnly()
+    expect(mocks.S.gymCards || []).toHaveLength(0)
+  })
+  it('does not allow manual entry after the native scan fails', async () => {
+    mocks.MOBILE = true
+    mocks.scanCode.mockRejectedValue(new Error('unsupported'))
+    await openAdd()
+    await tap(sheetBtn('Scan'))
+    expectScanOnly()
+  })
+
+  it('a typed card asks for one test at the turnstile until you say it works', async () => {
+    mocks.S = { gymCards: [card('a', { typed: true })], lastGymCardId: 'a' }
+    mount()
+    expect(host.textContent).toContain('Typed in by hand.')
+    await tap([...host.querySelectorAll('button')].find(b => b.textContent === 'It works'))
+    expect(mocks.S.gymCards[0].typed).toBeUndefined()
+  })
+
+  it('a later scan replaces a typed code and drops the flag', async () => {
+    mocks.MOBILE = true
+    mocks.S = { gymCards: [card('a', { typed: true, value: '96385074', fmt: 'ean8' })], lastGymCardId: 'a' }
+    mocks.scanCode.mockResolvedValue({ value: 'SCANNED-1', fmt: 'qrcode' })
+    mount()
+    openEditCard(mocks.S.gymCards[0])
+    await openSheet()
+    await tap(sheetBtn('Re-scan'))
+    await tap(sheetBtn('Save card'))
+    expect(mocks.S.gymCards[0]).toMatchObject({ value: 'SCANNED-1', fmt: 'qrcode' })
+    expect('typed' in mocks.S.gymCards[0]).toBe(false)
   })
 })

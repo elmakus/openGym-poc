@@ -51,7 +51,8 @@ export const PILL = {
   device: 'Not available on this device',
 }
 
-const healthOn = h => !!(h && (h.on || h.readHr || h.readWeight))
+// Every read counts: a phone that only reads vitals is connected too.
+const healthOn = h => !!(h && (h.on || h.readHr || h.readWeight || h.readBody || h.readVitals))
 const healthTrouble = h => !!(h && ((h.on && h.error === 'permission') || (healthOn(h) && h.readError === 'permission')))
 
 /**

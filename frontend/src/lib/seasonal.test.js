@@ -147,6 +147,7 @@ describe('the Christmas window', () => {
     expect(themeOn({}, 'christmas', dec)).toBe(true)
     expect(themeOn({ seasonal: { christmas: 'off' } }, 'christmas', dec)).toBe(false)
     expect(activeSeason({ seasonal: { christmas: 'off' } }, dec)).toBe(null)
+    // Manual On remains available all year.
     expect(themeOn({ seasonal: { christmas: 'on' } }, 'christmas', jul)).toBe(true)
     expect(seasonAccent({}, dec)).toBe(null)
     expect(seasonAccent({ seasonal: { christmasColors: true } }, dec)).toBe('red')

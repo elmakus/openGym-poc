@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
-// The finish summary's Share (v1.4.5): right next to the way out, which stays right under the
-// numbers, and it opens the same picture sheet as History's "Share as image".
+// Finish summary: completion remains accessible, with no retired image-sharing action.
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createRoot } from 'react-dom/client'
@@ -36,8 +35,8 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('finish summary: Share', () => {
-  it('sits beside the way out, which still comes right after the numbers', async () => {
+describe('finish summary: no retired image sharing', () => {
+  it('keeps the way out right after the numbers', async () => {
     act(() => finishWorkoutNow())
     renderTopSheet()
     await settle()
@@ -45,24 +44,18 @@ describe('finish summary: Share', () => {
     expect(row).toBeTruthy()
     const [done, share] = row.querySelectorAll('button')
     expect(done.textContent).toBe('Nice!')
-    expect(share.textContent).toBe('Share')
+    expect(share).toBeUndefined()
     // Nothing but the numbers and the records list between the title and the way out.
     const tiles = host.querySelector('.tiles.fin')
     expect(tiles.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(host.querySelector('.bodymap, [data-keep-in-routine]')?.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   })
 
-  it('opens the picture sheet for the saved workout: story or square, dark or light', async () => {
+  it('does not expose image sharing for the saved workout', async () => {
     act(() => finishWorkoutNow())
     renderTopSheet()
     await settle()
-    const before = useUI.getState().sheets.length
-    act(() => host.querySelector('[data-fin-share]').click())
-    expect(useUI.getState().sheets.length).toBe(before + 1)
-    renderTopSheet()
-    await settle()
-    expect(host.querySelector('h3').textContent).toBe('Share workout')
-    const labels = [...host.querySelectorAll('.share-opts button')].map(b => b.textContent)
-    expect(labels).toEqual(['Story 9:16', 'Square 1:1', 'Dark', 'Light'])
+    expect(host.querySelector('[data-fin-share]')).toBeNull()
+    expect(useStore.getState().S.workouts).toHaveLength(1)
   })
 })

@@ -10,6 +10,7 @@ you switch it on.
 | **Hevy** | everywhere | A one-off import of your Hevy history with a Hevy Pro API key. |
 | **Import a file** | everywhere | Strong, FitNotes, Hevy CSV, GymMane or an Apple Health export, once ([details](DATA_IMPORTS.md)). |
 | **Spreadsheet (CSV)** | everywhere | Every set, weigh-in and measurement as a CSV openGym can read back. |
+| **API tokens** | signed-in profiles | Scoped access for a program, planner or script ([details](API_TOKENS.md)). |
 
 Health Connect keeps its switches on its own page (Settings → Integrations →
 Health Connect; Data & backup has a way there too). The imports and the CSV export

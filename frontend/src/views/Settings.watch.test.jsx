@@ -84,7 +84,7 @@ const open = async path => {
 }
 
 describe('retired watch settings', () => {
-  it.each(['/settings/watch', '/settings/zepp'])('redirects %s on iPhone', async path => {
+  it.each(['/settings/watch', '/settings/zepp', '/settings/wear', '/settings/garmin', '/settings/watches'])('redirects %s on iPhone', async path => {
     globalThis.Capacitor = { getPlatform: () => 'ios' }
     await open(path)
     expect(host.querySelector('#root-page')).toBeTruthy()

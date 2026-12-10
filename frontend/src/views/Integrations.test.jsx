@@ -21,7 +21,7 @@ vi.mock('../store/useUI.js', () => {
   useUI.getState = snap
   return { useUI }
 })
-vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.push(a) }))
+vi.mock('react-router-dom', () => ({ useNavigate: () => (...a) => mocks.navs.push(a), useLocation: () => ({ pathname: '/settings/integrations', search: mocks.search || '' }) }))
 vi.mock('../lib/api.js', () => ({
   api: vi.fn(async (path, opts) => {
     const body = opts?.body ? JSON.parse(opts.body) : null
@@ -30,6 +30,7 @@ vi.mock('../lib/api.js', () => ({
     if (a instanceof Error) throw a
     return typeof a === 'function' ? a(body) : a ?? {}
   }),
+  appBase: () => '/',
 }))
 vi.mock('../lib/mobile.js', () => ({ get MOBILE() { return mocks.MOBILE } }))
 vi.mock('../lib/demo.js', () => ({ DEMO: false }))
@@ -134,6 +135,21 @@ describe('the cards', () => {
     expect(mocks.menu.items.map(i => i.label)).toEqual(['Stop, keep what it wrote', 'Stop and remove what it wrote'])
   })
 
+  it('only offers API tokens to a signed-in profile with scoped tokens enabled', async () => {
+    mocks.config = { api_tokens: true, mcp: true }
+    await mount()
+    expect(host.textContent).not.toContain('API tokens')
+    mocks.user = { id: 'u1' }
+    await mount()
+    const row = [...host.querySelectorAll('button, .lrow')].find(e => e.textContent.trim() === 'API tokens')
+    expect(row).toBeTruthy()
+    act(() => row.click())
+    expect(mocks.navs.at(-1)).toEqual(['/settings/api-tokens'])
+    expect(card('mcp')).toBeNull()
+    mocks.config = { api_tokens: false }
+    await mount()
+    expect(host.textContent).not.toContain('API tokens')
+  })
   it('does not offer or request outgoing integrations, even with legacy server config', async () => {
     mocks.user = { id: 'u1' }
     mocks.config = { integrations: { providers: ['webhook'] }, coach: { enabled: true, provider: 'fixture' } }
@@ -164,4 +180,6 @@ describe('the Settings search', () => {
     const phone = searchSettings('health connect', { mobile: true, android: true }, tr)
     expect(phone[0]).toMatchObject({ page: 'health-connect', trail: 'Settings' })
   })
+
+
 })

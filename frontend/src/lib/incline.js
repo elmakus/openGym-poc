@@ -49,3 +49,25 @@ export const hasIncline = s => Number(s?.incline) > 0
 
 /** What a new row takes over from the set it follows: its incline, when it had one. */
 export const inclineFrom = s => (hasIncline(s) ? { incline: Number(s.incline) } : {})
+
+/* ---------------------------------------------------------------- resistance level -- */
+//
+// The same idea for the machines that have no grade but a resistance knob (Discord "Add the
+// resistance level selector for cardio machines", 2026-11-05): an exercise bike, a rower, a cross
+// trainer, a stepper. `level` on the set, 1 to 30, a whole step: { min: 20, speed: 25, level: 8 }.
+// Optional and additive in exactly the way `incline` is.
+export const LEVEL_MAX = 30
+
+/** A typed or stepped level as it is stored: a whole number from 1 to 30; nothing (or 0) is no level. */
+export function clampLevel(v) {
+  if (v == null || v === '') return null
+  const n = Math.round(Number(v))
+  if (!Number.isFinite(n) || n <= 0) return null
+  return Math.min(LEVEL_MAX, n)
+}
+
+/** Whether a set (or a routine slot) carries a level. */
+export const hasLevel = s => Number(s?.level) > 0
+
+/** Legacy level metadata on an imported historical set. */
+export const levelFrom = s => (hasLevel(s) ? { level: Number(s.level) } : {})

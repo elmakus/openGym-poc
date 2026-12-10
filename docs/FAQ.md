@@ -25,10 +25,17 @@ your self-hosted instance in Safari and choose Share → Add to Home Screen. See
 
 ### Is it on Google Play?
 
-Not yet, it's next: Google wants a round of closed testing first. Until then the signed APK is the
-way to go. It's published with a `.sha256` next to every release, comes in three sizes (Standard,
-Plus, HD) and updates itself. Get it from the
-[latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or [opengym.ch](https://opengym.ch).
+In closed testing since November 2026: Google wants 12 testers for 14 days before it lets everyone
+in. Join the [tester group](https://groups.google.com/g/opengym-testers/about), then
+[opt in](https://play.google.com/apps/testing/ch.duartesantos.opengym). Until it is public the signed
+APK is the way to go. It's published with a `.sha256` next to every release, comes in three sizes
+(Standard, Plus, HD) and updates itself. Get upstream releases from the [latest release](https://github.com/DuarteSantos8/openGym/releases/latest) or
+[opengym.ch](https://opengym.ch).
+
+### Which watches work?
+
+This personal POC does not include native watch apps or direct watch controls.
+The Android app retains supported Health Connect data exchange.
 
 ### Where is my data?
 

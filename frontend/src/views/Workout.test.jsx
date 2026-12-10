@@ -165,6 +165,7 @@ function installDom() {
   globalThis.document = dom.document
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.navigator })
   for (const key of ['HTMLElement', 'Node', 'Element', 'Event', 'Blob']) globalThis[key] = dom[key]
+  delete dom.matchMedia   // linkedom's window is the shared global: one test's reduced motion would outlive it
   dom.Element.prototype.scrollIntoView = vi.fn(function (options) {
     mocks.scrollCalls.push({ node: this, options })
   })
@@ -305,12 +306,29 @@ describe('Workout set completion flow', () => {
       ],
     })])
     await toggleSet(0)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(45, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenLastCalledWith(45, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number), rest: 'warmup' }))
     await toggleSet(1)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(150, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenLastCalledWith(150, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number), rest: 'warmup' }))
     await toggleSet(2)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(150, expect.any(Number), { forSet: expect.any(Number) })
+    // #165: the rest between working sets is its own kind, for its own sound
+    expect(mocks.startRest).toHaveBeenLastCalledWith(150, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number), rest: 'work' }))
     expect(mocks.startRest).toHaveBeenCalledTimes(3)
+  })
+
+  // D#487: a rest of its own after an exercise's last set, into the next one.
+  it('rests the transition rest after the last set when another exercise follows, the work rest between sets', async () => {
+    await mount([
+      exercise('bench', [false, false], { target: { mode: 'reps', reps: 5, weight: 60, bodyweight: false, restSec: 90 } }),
+      exercise('row', [false], { target: { mode: 'reps', reps: 5, weight: 60, bodyweight: false, restSec: 90, nextRestOff: true } }),
+      exercise('curl', [false]),
+    ], 0, { nextRestSec: 180, active: { workoutView: 'list' } })
+    await toggleSet(0)
+    expect(mocks.startRest).toHaveBeenLastCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
+    await toggleSet(1)
+    expect(mocks.startRest).toHaveBeenLastCalledWith(180, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
+    // The row's own "No timer" into the next exercise beats the profile's.
+    await toggleSet(2)
+    expect(mocks.startRest).toHaveBeenLastCalledWith(0, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   // Discord "set-specific rest timers": "no timer" between ramp sets, a break between sides.
@@ -320,9 +338,9 @@ describe('Workout set completion flow', () => {
       sets: [{ w: 60, r: 8, done: false, phase: 'warmup' }, { w: 95, r: 5, done: false, phase: 'warmup' }, { w: 125, r: 6, done: false }, { w: 125, r: 6, done: false }],
     })])
     await toggleSet(0)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(0, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenLastCalledWith(0, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
     await toggleSet(1)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(150, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenLastCalledWith(150, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('a per-side set rests the exercise\'s break between sides; without one, nothing between them as before', async () => {
@@ -347,13 +365,13 @@ describe('Workout set completion flow', () => {
       sets: [half({ phase: 'warmup', ...row }), half()],
     })
     await mount([lunge({ restSec: 45 })], 0, { active: { workoutView: 'cards' } })
-    await click(container.querySelector('button[aria-label="Set 1 (Left) done"]'))
+    await click(container.querySelector('button[aria-label="Warm-up 1 (Left): Done"]'))
     expect(mocks.startRest).toHaveBeenLastCalledWith(45, 0, { kind: 'switch', forSet: 0 })
     await unmount()
     mocks.startRest.mockClear()
     // "No timer" on the set: no pause between its sides either
     await mount([lunge({ restSec: 0 })], 0, { active: { workoutView: 'cards' } })
-    await click(container.querySelector('button[aria-label="Set 1 (Left) done"]'))
+    await click(container.querySelector('button[aria-label="Warm-up 1 (Left): Done"]'))
     expect(mocks.startRest).not.toHaveBeenCalled()
   })
 
@@ -362,7 +380,7 @@ describe('Workout set completion flow', () => {
     await toggleSet(0)
 
     expect(mocks.startRest).toHaveBeenCalledOnce()
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
     expect(mocks.stopRest).not.toHaveBeenCalled()
 
     await unmount()
@@ -384,7 +402,7 @@ describe('Workout set completion flow', () => {
     expect(mocks.S.active.entries[0].topW).toBe(60)
     expect(mocks.S.exWeights['plain-bench']).toBeUndefined()   // written at the finish, not while ticking
     expect(mocks.S.active.cur).toBe(0)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
 
     await pressNext()
 
@@ -408,7 +426,7 @@ describe('Workout set completion flow', () => {
     await toggleSet(1)
 
     expect(mocks.S.active.cur).toBe(1)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
 
     await pressNext()
 
@@ -433,7 +451,7 @@ describe('Workout set completion flow', () => {
 
       expect(mocks.S.active.cur).toBe(0)
       expect(mocks.startRest).toHaveBeenCalledTimes(1)
-      expect(mocks.startRest).toHaveBeenCalledWith(expect.any(Number), 0, { forSet: 0 })
+      expect(mocks.startRest).toHaveBeenCalledWith(expect.any(Number), 0, expect.objectContaining({ forSet: 0 }))
     },
   )
 
@@ -454,7 +472,7 @@ describe('Workout set completion flow', () => {
 
     expect(mocks.S.active.cur).toBe(1)
     expect(mocks.startRest).toHaveBeenCalledTimes(1)
-    expect(mocks.startRest).toHaveBeenCalledWith(expect.any(Number), 1, { forSet: 0 })
+    expect(mocks.startRest).toHaveBeenCalledWith(expect.any(Number), 1, expect.objectContaining({ forSet: 0 }))
   })
 
   it('leaves the completed ordinary exercise selected and still rests before the next exercise\'s warm-up (#853)', async () => {
@@ -505,7 +523,7 @@ describe('Workout set completion flow', () => {
     await rerender()
     await toggleSet(0)
 
-    expect(mocks.startRest).toHaveBeenCalledWith(90, 0, { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, 0, expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('leaves a rest that is still counting down alone on a re-check', async () => {
@@ -529,7 +547,7 @@ describe('Workout set completion flow', () => {
     await toggleSet(5)
 
     expect(mocks.S.active.cur).toBe(1)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('does not auto-select an unfinished superset after completing an ordinary exercise', async () => {
@@ -545,7 +563,7 @@ describe('Workout set completion flow', () => {
     expect(mocks.S.active.cur).toBe(0)
     expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
     expect(mocks.toast).toHaveBeenCalledWith('Hold logged')
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('does not auto-select earlier unfinished work after completing an ordinary exercise', async () => {
@@ -558,7 +576,7 @@ describe('Workout set completion flow', () => {
 
     expect(mocks.S.active.cur).toBe(1)
     expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('leaves a completed ordinary exercise selected without declaring completion while work remains', async () => {
@@ -571,7 +589,7 @@ describe('Workout set completion flow', () => {
 
     expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
     expect(mocks.S.active.cur).toBe(0)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('shows workout completion only when no unfinished unit remains', async () => {
@@ -697,10 +715,15 @@ describe('adding an exercise to a block kept out of progression', () => {
   })
 })
 
+// What a stepper button does, without the set, the field and (with several exercises on screen)
+// the exercise its name carries: "Set 1: Weight (kg): Increase, Bench" is an "Increase".
+const stepName = b => (b.getAttribute('aria-label') || '').split(', ')[0].split(': ').pop()
+
 describe('active workout weight controls', () => {
   const press = async (label, selector) => {
     const control = container.querySelector(selector)
-    const button = control?.querySelector(`button[aria-label="${label}"]`)
+    // A row's stepper buttons say their set and field ("Set 1: Weight (kg): Increase", P4).
+    const button = control?.querySelector(`button[aria-label="${label}"]`) || [...(control?.querySelectorAll('button[aria-label]') || [])].find(b => stepName(b) === label)
     expect(button).toBeTruthy()
     await act(async () => { button.dispatchEvent(new dom.Event('click', { bubbles: true })) })
     await rerender()
@@ -762,7 +785,7 @@ describe('active workout weight controls', () => {
     await mount([exercise('plain-bench', [false], { target, sets: [{ w: 60, r: 5, done: false }] })])
     await press('Increase', '.setrow .stp.w')
 
-    expect(automatic.weight).toBe(61.3)
+    expect(automatic.weight).toBe(61.25)   // the quarter kept, one place stored it as 61.3
     expect(mocks.S.active.entries[0].sets[0].w).toBe(automatic.weight)
   })
 
@@ -851,7 +874,7 @@ describe('a hold a rest displaced', () => {
     expect(mocks.S.active.entries[0].sets[0].planSec).toBe(30)
 
     // The seconds stepper on a timed row is the '.stp.w' one (the first column).
-    const button = container.querySelector('.setrow .stp.w button[aria-label="Increase"]')
+    const button = [...container.querySelectorAll('.setrow .stp.w button')].find(b => stepName(b) === 'Increase')
     expect(button).toBeTruthy()
     await act(async () => { button.dispatchEvent(new dom.Event('click', { bubbles: true })) })
     await rerender()
@@ -1098,7 +1121,8 @@ describe('progression guidance', () => {
 
     expect(button.tagName).toBe('BUTTON')
     expect(button.getAttribute('type')).toBe('button')
-    expect(button.getAttribute('aria-label')).toBe('Open exercise settings')
+    // In a superset the name says which exercise's settings (P4).
+    expect(button.getAttribute('aria-label')).toMatch(/^Open exercise settings, \S/)
     expect(mocks.exConfigSheet).toHaveBeenCalledOnce()
     // An entry with no stamped plan opens at its target.
     expect(mocks.exConfigSheet.mock.calls[0][1]).toEqual(second.target)
@@ -1391,7 +1415,7 @@ describe('superset flow survives an exercise being removed mid-session', () => {
 
     // Partner closes the round (each still has a second set), which is what starts the rest.
     await toggleSet(2)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 })
 
@@ -1599,16 +1623,17 @@ describe('workout list view', () => {
     expect(focusButton(units()[0])).toBeTruthy()
   })
 
-  it('goes back to cards on Set current when the list was only opened for this session (#260)', async () => {
+  it('stays in the list on Set current when the list was only opened for this session (#641)', async () => {
     await mount([exercise('plain-bench', [false]), exercise('plain-row', [false])], 0, {
       workoutView: 'cards', active: { workoutView: 'list' },
     })
 
     await act(async () => { focusButton(units()[1]).dispatchEvent(new dom.Event('click', { bubbles: true })) })
-    // Picking the exercise to look at next is all the tap is for, and cards are where one
-    // exercise is front and centre, so it does not take a second trip through the ⋮ menu.
+    // The list was picked from the ⋮ menu on purpose: the tap moves the mark and nothing else.
     expect(mocks.S.active.cur).toBe(1)
-    expect(mocks.S.active.workoutView).toBe('cards')
+    expect(mocks.S.active.workoutView).toBe('list')
+    await rerender()
+    expect(units()[1].textContent).toContain('Current')
   })
 
   it('stays in the list on Set current when the exercise buttons act on the current exercise', async () => {
@@ -1635,7 +1660,7 @@ describe('workout list view', () => {
 
     expect(mocks.S.active.entries[0].sets[0].done).toBe(true)
     expect(mocks.S.active.cur).toBe(0)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('does not declare the workout complete after a set of a non-current exercise while sets remain', async () => {
@@ -1650,7 +1675,7 @@ describe('workout list view', () => {
 
     expect(mocks.S.active.entries[1].sets[0].done).toBe(true)
     expect(mocks.workoutCompleteSheet).not.toHaveBeenCalled()
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 
   it('renders a superset as one grouped unit with its own unpair control', async () => {
@@ -1789,7 +1814,7 @@ describe('workout compact view', () => {
     expect(container.textContent).not.toContain('Last time')
     // The sets card and the ⋯ menu button survive — nothing is truly unreachable.
     expect(container.querySelector('.setrow')).toBeTruthy()
-    expect(container.querySelector('button[aria-label="More"]')).toBeTruthy()
+    expect(container.querySelector('button[aria-label^="More"]')).toBeTruthy()
   })
 
   it('keeps those same elements in list mode (the strip is compact-only)', async () => {
@@ -1814,7 +1839,7 @@ describe('workout compact view', () => {
     await toggleSet(0)
 
     expect(mocks.S.active.entries[0].sets[0].done).toBe(true)
-    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), { forSet: expect.any(Number) })
+    expect(mocks.startRest).toHaveBeenCalledWith(90, expect.any(Number), expect.objectContaining({ forSet: expect.any(Number) }))
   })
 })
 
@@ -2317,7 +2342,7 @@ describe('workout controls: the more menu and the set menu', () => {
       exercise('leg-raise', [false], { sg: 'm' }),
       exercise('plank', [false], { sg: 'm' }),
     ], 1)
-    const more = container.querySelector('.ss-ex[data-exidx="2"] button[aria-label="More"]')
+    const more = container.querySelector('.ss-ex[data-exidx="2"] button[aria-label^="More, "]')
     expect(more).toBeTruthy()
     await act(async () => { more.dispatchEvent(new dom.Event('click', { bubbles: true })) })
     expect(item('Move up').disabled).toBe(false)
@@ -2333,7 +2358,7 @@ describe('workout controls: the more menu and the set menu', () => {
   // exercise: the running rest (timer.forIdx) and how many sets of each exercise have already
   // counted as progress (the mark a tick is compared against to tell new work from a re-check).
   const openMore = async exIdx => {
-    const more = container.querySelector(`.ss-ex[data-exidx="${exIdx}"] button[aria-label="More"]`)
+    const more = container.querySelector(`.ss-ex[data-exidx="${exIdx}"] button[aria-label^="More, "]`)
       || container.querySelector('button[aria-label="More"]')
     await act(async () => { more.dispatchEvent(new dom.Event('click', { bubbles: true })) })
   }
@@ -2419,6 +2444,27 @@ describe('workout controls: the more menu and the set menu', () => {
     mocks.timer = null
   })
 
+  // #1017: "Next exercise when the rest ends" does the same for weighted work, not mid-superset.
+  it('with next exercise when the rest ends on, weighted work moves on too; a running rest or the last exercise does not', async () => {
+    await mount([exercise('plain-bench', [true, true]), exercise('plain-row', [false])], 0, { autoNextExercise: true })
+    mocks.timer = { ready: true, left: 0, forIdx: 0, endsAt: 125 }
+    await rerender()
+    expect(mocks.S.active.cur).toBe(1)
+    await unmount()
+    // the rest still running: nothing yet
+    mocks.timer = { ready: false, left: 30, forIdx: 0, endsAt: 126 }
+    await mount([exercise('plain-bench', [true, true]), exercise('plain-row', [false])], 0, { autoNextExercise: true })
+    await rerender()
+    expect(mocks.S.active.cur).toBe(0)
+    await unmount()
+    // the exercise not finished yet: the rest between its sets stays on it
+    mocks.timer = { ready: true, left: 0, forIdx: 0, endsAt: 127 }
+    await mount([exercise('plain-bench', [true, false]), exercise('plain-row', [false])], 0, { autoNextExercise: true })
+    await rerender()
+    expect(mocks.S.active.cur).toBe(0)
+    mocks.timer = null
+  })
+
   // #523: "Skip completed exercises" makes Next hop over a finished exercise in Cards.
   it('with skip completed on, Next hops over a finished exercise; off, it steps to it', async () => {
     const three = () => [exercise('plain-bench', [false]), exercise('plain-row', [true, true]), exercise('plain-curl', [false])]
@@ -2434,7 +2480,7 @@ describe('workout controls: the more menu and the set menu', () => {
   it('opens a per-set menu from the set number with drop, burst and remove', async () => {
     await mount([exercise('plain-bench', [false, false])])
     await act(async () => { container.querySelector('button[aria-label="Set 2"]').dispatchEvent(new dom.Event('click', { bubbles: true })) })
-    expect(menuItemsOf(lastMenu()).map(it => it.label)).toEqual(['Taken to failure', 'Drop set', 'Rest-pause burst', 'Copy this set', 'Film this set', 'Note', 'Make it a warm-up set', 'Rest after this set', 'Remove this set'])
+    expect(menuItemsOf(lastMenu()).map(it => it.label)).toEqual(['Taken to failure', 'Drop set', 'Rest-pause burst', 'Copy this set', 'Film this set', 'Note', 'Make it a warm-up set', 'Rest after this set', 'Colour tag', 'Remove this set'])
     expect(item('Make it a warm-up set').icon).toBe('sunrise')
 
     await act(async () => { item('Drop set').onClick() })
@@ -2483,11 +2529,11 @@ describe('workout controls: the more menu and the set menu', () => {
 
     // The flow rests what the set says; an untouched set rests the exercise's rest.
     await toggleSet(0)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(0, 0, { forSet: 0 })
+    expect(mocks.startRest).toHaveBeenLastCalledWith(0, 0, expect.objectContaining({ forSet: 0 }))
     await toggleSet(1)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(240, 0, { forSet: 1 })
+    expect(mocks.startRest).toHaveBeenLastCalledWith(240, 0, expect.objectContaining({ forSet: 1 }))
     await toggleSet(2)
-    expect(mocks.startRest).toHaveBeenLastCalledWith(150, 0, { forSet: 2 })
+    expect(mocks.startRest).toHaveBeenLastCalledWith(150, 0, expect.objectContaining({ forSet: 2 }))
 
     // Default takes it away again.
     await openSet('Set 2')
@@ -2568,7 +2614,7 @@ describe('workout controls: the more menu and the set menu', () => {
 
   it('drops the +/- buttons when steppers are off and keeps the number field', async () => {
     await mount([exercise('plain-bench', [false])], 0, { wc: { steppers: false } })
-    expect(container.querySelector('.setrow .stp button[aria-label="Increase"]')).toBeNull()
+    expect([...container.querySelectorAll('.setrow .stp button')].filter(b => /Increase|Decrease/.test(b.getAttribute('aria-label') || ''))).toHaveLength(0)
     expect(container.querySelector('.setrow .stp.plain .num')).toBeTruthy()
   })
 })
@@ -2619,6 +2665,86 @@ describe('Workout exercise tags', () => {
 })
 
 describe('set-row column header', () => {
+  // A screen reader lands on the number fields and the +/- buttons without seeing the column
+  // header above them: each field carries the header's name, and its stepper is a named group.
+  it('names every weight and reps field after its column', async () => {
+    await mount([exercise('plain-bench', [false, false])])
+    const row = container.querySelector('.setrow')
+    const fields = [...row.querySelectorAll('input.num')]
+    expect(fields.length).toBe(2)
+    // With the set in front, since every row has the same two fields (P4).
+    expect(fields[0].getAttribute('aria-label')).toMatch(/^Set 1: Weight/)
+    expect(fields[1].getAttribute('aria-label')).toBe('Set 1: Reps')
+    for (const f of fields) {
+      const group = f.closest('.stp')
+      expect(group.getAttribute('role')).toBe('group')
+      expect(group.getAttribute('aria-label')).toBe(f.getAttribute('aria-label'))
+    }
+  })
+  // P4 (1.4.5): a row's steppers, fields, effort cell and tick all repeat down the sets, so each
+  // says its set, and a warm-up says "Warm-up 1" instead of sharing "Set 1" with the first work set.
+  const namesIn = root => [...root.querySelectorAll('button, input, [role="checkbox"]')]
+    .filter(el => !el.closest('[inert], [aria-hidden="true"]'))
+    .map(el => `${el.getAttribute('role') || el.tagName.toLowerCase()}|${el.getAttribute('aria-label') || el.textContent.trim()}`)
+  const repeated = names => [...new Set(names.filter((n, i) => names.indexOf(n) !== i))]
+  it('gives every control of every set row a name of its own', async () => {
+    await mount([exercise('plain-bench', [false, false, false], {
+      sets: [{ w: 30, r: 5, done: false, warmup: true }, { w: 60, r: 5, done: false, rir: 2 }, { w: 60, r: 5, done: false }, { w: 60, r: 5, done: false }],
+    })], 0, { effort: 'rir' })
+    const card = container.querySelector('.setrow').closest('.card')
+    const names = namesIn(card)
+    expect(repeated(names)).toEqual([])
+    expect(names).toEqual(expect.arrayContaining([
+      'button|Warm-up 1', 'input|Warm-up 1: Reps', 'checkbox|Warm-up 1: Done',
+      'button|Set 1', 'button|Set 1: Reps: Decrease', 'input|Set 1: Reps', 'button|Set 1: Reps: Increase', 'checkbox|Set 1 done',
+      'input|Set 2: Reps', 'input|Set 3: Reps', 'checkbox|Set 3 done',
+    ]))
+    expect(names.some(n => /^button\|Set 1: Weight \(kg\): Increase$/.test(n))).toBe(true)
+    expect(card.querySelector('.effcell,.effcell-stp')).toBeNull()
+  })
+  it('names the swipe actions after their set, and drops and bursts after theirs', async () => {
+    await mount([exercise('plain-bench', [false, false], {
+      sets: [{ w: 60, r: 5, done: false, type: 'dropset', drops: [{ w: 50, r: 5 }, { w: 40, r: 5 }] }, { w: 60, r: 5, done: false, type: 'restpause', clusters: [{ r: 2, restSec: 15 }] }],
+    })])
+    const panes = [...container.querySelectorAll('.swpane button')].map(b => [b.getAttribute('aria-label'), b.textContent.trim()])
+    expect(panes).toEqual([['Set 1: Copy set', 'Copy set'], ['Set 1: Delete', 'Delete'], ['Set 2: Copy set', 'Copy set'], ['Set 2: Delete', 'Delete']])
+    const subs = [...container.querySelectorAll('.subrow button, .subrow input')].map(el => el.getAttribute('aria-label'))
+    expect(repeated(subs)).toEqual([])
+    expect(subs).toEqual(expect.arrayContaining(['Set 1: Drop 1: Reps', 'Set 1: Drop 2: Reps: Increase', 'Set 1: Drop 2: Remove', 'Set 2: Burst 1: Remove']))
+  })
+  it('adds the exercise when several are on screen, so two exercises never share a "Set 1"', async () => {
+    await mount([exercise('0025', [false, false]), exercise('0027', [false, false])], 0, { active: { workoutView: 'list' } })
+    const names = namesIn(container).filter(n => /Set \d|More|Add set/.test(n))
+    expect(repeated(names)).toEqual([])
+    const more = [...container.querySelectorAll('.exhd button.iconbtn')].map(b => b.getAttribute('aria-label'))
+    expect(more).toHaveLength(2)
+    expect(more.every(n => /^More, \S/.test(n))).toBe(true)
+    expect(names.filter(n => /^input\|Set 1: Reps, /.test(n))).toEqual(['input|Set 1: Reps, Barbell Bench Press', 'input|Set 1: Reps, Barbell Bent Over Row'])
+    // One exercise on screen (the default cards): the short names, no exercise in them.
+    await unmount()
+    await mount([exercise('0025', [false, false]), exercise('0027', [false, false])])
+    expect(container.querySelector('.exhd button.iconbtn').getAttribute('aria-label')).toBe('More')
+    expect(namesIn(container)).toContain('input|Set 1: Reps')
+  })
+  it('tells the same exercise twice in one session apart by its place', async () => {
+    await mount([exercise('0025', [false, false]), exercise('0027', [false]), exercise('0025', [false, false])], 0, { active: { workoutView: 'list' } })
+    const names = namesIn(container).filter(n => /Set \d|More|Add set|Minimize|Expand/.test(n))
+    expect(repeated(names)).toEqual([])
+    expect(names).toEqual(expect.arrayContaining(['input|Set 1: Reps, 1. Barbell Bench Press', 'input|Set 1: Reps, 3. Barbell Bench Press', 'input|Set 1: Reps, Barbell Bent Over Row']))
+  })
+  it('keeps the exercise last in a drop’s stepper names, like the rows above it', async () => {
+    await mount([exercise('0025', [false], { sets: [{ w: 60, r: 5, done: false, type: 'dropset', drops: [{ w: 50, r: 5 }] }] }), exercise('0027', [false])], 0, { active: { workoutView: 'list' } })
+    const subs = [...container.querySelectorAll('.subrow button, .subrow input')].map(el => el.getAttribute('aria-label'))
+    expect(subs).toEqual(expect.arrayContaining([
+      'Set 1: Drop 1: Reps: Decrease, Barbell Bench Press', 'Set 1: Drop 1: Reps, Barbell Bench Press', 'Set 1: Drop 1: Reps: Increase, Barbell Bench Press', 'Set 1: Drop 1: Remove, Barbell Bench Press',
+    ]))
+    expect(subs.filter(n => /Press: (In|De)crease$/.test(n))).toEqual([])
+  })
+  it('names each superset’s Unpair in the list view', async () => {
+    await mount([exercise('0025', [false], { sg: 'a' }), exercise('0027', [false], { sg: 'a' }), exercise('0031', [false], { sg: 'b' }), exercise('0032', [false], { sg: 'b' })], 0, { active: { workoutView: 'list' } })
+    const unpair = [...container.querySelectorAll('.ss-hd button')].map(b => [b.getAttribute('aria-label'), b.textContent.trim()])
+    expect(unpair).toEqual([['Superset 1 / 2: Unpair', 'Unpair'], ['Superset 2 / 2: Unpair', 'Unpair']])
+  })
   // The L/R rows carry a badge in front of the weight cell that a straight row does not have, so
   // the shared header needs to know it is sitting over per-side rows to offset its columns (QA C5).
   it('marks the header of a per-side exercise so the CSS can offset it by the L/R badge', async () => {
@@ -2775,7 +2901,9 @@ describe('the reference line: last time or best set', () => {
     try {
       await mount([exercise('plain-bench', [false], { rid: 'A' })], 0, { workouts: sided })
       const sets = [...line().querySelectorAll('bdi')]
-      expect(sets.map(b => [b.getAttribute('dir'), b.textContent])).toEqual([['auto', `${ar.L} 15×8 · ${ar.R} 15×7`]])
+      // the label carries its own isolates now (lib/bidi.js): first-strong around it, each
+      // weight×reps a left-to-right run inside it
+      expect(sets.map(b => [b.getAttribute('dir'), b.textContent])).toEqual([['auto', `\u2068${ar.L} \u206615×8\u2069 · ${ar.R} \u206615×7\u2069\u2069`]])
     } finally { _setLangState('en', null, null, null) }
     await mount([exercise('plain-bench', [false], { rid: 'A' })], 0, { workouts: sided })
     expect([...line().querySelectorAll('bdi')].map(b => [b.getAttribute('dir'), b.textContent])).toEqual([['ltr', 'L 15×8 · R 15×7']])
@@ -3041,7 +3169,7 @@ describe('the workout screen chrome (v1.3.11)', () => {
     await click(container.querySelector('button[aria-label="Set 1"]'))
     expect(lastMenu().sections.map(g => g.more ? ['More', menuItemsOf({ sections: g.more }).map(it => it.label)] : g.items.filter(Boolean).map(it => it.label))).toEqual([
       ['Taken to failure', 'Drop set', 'Rest-pause burst', 'Copy this set', 'Film this set', 'Note'],
-      ['More', ['Make it a warm-up set', 'Rest after this set']],
+      ['More', ['Make it a warm-up set', 'Rest after this set', 'Colour tag']],
       ['Remove this set'],
     ])
   })
@@ -3054,11 +3182,19 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(mocks.S.gifSize).toBe('full')
   })
 
-  it('has no thumbnail with full animations, or in the compact layout', async () => {
+  it('has no thumbnail with full animations', async () => {
     await mount([exercise('plain-bench', [false])], 0, { gifSize: 'full' })
     expect(container.querySelector('.wthumb')).toBeNull()
+  })
+
+  // Discord 11-02: the compact layout showed no picture at all. Now a small still, unless off.
+  it('keeps a small still in the compact layout, and none with animations off', async () => {
+    await mount([exercise('plain-bench', [false])], 0, { gifSize: 'full', active: { workoutView: 'compact' } })
+    expect(container.querySelector('.wthumb')).toBeTruthy()
+    await click(container.querySelector('.wthumb'))
+    expect(mocks.S.gifSize).toBe('full')
     await unmount()
-    await mount([exercise('plain-bench', [false])], 0, { gifSize: 'mini', active: { workoutView: 'compact' } })
+    await mount([exercise('plain-bench', [false])], 0, { gifSize: 'off', active: { workoutView: 'compact' } })
     expect(container.querySelector('.wthumb')).toBeNull()
   })
 })

@@ -12,6 +12,7 @@ Pick the part that matches what you're doing. If you just have a question, try t
 | [Phone app](MOBILE.md) | You want the Android APK, or to connect the app to your own server |
 | [Importing data](DATA_IMPORTS.md) | You're coming from FitNotes, Strong, Hevy or Apple Health, or sharing a plan with someone |
 | [Integrations](INTEGRATIONS.md) | You want Health Connect, imports or CSV export |
+| [API tokens](API_TOKENS.md) | A program, planner or script should see or change only some of your data |
 
 The [live demo](https://opengym.ch/demo/) is the real app with example data, nothing
 to install.

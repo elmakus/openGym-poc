@@ -8,6 +8,8 @@
 // plugin existed is a sideloaded one: the Play build never shipped without it.
 import { MOBILE } from './mobile.js'
 
+const NATIVE = new Set(['play', 'fdroid'])
+
 // The Android answer also says whether this build may ask for background location: a Play build
 // made with -PplayWithoutBackgroundLocation (app/build.gradle, Google Play's plan B) can't, so it
 // has no gym reminder. Every other build (and an older APK that doesn't say) has one.
@@ -20,7 +22,7 @@ function channelInfo() {
     if (platform !== 'android') return { channel: 'web', gymReminder: false }
     try {
       const r = await registerPlugin('Channel').get()
-      const channel = r?.channel === 'play' || r?.channel === 'fdroid' ? r.channel : 'sideload'
+      const channel = NATIVE.has(r?.channel) ? r.channel : 'sideload'
       return { channel, gymReminder: r?.backgroundLocation !== false }
     } catch {
       return { channel: 'sideload', gymReminder: true }
@@ -42,8 +44,8 @@ export async function selfUpdates() {
   return (await getChannel()) === 'sideload'
 }
 
-/** Whether the native (ML Kit) barcode scanner is in this build. The F-Droid build leaves it out
- *  (closed source) and scans with the WebView's camera, like the browser (lib/scan.js). */
+/** Whether the native (ML Kit) barcode scanner is in this build. The F-Droid build leaves it out (closed source) and scan with the WebView's camera, like the browser
+ *  (lib/scan.js). */
 export async function nativeScanner() {
   if (!MOBILE) return false
   const channel = await getChannel()

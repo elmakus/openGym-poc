@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Settings from './Settings.jsx'
 import { bindUI } from '../components/ui.jsx'
+import { confirmSheet, equipmentProfileSheet } from '../sheets.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -108,5 +109,28 @@ describe('Settings: your bars', () => {
     mount('equipment')
     expect(row('Your bars').textContent).toContain('Olympic barbell 15 kg')
     expect(row('Your bars').textContent).not.toContain('35')
+  })
+})
+
+
+describe('Settings: gym profile actions', () => {
+  it('edit and delete are separate native buttons, with deletion requiring confirmation', () => {
+    const gym = { id: 'gym-a', name: 'Gym A', equipment: ['dumbbell'] }
+    mocks.S.equipProfiles = [gym]
+    mount('equipment')
+    const profile = host.querySelector('.equipment-profile-row > button.lrow')
+    const remove = host.querySelector('button[aria-label="Delete Gym A"]')
+    expect(profile.tagName).toBe('BUTTON')
+    expect(remove).not.toBeNull()
+    expect(profile.contains(remove)).toBe(false)
+    expect(remove.closest('.equipment-profile-row')).toBe(profile.parentElement)
+    vi.mocked(equipmentProfileSheet).mockClear()
+    vi.mocked(confirmSheet).mockClear()
+    act(() => profile.click())
+    expect(equipmentProfileSheet).toHaveBeenCalledWith(gym)
+    act(() => remove.click())
+    expect(equipmentProfileSheet).toHaveBeenCalledTimes(1)
+    expect(confirmSheet).toHaveBeenCalledTimes(1)
+    expect(mocks.S.equipProfiles).toEqual([gym])
   })
 })

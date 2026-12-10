@@ -75,3 +75,16 @@ describe('the weekday picker', () => {
     expect(useUI.getState().sheets.length).toBe(0)
   })
 })
+
+describe('historical split-day flags', () => {
+  it('does not offer a separate-session option and preserves the old flag', () => {
+    useStore.getState().update(s => { s.weekApart = { 1: true } })
+    dayAssignSheet(1)
+    renderTop()
+    tap(row('Core'))
+    expect(week()[1]).toEqual(['push', 'core'])
+    expect(host.textContent).not.toContain('Train them')
+    expect(host.textContent).not.toContain('Separately')
+    expect(useStore.getState().S.weekApart).toEqual({ 1: true })
+  })
+})

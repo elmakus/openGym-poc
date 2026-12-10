@@ -21,3 +21,6 @@ export const APP_ICON_VARIANTS = [
 ]
 
 export const APP_ICON_IDS = APP_ICON_VARIANTS.map(v => v.id)
+
+/** Every installed launcher icon remains selectable. */
+export const offeredIcons = () => APP_ICON_VARIANTS

@@ -1,3 +1,4 @@
+import { isClusterSet, syncSideAggregate as syncSides } from './workout-model.js'
 import { describe, it, expect } from 'vitest'
 import {
   phaseForSet, isWarmupRow, modeForSet, modeForEntry,
@@ -387,5 +388,23 @@ describe('markWarmupEdited', () => {
   it('keeps the mark through a per-side resync', () => {
     const side = markWarmupEdited(syncSideAggregate({ phase: 'warmup', warmup: true, sides: { L: { w: 10, r: 5 }, R: { w: 10, r: 5 } } }), 'r')
     expect(setSideField(side, 'L', 'r', 6).edited).toBe(true)
+  })
+})
+
+describe('cluster sets (1.4.5)', () => {
+  it('is a rest-pause row with its own name, and goes back to straight without its mini-sets', () => {
+    const row = { w: 100, r: 6, type: 'restpause', cluster: true, clusters: [{ r: 3, restSec: 20 }, { r: 3, restSec: 20 }] }
+    expect(isClusterSet(row)).toBe(true)
+    expect(isRestPauseSet(row)).toBe(true)
+    expect(isClusterSet({ ...row, cluster: undefined })).toBe(false)
+    const plain = removeClusterAt(removeClusterAt(row, 0), 0)
+    expect(plain.type).toBe('straight')
+    expect('cluster' in plain).toBe(false)
+  })
+  it('keeps the name on a per-side row', () => {
+    const side = { w: 20, r: 6, type: 'restpause', cluster: true, clusters: [{ r: 3, restSec: 20 }, { r: 3, restSec: 20 }] }
+    const row = syncSides({ w: 20, r: 12, type: 'restpause', cluster: true, sides: { L: side, R: side } })
+    expect(row.sides.L.cluster).toBe(true)
+    expect(isClusterSet(row)).toBe(true)
   })
 })

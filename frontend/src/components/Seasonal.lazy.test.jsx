@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 const st = vi.hoisted(() => ({ S: {}, loaded: 0, xmas: 0, tour: false }))
-vi.mock('../store/useStore.js', () => ({ useStore: sel => sel({ S: st.S }) }))
+vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(sel => sel({ S: st.S }), { getState: () => ({ S: st.S }) }) }))
 vi.mock('../lib/tour.js', () => ({ useTourRunning: () => st.tour }))
 vi.mock('../seasonal/halloween.jsx', () => {
   st.loaded++
@@ -108,13 +108,13 @@ describe('fetched only while a theme shows', () => {
     const before = st.loaded
     const { SeasonalLayer, SeasonDeco } = await import('./Seasonal.jsx')
     const settle = async () => { for (let i = 0; i < 4; i++) await act(async () => { await new Promise(r => setTimeout(r, 20)) }) }
-    await act(async () => root.render(<SeasonDeco spot="home-advent" />))
+    await act(async () => root.render(<SeasonDeco spot="home-hero" />))
     await settle()
-    await act(async () => root.render(<><SeasonDeco spot="home-advent" /><SeasonalLayer /></>))
+    await act(async () => root.render(<><SeasonDeco spot="home-hero" /><SeasonalLayer /></>))
     await settle()
     expect(st.xmas).toBe(1)
     expect(st.loaded).toBe(before)
-    expect(host.querySelector('.xdeco-home-advent')).not.toBeNull()
+    expect(host.querySelector('.xdeco-home-hero')).not.toBeNull()
     expect(document.documentElement.dataset.season).toBe('christmas')
   })
 
@@ -140,7 +140,7 @@ describe('fetched only while a theme shows', () => {
     st.S = {}
     st.tour = true
     const { SeasonalLayer, SeasonDeco } = await import('./Seasonal.jsx')
-    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-advent" /><SeasonDeco spot="home-streak" /></>))
+    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-hero" /><SeasonDeco spot="home-streak" /></>))
     expect(host.innerHTML).toBe('')
     expect(document.documentElement.dataset.season).toBeUndefined()
   })
@@ -150,15 +150,9 @@ describe('fetched only while a theme shows', () => {
     st.S = { seasonal: { christmas: 'off' } }
     const before = st.xmas
     const { SeasonalLayer, SeasonDeco } = await import('./Seasonal.jsx')
-    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-advent" /></>))
+    await act(async () => root.render(<><SeasonalLayer /><SeasonDeco spot="home-hero" /></>))
     expect(host.innerHTML).toBe('')
     expect(st.xmas).toBe(before)
   })
 
-  it('openSeasonal reaches the theme\'s own open()', async () => {
-    const { openSeasonal } = await import('./Seasonal.jsx')
-    expect(await openSeasonal('christmas', 'advent')).toBe(true)
-    expect(st.opened).toBe('advent')
-    expect(await openSeasonal('nope', 'advent')).toBe(false)
-  })
 })

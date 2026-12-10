@@ -39,7 +39,7 @@ beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
   useUI.setState({ sheets: [], toastMsg: '' })
   useStore.setState(s => ({
-    S: { ...s.S, routines: [{ id: 'mine', name: 'My routine', emoji: 'star', ex: [] }], week: {}, active: null },
+    S: { ...s.S, routines: [{ id: 'mine', name: 'My routine', emoji: 'star', ex: [] }], week: {}, active: null, equipProfiles: [], activeEquipId: null, equipFilterOn: false },
   }))
   document.body.innerHTML = ''
 })
@@ -55,6 +55,7 @@ describe('starter plan chooser', () => {
     expect([...host.querySelectorAll('.item .tt')].map(el => el.textContent))
       .toEqual(['Push / Pull / Legs', 'Upper / Lower', 'Full Body', '5×5'])
     expect(rowFor(host, 'Upper / Lower').querySelector('.ss').textContent).toContain('4 days per week')
+    expect(host.textContent).not.toContain('Away from the gym')
   })
 
   it('loads straight away when the plan’s weekdays are free, without asking', () => {
