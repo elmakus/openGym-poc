@@ -20,9 +20,6 @@
 .ref-toc-sub { font-weight: 400; padding-left: 22px; font-size: 13.5px; }
 /* long pages: a chapter's sections show while it is read (site.js adds .is-collapsing) */
 .ref-toc.is-collapsing .ref-toc-group:not(.is-open) .ref-toc-subs { display: none; }
-.ref-toc-dl { margin-top: 22px; display: grid; gap: 8px; }
-.ref-toc-dl .ref-btn { justify-content: center; font-size: 14px; padding: 11px 14px; }
-.ref-toc-dl .ref-more { font-size: 14px; font-weight: 600; padding: 4px 10px; text-decoration: none !important; color: var(--r-green) !important; }
 
 /* reading column */
 .ref-doc { max-width: 760px; min-width: 0; padding: 0 !important; margin: 0 !important; }

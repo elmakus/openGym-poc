@@ -9,6 +9,11 @@ import crypto from 'node:crypto';
 import { atomicWrite } from './durable.js';
 
 const DAY = 86400000;
+// Only events still authored by Lite participate in its rolling retention.
+// Retired trainer/gym and unknown historical entries are preserved as stored.
+const retainedEvent = e => e?.ev === 'data.admin-view' ||
+  ['token.create', 'token.end', 'token.write'].includes(e?.ev) ||
+  (e?.ev === 'access' && e.actor?.kind === 'token');
 const safe = uid => String(uid).replace(/[^a-zA-Z0-9_-]/g, '');
 
 export function createShareLog({ dir, maxEntries = 5000, keepDays = 365, now = Date.now } = {}) {
@@ -25,9 +30,12 @@ export function createShareLog({ dir, maxEntries = 5000, keepDays = 365, now = D
     return doc;
   }
   function write(uid, doc) {
-    // Retention: older than keepDays goes, and the file never grows past maxEntries lines.
+    // Apply age/count retention only to currently authored events. Keep legacy
+    // entries in their original order, even if their age exceeds that limit.
     const cut = keepDays > 0 ? now() - keepDays * DAY : -Infinity;
-    doc.log = doc.log.filter(e => e.at >= cut).slice(-maxEntries);
+    const active = doc.log.filter(e => retainedEvent(e) && e.at >= cut);
+    const recent = new Set(maxEntries > 0 ? active.slice(-maxEntries) : active);
+    doc.log = doc.log.filter(e => !retainedEvent(e) || recent.has(e));
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     atomicWrite(file(uid), JSON.stringify(doc), 0o600);
     cache.set(uid, doc);

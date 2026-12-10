@@ -58,11 +58,11 @@ function chapters(body) {
 
 const esc = s => s.replace(/"/g, '&quot;')
 
-function tocNav(list, extra) {
+function tocNav(list) {
   return `<nav class="ref-toc" aria-label="On this page">\n` + list.map(c =>
     `  <div class="ref-toc-group"><a class="ref-toc-a" href="#${c.id}">${c.label}</a>` +
     (c.subs.length ? `<div class="ref-toc-subs">${c.subs.map(s => `<a class="ref-toc-a ref-toc-sub" href="#${s.id}">${s.label}</a>`).join('')}</div>` : '') +
-    `</div>\n`).join('') + (extra || '') + `</nav>`
+    `</div>\n`).join('') + `</nav>`
 }
 
 function drawer(list) {
@@ -79,8 +79,8 @@ function drawer(list) {
 
 /**
  * @param {string} html  a whole page
- * @param {{ extraClass?: string, tocExtra?: string }} [opt]  extraClass goes on the article
- *   (the API page keeps its own "api-main" rules); tocExtra is appended inside the contents column.
+ * @param {{ extraClass?: string }} [opt]  extraClass goes on the article
+ *   (the API page keeps its own "api-main" rules).
  */
 export function applyRef(html, opt = {}) {
   const m = html.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/)
@@ -91,7 +91,7 @@ export function applyRef(html, opt = {}) {
   if (art) body = art[1]
   const { html: inner, out } = chapters(body)
   const cls = ['ref-doc', opt.extraClass || 'prose'].join(' ')
-  const main = `<main id="main" class="wrap ref">\n${tocNav(out, opt.tocExtra)}\n<article class="${cls}">${inner.replace(/^\n*/, '\n')}</article>\n</main>`
+  const main = `<main id="main" class="wrap ref">\n${tocNav(out)}\n<article class="${cls}">${inner.replace(/^\n*/, '\n')}</article>\n</main>`
   html = html.replace(m[0], main)
   html = html.replace(/<aside class="side"[^>]*>[\s\S]*?<\/aside>/, drawer(out))
   html = html.replace(/<body class="[^"]*">/, '<body class="topnav ref-page">')
