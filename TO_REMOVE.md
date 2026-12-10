@@ -4,7 +4,7 @@ Status: Owner-approved feature exclusions, pending implementation and verificati
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–60, 65–67, 70, 72–77, 79–82, 85–86, 89–91; KEEP 21–22, 26, 47–50, 61–64, 68–69, 71, 78, 83–84, 87–88. Count: 72 DROP selections, 19 KEEP. Assisted-lift tonnage rule remains open under 81. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88. Count: 73 DROP selections, 18 KEEP. Assisted full-body tonnage exception approved under 81; other assisted models pending. Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -82,11 +82,11 @@ The owner confirmed all ten as DROP on 2026-12-10. The rationales and retained b
 
 ## Approved decisions (61–73)
 
-DROP 65–67, 70, 72–73; KEEP 61–64, 68–69, 71. The owner reversed decision 61: retain exercise identity merge, required aliases/ID resolution, sync and Undo. Reconcile with exclusions 51, 54, 56, 57 through explicit safe merge semantics; do not silently combine incompatible exercise meanings or invalidate historical facts. Preserve the existing merge during migration. Retain automatic substitutes, custom warm-ups, automatic timed holds, relative-bodyweight charts, lifetime tonnage and app icon choice.
+DROP 61, 65–67, 70, 72–73; KEEP 62–64, 68–69, 71. Latest owner decision excludes exercise identity merge and its dedicated runtime compatibility. Resolve the one existing merged exercise during one-time migration, preserving canonical identity and actual history. Retain ordinary display/search aliases and identity handling required by retained functions, not legacy merge redirects/Undo. Retain automatic substitutes, custom warm-ups, automatic timed holds, relative-bodyweight charts, lifetime tonnage and app icon choice.
 
 | ID | Candidate | Source release / rationale |
 |---:|---|---|
-| 61 | Merge two exercise identities | v1.4.4 #656; rewrites history, routines, aliases and equipment references. Distinct from merging workouts. Keep existing aliases needed by actual records and simple display aliases. |
+| 61 | Merge two exercise identities | DROP; v1.4.4 #656. Resolve existing merged records once during migration. Keep simple display/search aliases and necessary current identity integrity, not dedicated merge support. |
 | 62 | Automatic substitute suggestions | v1.4.4 #674; retain manual selection and compatible unstarted replacement. |
 | 63 | Custom warm-up prescriptions (My own row editor and Keep these warm-ups) | v1.4.4 #525; retain automatic ramps and ordinary warm-ups. |
 | 64 | Automatic chain of timed holds | v1.4.4 #490; keep manually started timed holds and rest timer. |
@@ -102,7 +102,7 @@ DROP 65–67, 70, 72–73; KEEP 61–64, 68–69, 71. The owner reversed decisio
 
 ## Decisions (74–91)
 
-DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered feature decisions resolved; assisted-lift tonnage treatment under 81 remains open. Preserve the Modules presets and toggles for future upstream additions. Fixed daily trend aggregation uses the first actual reading of the calendar day; preserve all measurements and independent workout-specific bodyweight. Ordinary bodyweight addition to tonnage always OFF. Approved fixed rules: kg display with up to two decimal places (e.g. 1.25 kg plates), no warm-ups in volume, Android portrait only, Cards as the only workout layout, always visible weight/reps steppers with direct numeric entry retained. Remove Triple and Greyskull progression but retain ordinary linear/double/time progression, Skill Ladders and automatic deload. One equipment inventory per profile. Preserve native Rotation and Fixed Week, not external planner queues. KEEP Best set/Last time choice and near-record hints. Remove custom recorded cue lines and audio-file import, keep built-in spoken cues and tones.
+DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered feature decisions resolved; full-body assisted tonnage exception approved, other assisted-model handling remains pending under 81. Preserve the Modules presets and toggles for future upstream additions. Fixed daily trend aggregation uses the first actual reading of the calendar day; preserve all measurements and independent workout-specific bodyweight. Ordinary bodyweight addition to tonnage always OFF. Approved fixed rules: kg display with up to two decimal places (e.g. 1.25 kg plates), no warm-ups in volume, Android portrait only, Cards as the only workout layout, always visible weight/reps steppers with direct numeric entry retained. Remove Triple and Greyskull progression but retain ordinary linear/double/time progression, Skill Ladders and automatic deload. One equipment inventory per profile. Preserve native Rotation and Fixed Week, not external planner queues. KEEP Best set/Last time choice and near-record hints. Remove custom recorded cue lines and audio-file import, keep built-in spoken cues and tones.
 
 | ID | Candidate | Scope / reason |
 |---:|---|---|
@@ -113,7 +113,7 @@ DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered
 | 78 | Runtime Modules presets and feature switches | KEEP; useful for future upstream additions. Retain independent preferences, privacy/consent and per-profile settings. |
 | 79 | Weight decimals selector | DROP; fixed up to two decimal places (1.25 kg plates), preserve legal fractional load data and increments. |
 | 80 | Count warm-ups in volume switch | DROP; always exclude warm-ups from work volume; keep all approved warm-up modes and actual warm-up rows. |
-| 81 | Count bodyweight in bodyweight-lift volume switch | DROP selector; owner confirms always OFF for ordinary bodyweight lifts. Retain relative-bodyweight charts, Strength Levels and Personal load semantics. Assisted-lift tonnage remains open: native OFF counts logged assistance × reps, which rises as assistance increases. Recommend effective resistance (known workout bodyweight minus assistance) × completed reps for supported full-body assisted lifts, or exclude assisted tonnage if owner prefers; do not invent missing bodyweight. No change to actual recorded assistance or ADP/PR semantics. |
+| 81 | Count bodyweight in bodyweight-lift volume switch | DROP selector; ordinary bodyweight addition always OFF. Owner approves effective known workout resistance (bodyweight minus assistance) × completed reps for full-body assisted pull-up/chin-up/dip machines; no guessed bodyweight. Retain actual assistance and existing ADP/PR/relative-strength semantics. Other assisted models: proposed exclude assistance from tonnage when effective resistance cannot be established, pending owner agreement. |
 | 82 | Daily weigh-in aggregation selector | DROP selector; fixed first reading of calendar day for daily trend/chart, keep all actual readings/times and separate workout-specific bodyweight resolution. |
 | 83 | Best set as alternative live reference | KEEP both Last time and Best set reference choices. |
 | 84 | How close to a record live hints | KEEP hints, trophies and PR records. |
@@ -127,7 +127,7 @@ DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered
 
 ## Compatibility review — decisions and migration boundary
 
-Owner excludes ongoing legacy runtime support for C01–C10, C12–C13 and C15–C18 (16 full scenarios); C11: no dedicated legacy runtime layer requested; verify existing Personal history during one-time migration and normalize its structure, preserve actual exercises/sets/load/reps/date/available time and other factual metadata. Owner accepts initial ADP convergence over one or two sessions if necessary. Do not fabricate historical prescription context; use approved existing compatible-history/Forecast/actual-load initialization where applicable. C14 partially retained as required by approved exercise merge (61), while unrelated obsolete import compatibility remains a migration concern. This is an approved target scope, not evidence that source data lacks every field. Preserve the existing exercise merge and aliases. A one-time assisted migration from Personal to Lite is agreed in principle; actual migration/deployment requires a verified plan and separate execution authorization. Keep current-version sync, reliable backups, factual history, normal unknown-data handling and security. Do not silently invent missing history metadata or delete real data.
+Owner excludes ongoing legacy runtime support for C01–C10 and C12–C18 (17 scenarios); C11: no dedicated legacy runtime layer requested; verify existing Personal history during one-time migration and normalize its structure, preserve actual exercises/sets/load/reps/date/available time and other factual metadata. Owner explicitly confirms manual one-time historical normalization and accepts initial ADP convergence over one or two sessions if necessary. Do not fabricate historical prescription context; use approved existing compatible-history/Forecast/actual-load initialization where applicable. C14 fully excluded as dedicated legacy runtime support; exercise merge (61) now DROP. Normalize existing merged identity and references once during migration; ordinary current aliases and identity integrity remain. This is an approved target scope, not evidence that source data lacks every field. Preserve actual exercise history and canonical identity when normalizing the existing merge. A one-time assisted migration from Personal to Lite is agreed in principle; actual migration/deployment requires a verified plan and separate execution authorization. Keep current-version sync, reliable backups, factual history, normal unknown-data handling and security. Do not silently invent missing history metadata or delete real data.
 
 
 
@@ -148,11 +148,17 @@ Verify both profiles and intended backups using read-only schema/value inventory
 | C11 | History without explicit progression/routine/first-position metadata, reset or weight-origin evidence | One-time normalization, no dedicated legacy runtime requirement; verify existing Personal dataset, not a fresh external-app import. Preserve real sets, do not invent missing context; tolerate first one or two sessions of ADP convergence if necessary. Preserve normal valid historical evidence and existing initialization fallback. |
 | C12 | Missing/date-only timestamps, old rest evidence and pauses | Personal historical audit and Rest Time Tracking; unknown remains unknown. |
 | C13 | Historical special sets, RIR/RPE, failure flags, circuits, bands, alternate starts, programmes and other retired features | Approved exclusions; inspect actual records, not merely default keys. |
-| C14 | Old exercise aliases, merged IDs and imported custom exercise flags | PARTIAL KEEP: preserve merge-related aliases and identity resolution required by 61; obsolete custom-import formats only as needed for one-time migration. |
+| C14 | Old exercise aliases, merged IDs and imported custom exercise flags | DROP legacy runtime; resolve existing merged exercise and obsolete formats once during migration; preserve ordinary current aliases and factual history. |
 | C15 | Custom body measurements without unit, cm/in and kg/lb variants | measurements.js, v1.4.3. |
 | C16 | Old routine emoji icons | v1.2.0 changelog. |
 | C17 | Pending native widget/watch/notification logs or retired device credentials | Earlier PoC/Personal migration constraints; verify no pending factual work; preserve auth. |
 | C18 | Accountless/demo adoption and mixed-version backup merges | Guest/standalone exclusions, old sync/import paths; preserve authenticated backup/restore and isolation. |
+
+## Assisted tonnage scope (81)
+
+The full-body assisted exception is approved in principle. The catalogue inventory on 2026-12-10 has 5632 exercises each in PoC and Personal. The eight full-body candidate IDs are 0017, 0015, 1432, 1431, 0572, 0009, 0019, 2364. Verify their actual machine semantics at implementation; do not infer resistance from the word assisted alone. Existing ADP bodyweight resolution and inverse assistance semantics are retained. Ordinary weighted/bodyweight exercise volume uses logged additional load, with existing per-hand/per-side handling. No change to muscle set counts.
+
+PoC also classifies 1027 and 2749 as assisted; Personal additionally explicitly marks 3235 as assisted. These are not proven full-body counterweight models. Proposed exclude true assistance from tonnage when effective resistance is unknown; no new fractional biomechanical estimates. Await owner decision on this remaining detail. Bands and other unquantified partner/self-assistance do not justify bodyweight estimation. The repository catalogue inventory does not include profile-specific custom exercise definitions; verify those during migration.
 
 ## Historical change tracing
 
