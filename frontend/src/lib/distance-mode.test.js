@@ -29,11 +29,11 @@ describe('the distance mode', () => {
     expect(modeForSet({ m: 40, w: 32 })).toBe('distance')
   })
 
-  it('builds rows from the plan, then from last time', () => {
+  it('keeps planned distance and carries only the load from last time', () => {
     const cfg = { id: CARRY, mode: 'distance', sets: 2, m: 30, weight: 24 }
     expect(buildSets({ workouts: [] }, cfg)).toEqual([{ m: 30, w: 24, done: false }, { m: 30, w: 24, done: false }])
     const S = { workouts: [{ id: 'w', d: '2026-11-01', entries: [{ id: CARRY, target: cfg, sets: [{ m: 40, w: 28, done: true }] }] }] }
-    expect(buildSets(S, cfg)[0]).toEqual({ m: 40, w: 28, done: false })
+    expect(buildSets(S, cfg)[0]).toEqual({ m: 30, w: 28, done: false })
   })
 
   it('charts the farthest set, and the history keeps the sets', () => {
