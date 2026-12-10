@@ -1,6 +1,6 @@
 # OpenGym Lite — removal backlog
 
-Status: Owner-approved feature exclusions, pending implementation and verification. All numbered decisions 1–91 and the assisted-tonnage rule are approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
+Status: Owner-approved feature exclusions, pending implementation and verification. Numbered decisions 1–91 and assisted-tonnage rule approved; 92–101 pending. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
 
 ## Approved decisions (2026-12-10)
 
@@ -124,6 +124,23 @@ DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered
 | 89 | Own recorded spoken-cue lines | Keep built-in spoken cues and ordinary alert settings. |
 | 90 | Import custom alarm audio files | Keep built-in tones, per-rest/reminder settings and vibration/flash. |
 | 91 | Weight/reps +/- visibility switch | Always show steppers (required for Personal Forecast reveal); retain direct numeric input and normal actual logging. |
+
+## Additional candidates (92–101) — pending owner decision
+
+| ID | Candidate | Proposed boundary |
+|---:|---|---|
+| 92 | Skill ladder | Reconsider earlier KEEP from upgrade register. Remove the progression policy, built-in/custom exercise chains and suggested rung replacement if unused; preserve ordinary exercise choice, manual replacement and bodyweight training. Retain Off, Linear, Double, Add time and Personal ADP. |
+| 93 | Automatically add sets to unweighted bodyweight exercises when reaching rep ceiling | Keep fixed planned working-set count for ordinary unweighted bodyweight work; at ceiling hold or manual plan change. Distinct from Triple. Do not change approved Personal ADP minimum-assistance climb, timed holds or ordinary manual plan edits. |
+| 94 | Dynamic progression inheritance (profile → routine → exercise) | Consider explicit persisted policy for each exercise slot, with global default for new slots; routine-wide assignment remains possible as explicit bulk editing rather than live fallback. Independent days and slot overrides remain. Historical audit P27-13 is evidence of inheritance/context complexity. |
+| 95 | Per-slot Deload 1RM percentage selector (50–95%) | Consider fixed native 90% target for Linear/Double automatic stall deload. Preserve automatic deload, real legal weight grid, ADP behavior and whole-week deload independently. |
+| 96 | Scheduled deload weeks every N weeks | Optional reconsideration of previous KEEP; retain suggested deload based on performance, explicit accept/dismiss and exercise-level deload. Preserve current scheduled deload until approved; never discard active deload state silently. |
+| 97 | Keep timing after target toggle | Fix one behavior for manual timed holds, retain automatic timed-hold chains and Add time. Recommend actual-duration logging for manual holds; distinguish automatic hold timer transitions. |
+| 98 | Start button mode selector (Today's plan / Let me pick) | Fix default tap to today's plan, retain long-press chooser, preview and routine selection. |
+| 99 | Skip completed exercises toggle in Cards | Fix navigation to include completed exercises, retain exercise chips, review, correction/Undo and automatic advance on rest expiry. |
+| 100 | Compare sets with last time toggle | Consider always-on set trend arrows; preserve compatible history and PR indicators. No deletion of comparison itself. |
+| 101 | Week starts on selector | Consider fixed Monday for both profiles, retain Fixed Week, Rotation, calendar, streaks and reminders. Verify day indexing and all current weekly calculations. |
+
+All candidates require owner confirmation. Do not reopen retained functionality silently. Current policy inventory: PoC off/linear/greyskull/double/triple/ladder/time; Personal also adp/steady/undulating/density. Already approved removal of greyskull/triple, previous upgrade removes steady/undulating/density. Proposed final five policies off/linear/double/adp/time if 92 approved. Off is manual progression choice, not manual noProg exclusion. Preserve approved F01/F02 assisted minimum progression and current known/unknown resistance rules.
 
 ## Compatibility review — decisions and migration boundary
 
