@@ -1,6 +1,6 @@
 # OpenGym Lite — removal backlog
 
-Status: Owner-approved feature exclusions, pending implementation and verification. All numbered decisions 1–104 approved. Assisted-tonnage rule approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
+Status: Owner-approved feature exclusions, pending implementation and verification. All numbered decisions 1–104 approved; two additional mandatory pre-Personal-migration requirements 105–106 recorded (105 detailed scope pending review). Assisted-tonnage rule approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
 
 ## Approved decisions (2026-12-10)
 
@@ -155,6 +155,22 @@ Native weekly performance suggestion in PoC compares best Epley e1RM per exercis
 ### Future idea — ADP and Skill Ladder integration (not approved for implementation)
 
 After Lite reaches 1.4.6 and Personal features are migrated, investigate an optional exercise-transition mechanism working alongside ADP rather than competing for the same policy slot. Owner's example: Assisted Pullups at minimum available assistance and fulfilled progression requirements → Pullups; after required reps/sets → Lat Pulldown. The sequence is a user-chosen progression path, not necessarily ascending biomechanical difficulty. Reuse native Skill Ladder and approved F01/F02 assistance behavior where possible; keep exercise identities and separate actual histories, do not transfer incompatible load values, agree transition criteria, user confirmation and initialization during future requirements discovery. Preserve current native Skill Ladder unchanged for now. This is a deferred idea only, not part of the removal/migration implementation.
+
+## Mandatory baseline requirements (105–106)
+
+Both requirements must be implemented and verified in Lite before migrating Personal features. The campaign may choose the exact implementation stage; prefer establishing these restrictions in the simplified baseline rather than migrating duplicate implementations later. These are approved scope additions, not implementation authorization.
+
+### 105 — Browser Read-Only Mode
+
+**Approved principle:** the browser is exclusively for viewing; Android remains the normal client for training and manual changes. The detailed operation inventory is not yet approved. The earlier Personal contract and transferred proposal are reference material, not an exhaustive or final Lite allow/deny list.
+
+Before implementation, audit the exact accepted Lite tree and identify all browser routes, visible controls, alternative entry points, shared action handlers, delayed confirmations, imports/exports, background state changes and synchronization paths. Classify each operation by whether it is necessary for viewing, authentication, authorized profile selection, read synchronization or export, versus whether it changes training/user data. Present the resulting list and any ambiguous cases for owner review. Candidate retained operations: viewing plans/exercises/history/stats/records, authentication, authorized profile selection, export and inbound sync. Candidate blocked operations: start/resume/log/finish/discard workout, plan/history edits, training-setting changes, import/restore/reset; also examine other data-writing surfaces not named in the transferred proposal. No additional user-facing toggle or independent API permissions system; application-level normal-use restriction, not a new security-grade authorization boundary. Hide unavailable controls and guard corresponding application actions, preserving Android, existing authenticated server/admin access, existing security and shared data integrity. Avoid blocking necessary technical session/authentication or read-side synchronization operations merely because they write technical state. Final acceptance matrix and precise exclusions require owner review before implementation.
+
+### 106 — Active Routine Edit Protection
+
+**Approved requirement:** while a workout is active, the saved routine being performed cannot be manually edited or deleted. This covers exercise membership/order/replacement, set counts, rep ranges, progression and other routine parameters. Other routines remain editable subject to existing safeguards. The restriction ends on Finish or Discard; normal live logging, allowed in-session actions, automatic progression and required internal updates remain unaffected. No new settings switch, blanket routine lock or separate cross-device lock synchronization protocol; browser viewing-only removes the normal second editing surface. Preserve identity and existing data/sync protection.
+
+Reference: Personal 38's `routineInLiveSession` in `frontend/src/lib/routines.js` (current Personal main blob 0cedc32b51fc9695a6b5ae22e1340a5bfa26675a). Recheck all relevant implementation call sites and regression coverage against Lite's actual remaining flows before adopting; the helper alone is not evidence of full coverage. Verify active routine edits/deletion blocked, unrelated routine edits allowed, release after Finish/Discard, and valid logging/automatic progression unaffected. If Lite already satisfies the requirement, do not reimplement it during Personal migration.
 
 ## Compatibility review — decisions and migration boundary
 
