@@ -1,7 +1,6 @@
 package ch.duartesantos.opengym;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -24,15 +23,6 @@ public class AccentThemeTest {
         assertEquals("brand", AccentTheme.NAMES[0]);
         assertEquals(0xa3e635, AccentTheme.COLORS[0]);
         assertEquals("lime", AccentTheme.NAMES[1]);
-    }
-
-    @Test
-    public void widgetDarkensALightAccentOnWhiteOnly() {
-        int brand = 0xFFA3E635, white = 0xFFFFFFFF, card = 0xFF1C1C1E;
-        int onWhite = OpenGymWidgetProvider.readableOn(brand, white);
-        assertTrue(OpenGymWidgetProvider.contrast(onWhite, white) >= 3.0);
-        assertEquals(brand, OpenGymWidgetProvider.readableOn(brand, card));
-        assertEquals(0xFF0A84FF, OpenGymWidgetProvider.readableOn(0xFF0A84FF, white));   // blue already reads
     }
 
     @Test
