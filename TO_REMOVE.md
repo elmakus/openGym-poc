@@ -1,10 +1,10 @@
 # OpenGym Lite — removal backlog
 
-Status: Owner-approved feature exclusions, pending implementation and verification. Numbered decisions 1–104 recorded; only 97–99 pending. Assisted-tonnage rule approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
+Status: Owner-approved feature exclusions, pending implementation and verification. Numbered decisions 1–104 recorded; 98 pending; 95 KEEP requires dependency resolution. Assisted-tonnage rule approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91, 93–94, 96, 101–104; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88, 92, 95, 100. Count: 80 DROP selections, 21 KEEP, 3 pending (97–99). Assisted tonnage rules under 81 fully approved. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91, 93–94, 96–97, 99, 101–104; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88, 92, 95, 100. Count: 82 DROP selections, 21 KEEP, 1 pending (98). Decision 95 remains KEEP pending resolution of its dependency. Assisted tonnage rules under 81 fully approved. Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -127,7 +127,7 @@ DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered
 
 ## Decisions (92–104)
 
-DROP 93–94, 96, 101–104; KEEP 92, 95, 100. Pending 97–99. Retain native Skill Ladder for now. Do not change ADP or Skill Ladder to implement the future idea below in this phase.
+DROP 93–94, 96–97, 99, 101–104; KEEP 92, 95, 100. Pending 98; 95 KEEP has an unresolved dependency. Retain native Skill Ladder for now. Do not change ADP or Skill Ladder to implement the future idea below in this phase.
 
 | ID | Candidate | Proposed boundary |
 |---:|---|---|
@@ -136,9 +136,9 @@ DROP 93–94, 96, 101–104; KEEP 92, 95, 100. Pending 97–99. Retain native Sk
 | 94 | Dynamic progression inheritance (profile → routine → exercise) | DROP live inheritance; persist explicit policy per slot, default for new slots, routine-wide assignment as explicit bulk edit. Preserve per-slot independence and migration of current effective policies. |
 | 95 | Per-slot Deload 1RM percentage selector (50–95%) | KEEP per owner; dependency check required because original selector belongs to Linear/Double, now DROP 102–103. Do not introduce it into ADP or retain removed engines merely for this setting. Confirm meaningful supported use before implementation. |
 | 96 | Scheduled deload weeks every N weeks | DROP periodic schedule; KEEP performance-based suggestions, acceptance/dismissal, necessary exclusion state and manual deload behavior where retained. Reconcile existing active deload safely. |
-| 97 | Keep timing after target toggle | Fix one behavior for manual timed holds, retain automatic timed-hold chains and Add time. Recommend actual-duration logging for manual holds; distinguish automatic hold timer transitions. |
+| 97 | Keep timing after target toggle | DROP; always OFF. Owner never wants to exceed prescribed timed-hold target, stops at target, records shorter actual duration if unable to finish. Preserve actual-duration correction, Add Time progression and automatic hold chains. |
 | 98 | Start button mode selector (Today's plan / Let me pick) | Fix default tap to today's plan, retain long-press chooser, preview and routine selection. |
-| 99 | Skip completed exercises toggle in Cards | Fix navigation to include completed exercises, retain exercise chips, review, correction/Undo and automatic advance on rest expiry. |
+| 99 | Skip completed exercises toggle in Cards | DROP; fixed OFF, manual Prev/Next/swipe includes completed exercises. Preserve exercise chips, corrections/Undo and independent auto-next-on-rest. |
 | 100 | Compare sets with last time toggle | KEEP the toggle and existing comparisons. |
 | 101 | Week starts on selector | DROP selector; fixed Monday, preserve Fixed Week, Rotation, weekly stats, streaks and reminders. |
 
@@ -147,6 +147,10 @@ DROP 93–94, 96, 101–104; KEEP 92, 95, 100. Pending 97–99. Retain native Sk
 | 104 | No automatic progression (Off) | DROP user-selectable policy; retain necessary internal safe no-op/unsupported-context behavior, actual manual load/reps logging, deload exclusions and validation. |
 
 Final selectable policies after Personal feature migration: ADP, Skill Ladder, Add Time. No additional slow-progression engine requested. Owner controls actual rep count to regulate progression speed. Before removing the legacy policies, reconcile current effective slot policies and migration/defaults, especially the interval before ADP is available in Lite; never silently apply a different progression to existing plans. The user explicitly wants 95 KEEP; resolve the dependency on removed engines without inventing new ADP behavior.
+
+### Deload dependency review (95–96)
+
+Native weekly performance suggestion in PoC compares best Epley e1RM per exercise over two successive 14-day windows (at least two common exercises, at least 60% declining by at least 2%, minimum three weeks since prior deload). Excludes assisted lifts, warmups, and noProg records; does not use per-slot deloadFactor or selected 1RM formula. User acceptance schedules next week; 60% of work sets rounded to nearest integer (minimum one), same prior load when available; timed holds unaffected; deload entries excluded from progression. Preserve this performance-based week and existing ADP-compatible baseline/safety. Personal has an additional daily-form trigger from Daily Check-in, already excluded in Lite. Scheduled weekly deload is DROP 96; programme deload already DROP 6. Add Time retains native three-stall fixed 90% duration reduction snapped to five seconds, independent of deloadFactor. Skill Ladder holds on failure and has no stall deload. ADP dispatches separately before native stall logic and expressly excludes deloadFactor in its exercise settings. Per-slot Deload 1RM (%) belongs to removed native loaded progression policies. Recommendation: remove 95 as orphaned after policy removals, awaiting owner decision; do not repurpose it or retain unused engines. Preserve automatic deload recommendation, manual acceptance and actual data.
 
 ### Future idea — ADP and Skill Ladder integration (not approved for implementation)
 
