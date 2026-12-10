@@ -39,6 +39,19 @@ describe('buildSessionEntries', () => {
     expect(sets.find(isWarmupRow).w).toBe(work[0] * 1.5)
   })
 
+  it('keeps a legacy distance plan fixed even when starting from the last session', () => {
+    const cfg = { id: '2133', mode: 'distance', sets: 2, m: 35, weight: 24 }
+    const r = { id: 'r', prog: 'off', ex: [cfg] }
+    const previous = { d: '2026-01-01', routineIds: ['r'], entries: [{ id: cfg.id, target: { ...cfg, m: 60 }, sets: [{ m: 60, w: 25, done: true }] }] }
+    for (const startFrom of ['plan', 'last']) {
+      const stored = { ...st, startFrom, workouts: [previous] }
+      const before = structuredClone(stored)
+      const [entry] = buildSessionEntries(stored, r)
+      expect(entry.sets.map(s => s.m)).toEqual([35, 35])
+      expect(stored).toEqual(before)
+    }
+  })
+
   it('keeps the unit default for timed exercises, whose inc is seconds', () => {
     const r = { id: 'r', prog: 'off', ex: [{ id: '0025', mode: 'time', sets: 2, sec: 30, inc: 10, weight: 0 }] }
     const entries = buildSessionEntries(st, r)

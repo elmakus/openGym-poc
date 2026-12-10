@@ -263,7 +263,6 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <a class="side-link" href="/docs"><b>Docs</b></a>
   <a class="side-link" href="/api"><b>API</b></a>
   <a class="side-link" href="/about"><b>About</b></a>
-  <a class="side-link" href="/brand"><b>Brand</b></a>
   <a class="side-link" href="/privacy"><b>Privacy</b></a>
 </aside>
 
@@ -2629,7 +2628,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">List all users</span>
   </summary>
   <div class="ep-body">
-<p>One row per user with workout counts, last sync, push status and live presence. <code>workouts</code> counts only the entries the drill-down can show. Admin only. Without <code>ADMIN_DATA_VIEW</code> there is no <code>lastWorkout</code> and <code>live</code> carries only <code>startedAt</code> (no routine, no progress); <code>data_view</code> says which.</p>
+<p>One row per user with workout counts, last sync, push status and live presence. <code>workouts</code> counts only the entries the drill-down can show. Admin only. Without <code>ADMIN_DATA_VIEW</code> and a successful activity-log write there is no <code>lastWorkout</code> and <code>live</code> carries only <code>startedAt</code> (no routine, no progress); <code>data_view</code> says which.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 
 
@@ -2659,7 +2658,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <span class="ep-sum">One user in detail</span>
   </summary>
   <div class="ep-body">
-<p>Drill-down for one user. Admin only. Since 1.4.5 it answers operational numbers only (<code>counts</code>, <code>bytes</code>, <code>lastSync</code>, <code>hasPush</code>) and <code>data_view: false</code>. Only with <code>ADMIN_DATA_VIEW=on</code> does it add the full workout history (newest first), the body-weight log and the routines, with <code>data_view: true</code>; every such look is written to the activity log (<code>admin.data-view</code>) and to the member's own sharing log. Anything in <code>routines</code>, <code>bodyweight</code> or <code>workouts</code> that is not an object is left out, and a list that is not an array reads as empty: PUT /api/data drops those entries now, but a state file written before it did still has them and this route has to answer for it. Workout attachments and individual set media references are left out: they are the owner's own.</p>
+<p>Drill-down for one user. Admin only. Since 1.4.5 it answers operational numbers only (<code>counts</code>, <code>bytes</code>, <code>lastSync</code>, <code>hasPush</code>) and <code>data_view: false</code>. Only with <code>ADMIN_DATA_VIEW=on</code> does it add the full workout history (newest first), the body-weight log and the routines, with <code>data_view: true</code>; every such look is written to the activity log (<code>admin.data-view</code>) and, for another member, to their own sharing log. If a required audit write fails or auditing is disabled, only operational numbers are returned. Anything in <code>routines</code>, <code>bodyweight</code> or <code>workouts</code> that is not an object is left out, and a list that is not an array reads as empty: PUT /api/data drops those entries now, but a state file written before it did still has them and this route has to answer for it. Workout attachments and individual set media references are left out: they are the owner's own.</p>
     <p class="ep-auth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Admin only: a signed-in session whose user is an admin (<code>ADMIN_UIDS</code> or <code>admin:true</code>), as the session cookie or a Bearer token.</span></p>
 <p class="ep-h">Query parameters</p><div class="ptab">
   <div class="prow">
@@ -4413,7 +4412,7 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
   <div class="prow">
     <span class="p-name">data_view</span>
     <span class="p-type">boolean</span>
-    <span class="p-desc">true only with ADMIN_DATA_VIEW on: then routines, bodyweight and workouts are present.</span>
+    <span class="p-desc">true only with ADMIN_DATA_VIEW on and successful required audit writes: then routines, bodyweight and workouts are present.</span>
   </div>
   <div class="prow">
     <span class="p-name">hasPush</span>
@@ -4610,7 +4609,6 @@ main.api-main .lead { color: var(--fg-2); max-width: 58ch; margin: 14px 0 0; fon
     <a href="/docs">Docs</a>
     <a href="/api">API</a>
     <a href="/about">About</a>
-    <a href="/brand">Brand</a>
     <a href="/privacy">Privacy</a>
     <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">GitHub</a>
     <a href="https://gitlab.com/DuarteSantos8/opengym" rel="noopener">GitLab mirror</a>

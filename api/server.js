@@ -1024,8 +1024,8 @@ function compactAudit() {
 }
 
 // Never throws: a log that can't be written must not break signing in.
-function audit(req, ev, f = {}) {
-  if (!AUDIT_ON) return;
+function audit(req, ev, f = {}, required = false) {
+  if (!AUDIT_ON) return false;
   const rec = { id: ++auditSeq, ts: Date.now(), ev, ok: f.ok !== false };
   if (f.user) { rec.uid = f.user.id; rec.name = String(f.user.name || '').slice(0, 40); }
   else {
@@ -1038,10 +1038,11 @@ function audit(req, ev, f = {}) {
   if (f.act) rec.act = String(f.act).slice(0, 40);
   const ip = clientIp(req);
   if (ip) rec.ip = ip;
-  try { fs.appendFileSync(auditFile, JSON.stringify(rec) + '\n'); }
-  catch (e) { return console.error('audit write failed', e.message); }
+  try { fs.appendFileSync(auditFile, JSON.stringify(rec) + '\n', { flush: required }); }
+  catch (e) { console.error('audit write failed', e.message); return false; }
   // Amortized: a 5000-event cap rewrites the file once per ~1250 events.
   if (AUDIT_MAX && ++auditCount > AUDIT_MAX * 1.25) compactAudit();
+  return true;
 }
 if (AUDIT_ON) {
   compactAudit();                                // prune on boot, seed auditSeq/auditCount
@@ -2844,7 +2845,7 @@ const routes = {
   // training right now, as it did before 1.4.5, and that look is in the activity log.
   'GET /api/admin/users': async (req, res) => {
     const admin = requireAdmin(req, res); if (!admin) return;
-    const view = ADMIN_DATA_VIEW;
+    const view = ADMIN_DATA_VIEW && audit(req, 'admin.data-view', { user: admin, msg: 'user list' }, true);
     const users = db.users.map(u => {
       const S = readState(u.id) || {};
       const workouts = records(S.workouts);
@@ -2864,7 +2865,6 @@ const routes = {
         ...(PASSWORD_LOGIN ? { password: hasPassword(u), email: u.email || null } : {})
       };
     });
-    if (view) audit(req, 'admin.data-view', { user: admin, msg: 'user list' });
     json(res, 200, { users, invite_only: INVITE_ONLY, data_view: view, ...(PASSWORD_LOGIN ? { password_login: true } : {}), now: Date.now() });
   },
 
@@ -2902,10 +2902,10 @@ const routes = {
     if (!may.ok) return json(res, 200, base);
     const wait = budgets.take('data.admin', admin.id);
     if (wait) return json(res, 429, { error: 'slow down a little', code: 'rate-limited', retryAfter: wait }, { 'Retry-After': String(wait) });
-    audit(req, 'admin.data-view', { user: admin, target: u });
+    if (!audit(req, 'admin.data-view', { user: admin, target: u }, true)) return json(res, 200, base);
     if (u.id !== admin.id) {
       try { shareLog.append(u.id, { ev: 'data.admin-view', actor: { kind: 'admin', id: admin.id, name: admin.name } }); }
-      catch (e) { console.error('share log', e.message); }
+      catch (e) { console.error('share log', e.message); return json(res, 200, base); }
     }
     json(res, 200, {
       ...base,

@@ -2496,7 +2496,7 @@ paths:
       description: >-
         One row per user with workout counts, last sync, push status and live
         presence. `workouts` counts only the entries the drill-down can show.
-        Admin only. Without `ADMIN_DATA_VIEW` there is no `lastWorkout` and `live` carries only
+        Admin only. Without `ADMIN_DATA_VIEW` and a successful activity-log write there is no `lastWorkout` and `live` carries only
         `startedAt` (no routine, no progress); `data_view` says which.
       responses:
         '200':
@@ -2527,7 +2527,7 @@ paths:
         (`counts`, `bytes`, `lastSync`, `hasPush`) and `data_view: false`.
         Only with `ADMIN_DATA_VIEW=on` does it add the full workout history (newest first), the
         body-weight log and the routines, with `data_view: true`; every such look is written to
-        the activity log (`admin.data-view`) and to the member's own sharing log. Anything in `routines`, `bodyweight` or `workouts` that is not
+        the activity log (`admin.data-view`) and, for another member, to their own sharing log. If a required audit write fails or auditing is disabled, only operational numbers are returned. Anything in `routines`, `bodyweight` or `workouts` that is not
         an object is left out, and a list that is not an array reads as empty: PUT
         /api/data drops those entries now, but a state file written before it did still
         has them and this route has to answer for it. Workout attachments and
@@ -3622,7 +3622,7 @@ components:
               description: Expiry (ms) of an unused recovery code (POST /api/admin/user/recovery, recover.js).
         unit: { type: string, enum: [kg, lb] }
         lastSync: { oneOf: [{ type: number }, { type: 'null' }] }
-        data_view: { type: boolean, description: 'true only with ADMIN_DATA_VIEW on: then routines, bodyweight and workouts are present.' }
+        data_view: { type: boolean, description: 'true only with ADMIN_DATA_VIEW on and successful required audit writes: then routines, bodyweight and workouts are present.' }
         hasPush: { type: boolean }
         bytes: { type: integer, description: Size of the state file on disk. }
         counts:

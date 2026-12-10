@@ -245,7 +245,7 @@ Read this before hosting openGym for anyone other than yourself.
 - **Admin access is limited by default.** The admin dashboard returns operational summaries
   and counts, not workout histories or body-weight records. With `ADMIN_DATA_VIEW=on`,
   authenticated, authorized admins can read training data; access is audited and drill-down
-  access to another profile is recorded in that profile's access log. Admins can disable or
+  access to another profile is recorded in that profile's access log. If a required log write fails, only operational summaries are returned. Admins can disable or
   delete accounts and manage invite codes. One admin is the **owner**: only the owner makes
   or removes admins, deletes an admin, hands the role on or clears the activity log.
 - **Sessions can't be revoked one device at a time.** Revocation is per *account*, not per

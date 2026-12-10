@@ -668,12 +668,11 @@ function buildWorkSets(S, cfg, options = {}) {
     return sets
   }
   if (mode === 'distance') {
-    // A carry or a sled (Reddit, #1011): a load over a distance. Last time's metres and load
-    // carry over when that was a distance set, else the plan's; no progression of its own yet.
+    // A legacy distance plan is fixed: only load can carry over from its previous session.
     for (let i = 0; i < n; i++) {
       const prev = prevAt(i)
       const carried = prev && prev.m > 0 ? prev : null
-      sets.push({ m: carried ? carried.m : (cfg.m || 20), w: carried ? (carried.w || 0) : (cfg.weight || 0), done: false })
+      sets.push({ m: cfg.m || 20, w: carried ? (carried.w || 0) : (cfg.weight || 0), done: false })
     }
     return sets
   }

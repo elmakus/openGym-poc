@@ -28,7 +28,6 @@ import { StreakRuleRow, StreakExcuseRow } from '../components/StreakRule.jsx'
 import { PinnedBadges, profileBadgesSheet } from '../components/Streak.jsx'
 import { streakInfo } from '../lib/streak.js'
 import { DeloadRows } from '../components/DeloadCard.jsx'
-import { deleteWorkoutsSheet } from '../components/DeleteWorkouts.jsx'
 import { CheckinReminderRow } from '../components/CheckinReminder.jsx'
 import { scheduleModeOf, chooseFixedWeek, chooseRotation } from '../lib/rotation.js'
 import { queueOf } from '../lib/queue.js'
@@ -1164,9 +1163,6 @@ export default function Settings({ page = null, find = null, via = null, entryKe
       </Section>
       {hasMedia && <Section><MediaRow /></Section>}
       <Section>
-        {/* The log only (components/DeleteWorkouts.jsx): routines, settings and body data stay. */}
-        <Row icon="trash" iconTint="var(--orange)" title={t('Delete workouts only')} subtitle={t('Routines, settings and body data stay.')}
-          accessory="chevron" onClick={() => deleteWorkoutsSheet({ onBackup: doExport, signedIn: !!user })} />
         <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={resetEverything} />
       </Section>
       <input ref={fileRef} type="file" accept=".json,.zip,application/json,application/zip" style={{ display: 'none' }} onChange={doImport} />

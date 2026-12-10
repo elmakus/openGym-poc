@@ -195,3 +195,46 @@ test('ADMIN_DATA_VIEW on: authorized read is audited for the target and non-admi
   const events = fs.readFileSync(path.join(h.dataDir, 'audit.log'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
   assert.ok(events.some(e => e.ev === 'admin.data-view' && e.tgt === VICTIM));
 });
+
+test('private details require auditing enabled and writable', async t => {
+  for (const mode of ['off', 'unwritable']) {
+    await t.test(mode, async t => {
+      const h = await startServer(t, { AUDIT_LOG: mode === 'off' ? 'off' : 'on' });
+      h.plant({ workouts: [okW], routines: [okR], bodyweight: [okB] });
+      if (mode === 'unwritable') {
+        const file = path.join(h.dataDir, 'audit.log');
+        if (fs.existsSync(file)) fs.unlinkSync(file);
+        fs.mkdirSync(file);
+      }
+      const d = await h.get(`/api/admin/user?id=${VICTIM}`);
+      assert.equal(d.status, 200);
+      assert.equal(d.body.data_view, false);
+      for (const k of ['workouts', 'bodyweight', 'routines']) assert.equal(d.body[k], undefined, k);
+      const list = await h.get('/api/admin/users');
+      assert.equal(list.body.data_view, false);
+      assert.equal('lastWorkout' in list.body.users.find(u => u.id === VICTIM), false);
+    });
+  }
+});
+
+test('required member audit failure prevents disclosure without deleting historical records', async t => {
+  const h = await startServer(t);
+  h.plant({ workouts: [okW], routines: [okR], bodyweight: [okB] });
+  const dir = path.join(h.dataDir, 'share');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, VICTIM + '.json');
+  const original = { v: 1, log: [], inbox: [{ id: 'old', status: 'answered', at: 1 }], undo: [{ id: 'undo', at: 1 }], extra: { keep: true } };
+  fs.writeFileSync(file, JSON.stringify(original));
+  fs.mkdirSync(file + '.tmp');
+  const denied = await h.get(`/api/admin/user?id=${VICTIM}`);
+  assert.equal(denied.status, 200);
+  assert.equal(denied.body.data_view, false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)), original);
+  fs.rmdirSync(file + '.tmp');
+  const allowed = await h.get(`/api/admin/user?id=${VICTIM}`);
+  assert.equal(allowed.body.data_view, true);
+  const after = JSON.parse(fs.readFileSync(file));
+  assert.equal(after.log.length, 1, 'failed audit did not leak into the cached log');
+  assert.equal(after.log[0].ev, 'data.admin-view');
+  assert.deepEqual({ ...after, log: [] }, original);
+});

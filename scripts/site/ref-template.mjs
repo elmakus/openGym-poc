@@ -1,5 +1,5 @@
 // opengym.ch has two templates. The home page (index.html) is the landing page. Every other page
-// (docs, API, about, privacy, brand) is a reference page: the site's 1120 px column, a sticky
+// (docs, API, about, privacy) is a reference page: the site's 1120 px column, a sticky
 // contents column on the left built from the page's own h2/h3, one reading column, and the same
 // phone drawer (.side) built from the same list. All pages share one header and one footer.
 //
@@ -14,7 +14,6 @@ export const FOOTER = `<footer><div class="wrap foot">
     <a href="/docs">Docs</a>
     <a href="/api">API</a>
     <a href="/about">About</a>
-    <a href="/brand">Brand</a>
     <a href="/privacy">Privacy</a>
     <a href="https://github.com/DuarteSantos8/openGym" rel="noopener">GitHub</a>
     <a href="https://gitlab.com/DuarteSantos8/opengym" rel="noopener">GitLab mirror</a>
@@ -25,7 +24,7 @@ export const FOOTER = `<footer><div class="wrap foot">
 
 export const REF_CSS = 'ref.css?v=5'
 
-const MORE = [['/', 'Home'], ['/docs', 'Docs'], ['/api', 'API'], ['/about', 'About'], ['/brand', 'Brand'], ['/privacy', 'Privacy']]
+const MORE = [['/', 'Home'], ['/docs', 'Docs'], ['/api', 'API'], ['/about', 'About'], ['/privacy', 'Privacy']]
 const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 const slug = s => strip(s).toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48)
 

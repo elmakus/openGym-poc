@@ -923,6 +923,30 @@ describe('a hold a rest displaced', () => {
   })
 })
 
+describe('an old paused workout', () => {
+  it('can finish or explicitly resume, but cannot log new sets while still paused', async () => {
+    const now = Date.now()
+    const entries = [exercise('plain-bench', [true, false])]
+    await mount(entries, 0, { active: { start: now - 120000, pausedAt: now - 60000 } })
+    const before = structuredClone(mocks.S.active)
+    expect(container.textContent).toContain('Workout paused')
+    expect(container.querySelectorAll('[role="checkbox"]')).toHaveLength(0)
+    const button = text => [...container.querySelectorAll('button')].find(b => b.textContent.trim() === text)
+    await click(button('Finish workout'))
+    expect(finishWorkoutSheet).toHaveBeenCalledWith({ onDiscard: expect.any(Function) })
+    expect(mocks.S.active).toEqual(before)
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+    try { await click(button('Resume')) } finally { clock.mockRestore() }
+    expect(mocks.S.active.pausedAt).toBeUndefined()
+    expect(mocks.S.active.start).toBe(now - 60000)
+    expect(mocks.S.active.entries).toEqual(entries)
+    expect(mocks.S.active.pauses).toEqual([{ from: now - 60000, to: now }])
+    await rerender()
+    expect(container.querySelectorAll('[role="checkbox"]')).toHaveLength(2)
+    expect(container.textContent).not.toContain('Workout paused')
+  })
+})
+
 describe('Workout discard timer lifecycle', () => {
   it('preserves active timers while discard is awaiting confirmation', async () => {
     const timer = { left: 30, total: 90, endsAt: Date.now() + 30_000 }

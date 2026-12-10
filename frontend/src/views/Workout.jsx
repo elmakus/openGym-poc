@@ -39,6 +39,7 @@ import { openExternal } from '../components/CustomMedia.jsx'
 import { exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, exitWorkoutEdit, workoutCompleteSheet, confirmSheet, exerciseNoteSheet, sessionNoteSheet, renameWorkoutSheet, swapActiveWorkoutExercise, barWeightSheet, menuSheet, exerciseHistorySheet, addRoutineToSessionSheet, finishWorkoutSheet, swapActiveWorkoutToBackup, setNoteSheet } from '../sheets.jsx'
 import { afterScrollRestore, scrollRestorePending } from '../components/Modals.jsx'
 import Elapsed from '../components/Elapsed.jsx'
+import { isPaused, resumeLegacyWorkout } from '../lib/workout-pause.js'
 import Icon from '../components/Icon.jsx'
 import { Button, Check, NumberField } from '../components/ui.jsx'
 import { defaultIncrement, weightIncrement, stepWeight } from '../lib/progression.js'
@@ -2541,7 +2542,34 @@ if (typeof document !== 'undefined') document.addEventListener('pointerdown', ()
 // Test seam: a fresh launch, nobody has touched anything yet.
 export function _resetHintQuiet() { lastTouchAt = 0 }
 
+// Only old/restored paused sessions reach this screen. There is no way to create a new pause.
+function LegacyPausedWorkout({ active }) {
+  const nav = useNavigate()
+  const update = useStore(s => s.update)
+  const discard = () => confirmSheet({
+    title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true,
+    onConfirm: () => {
+      if (useStore.getState().S.active?.id !== active.id) return
+      update(s => { s.active = null })
+      useUI.getState().stopRest(); useUI.getState().stopWork()
+      nav('/home')
+    },
+  })
+  return <div className="narrow">
+    <div className="hdr"><button className="iconbtn" aria-label={t('Minimize')} onClick={() => nav('/home')}><Icon name="chevronDown" /></button>
+      <div className="grow"><h1>{active.name}</h1><div className="sub">{t('Workout paused')} · <Elapsed start={active.start} pausedAt={active.pausedAt} /></div></div>
+    </div>
+    <div className="card">
+      <Button variant="primary" icon="play" onClick={() => update(s => {
+        if (s.active?.id === active.id) resumeLegacyWorkout(s.active)
+      })}>{t('Resume')}</Button>
+      <Button onClick={() => finishWorkoutSheet({ onDiscard: discard })}>{t('Finish workout')}</Button>
+    </div>
+  </div>
+}
+
 export default function Workout() {
   const active = useStore(s => s.S.active)
+  if (isPaused(active) && !active.backfill && active.editingWorkoutId == null) return <LegacyPausedWorkout active={active} />
   return active ? <ActiveWorkout /> : <StartChooser />
 }

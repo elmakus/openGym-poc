@@ -3664,9 +3664,6 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .tools-time input{width:100%;font-variant-numeric:tabular-nums}
 .tools-foot{text-align:center;margin:4px 16px 24px}
 
-/* Settings → Data → Delete workouts only: the count, said before anything happens. */
-.del-wk-count{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;background:var(--surface)}
-.del-wk-count b{font-size:var(--fs-body);font-weight:600}
 /* A check-in's blood pressure: two numbers and a slash in one row (views/Measurements.jsx). */
 .measure-bp .measure-input{gap:6px}
 .measure-bp .bp-slash{color:var(--label-3);font-size:var(--fs-title3)}
