@@ -4,7 +4,7 @@ Status: Owner-approved feature exclusions, pending implementation and verificati
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46; KEEP 21–22, 26, 47–50. Count: 43 DROP selections, 7 KEEP. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–60; KEEP 21–22, 26, 47–50. Count: 53 DROP selections, 7 KEEP. Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -61,11 +61,11 @@ IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner
 
 ### Kilograms only (explicit requirement)
 
-New weight entry and storage must be in kg only across all normal workflows, including equipment and exercise configuration. Remove global and per-exercise lb selectors, lb authoring and live unit switching. Display weight and calculations in kg. Do not reinterpret legacy lb values as kg. Keep only necessary validated compatibility/conversion for existing history, backups and safe upgrade, or reject unsupported external input explicitly; never silently corrupt facts. Exact migration/compatibility boundary requires source and data verification. Keep legal fractional kg steps and equipment weight grids. Do not remove 1RM formula selection.
+New weight entry and storage must be in kg only across all normal workflows, including equipment and exercise configuration. Remove global and per-exercise lb selectors, lb authoring and live unit switching. Display weight and calculations in kg. Do not reinterpret legacy lb values as kg. The target has no historical lb workout-conversion requirement. Verify both profile states, equipment defaults and intended backup inputs before eliminating conversion paths. Reject unsupported external input explicitly rather than silently reinterpret it. Keep only compatibility demonstrated necessary by the accepted data contract; no general legacy conversion layer by default. Keep legal fractional kg steps and equipment weight grids. Do not remove 1RM formula selection.
 
-## Additional candidates — pending owner decision
+## Approved additional exclusions (51–60)
 
-These are separate from approved exclusions and must not be implemented automatically.
+The owner confirmed all ten as DROP on 2026-12-10. The rationales and retained boundaries below remain applicable.
 
 | ID | Candidate | Rationale |
 |---:|---|---|
@@ -79,6 +79,53 @@ These are separate from approved exclusions and must not be implemented automati
 | 58 | Manual workout start-hour editing in saved history | Reduces ambiguity in bodyweight-at-start and chronological rest evidence; keep date correction and legitimate duration correction. |
 | 59 | Manual Last set to failure flag outside progression policies that require it | No dedicated effort logging; preserve Greyskull's necessary last-set behavior and actual historic flags. |
 | 60 | Per-set rest-time overrides tied to special set prescriptions | Keep normal per-exercise rest, warmup/side/superset/transition rest and live timer adjustment; remove only unnecessary planned per-row overrides not used by retained modes. |
+
+## Additional feature candidates — pending owner decision
+
+| ID | Candidate | Source release / rationale |
+|---:|---|---|
+| 61 | Merge two exercise identities | v1.4.4 #656; rewrites history, routines, aliases and equipment references. Distinct from merging workouts. Keep existing aliases needed by actual records and simple display aliases. |
+| 62 | Automatic substitute suggestions | v1.4.4 #674; retain manual selection and compatible unstarted replacement. |
+| 63 | Custom warm-up prescriptions (My own row editor and Keep these warm-ups) | v1.4.4 #525; retain automatic ramps and ordinary warm-ups. |
+| 64 | Automatic chain of timed holds | v1.4.4 #490; keep manually started timed holds and rest timer. |
+| 65 | Embedded YouTube player | v1.4.4 #613; keep local demonstration media and ordinary notes/links. |
+| 66 | Cardio treadmill incline input | v1.4.0/1.4.3; keep ordinary cardio time/speed unless separately excluded. |
+| 67 | Cardio workout logging entirely | Only if neither profile records cardio; preserve timed strength holds and Health Connect vitals. Supersedes 66 if approved. |
+| 68 | Relative-to-bodyweight lift charts | v1.4.3 #729; distinct from Strength Levels, Structural Balance and Personal Strength trends. |
+| 69 | Total lifetime tonnage tile | v1.4.3; retain workout volume and muscle statistics. |
+| 70 | Set-level notes | v1.4.4; keep exercise/workout notes and historical text if present. |
+| 71 | Alternative app icon picker | v1.4.3/1.4.4; optional reconsideration of appearance KEEP, not removal of accessibility. |
+| 72 | Custom Android backup folder picker | v1.3.10 #161; retain reliable supported backup/export and restore. |
+| 73 | Imperial length units (inches) | v1.4.3/1.4.5; retain cm, kg, percentages and unitless measurements. |
+
+## Compatibility review — pending data contract
+
+Verify both profiles and intended backups using read-only schema/value inventory before removing legacy branches. User-facing feature absence does not prove old fields are absent. Separate old-client protocols, historical-record readers and current-version sync. Prefer a bounded one-time verified conversion if needed, rather than indefinite dual-format runtime logic.
+
+| ID | Legacy scenario | Evidence or source |
+|---|---|---|
+| C01 | lb profile/exercise pins, inventory defaults, measurement units and backup values | v1.4.4 mixed units; ex-unit.js, measurements.js; no lb workout conversion requirement. |
+| C02 | Unsynced local edits from v1.3.9 or older apps | sync-legacy.js, useStore.js gym_legacy_owed, v1.3.10. |
+| C03 | Older server without revision route; old writers without stamps/write IDs | useStore.js, api/sync-stamps.js; preserve current revision/conflict/deletion handling. |
+| C04 | Top-level active inventory plus per-gym copies | gym-inventory.js v1.4.4; one canonical inventory if supported data permits. |
+| C05 | Daily weigh-ins without ins/readings; old client modifying day-level mirror | weigh-ins.js v1.4.4; retain multiple readings and factual times. |
+| C06 | History without target/mode snapshots, including old min/speed cardio or timed holds | history.js. |
+| C07 | Historical topW-only records or workouts without entries | history.js; do not fabricate sets. |
+| C08 | Older warm-up boolean vs phase-tagged rows | v1.2.7 changelog; retain correct classification. |
+| C09 | Combined unilateral totals without explicit L/R rows; unequal or incomplete sides | v1.2.4 changelog, workout-model.js; never guess missing sides. |
+| C10 | Untagged dumbbell load meaning (As entered), Each/Total, historical equipment changes | Personal D01, history helpers; preserve actual per-hand meaning. |
+| C11 | History without explicit progression/routine/first-position metadata, reset or weight-origin evidence | history.js and Personal ADP/Forecast. |
+| C12 | Missing/date-only timestamps, old rest evidence and pauses | Personal historical audit and Rest Time Tracking; unknown remains unknown. |
+| C13 | Historical special sets, RIR/RPE, failure flags, circuits, bands, alternate starts, programmes and other retired features | Approved exclusions; inspect actual records, not merely default keys. |
+| C14 | Old exercise aliases, merged IDs and imported custom exercise flags | v1.4.4 merge, useStore.js healCustomEx. |
+| C15 | Custom body measurements without unit, cm/in and kg/lb variants | measurements.js, v1.4.3. |
+| C16 | Old routine emoji icons | v1.2.0 changelog. |
+| C17 | Pending native widget/watch/notification logs or retired device credentials | Earlier PoC/Personal migration constraints; verify no pending factual work; preserve auth. |
+| C18 | Accountless/demo adoption and mixed-version backup merges | Guest/standalone exclusions, old sync/import paths; preserve authenticated backup/restore and isolation. |
+
+## Historical change tracing
+
+Use upstream v1.4.5 CHANGELOG.md (v1.0.0–v1.4.5) as a feature index; resolve issue references to actual PRs/commits, inspect changed files and later fixes, then trace current callers, persisted fields, tests, build and locales. An issue number is not necessarily a PR number. Do not blindly revert historical patches.
 
 ## Boundaries and execution
 
