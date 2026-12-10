@@ -1,6 +1,6 @@
 # OpenGym Lite — removal backlog
 
-Status: Owner-approved feature exclusions, pending implementation and verification. All numbered decisions 1–104 approved; two additional mandatory pre-Personal-migration requirements 105–106 recorded (105 detailed scope pending review). Assisted-tonnage rule approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
+Status: Owner-approved feature exclusions, pending implementation and verification. All numbered decisions 1–104 approved; two additional mandatory pre-Personal-migration requirements 105–106 recorded (105 detailed scope pending review); additional candidates 107–114 pending. Assisted-tonnage rule approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
 
 ## Approved decisions (2026-12-10)
 
@@ -171,6 +171,23 @@ Before implementation, audit the exact accepted Lite tree and identify all brows
 **Approved requirement:** while a workout is active, the saved routine being performed cannot be manually edited or deleted. This covers exercise membership/order/replacement, set counts, rep ranges, progression and other routine parameters. Other routines remain editable subject to existing safeguards. The restriction ends on Finish or Discard; normal live logging, allowed in-session actions, automatic progression and required internal updates remain unaffected. No new settings switch, blanket routine lock or separate cross-device lock synchronization protocol; browser viewing-only removes the normal second editing surface. Preserve identity and existing data/sync protection.
 
 Reference: Personal 38's `routineInLiveSession` in `frontend/src/lib/routines.js` (current Personal main blob 0cedc32b51fc9695a6b5ae22e1340a5bfa26675a). Recheck all relevant implementation call sites and regression coverage against Lite's actual remaining flows before adopting; the helper alone is not evidence of full coverage. Verify active routine edits/deletion blocked, unrelated routine edits allowed, release after Finish/Discard, and valid logging/automatic progression unaffected. If Lite already satisfies the requirement, do not reimplement it during Personal migration.
+
+## Further simplification candidates (107–114) — pending owner decision
+
+These are proposals for Lite baseline simplification, not newly approved removals. Some consolidate already approved Personal usage restrictions; reconcile with earlier upgrade KEEP decisions and the exact accepted Lite tree. Do not implement or change Personal based on this list.
+
+| ID | Candidate | Proposed boundary |
+|---:|---|---|
+| 107 | Forgotten workouts: unattended auto-finish | Preserve idle/gym-exit reminder and Keep going; require explicit in-app Finish/Discard, never unattended save/discard. Align with current Personal contract; no new cross-device lock. Reconsider prior upgrade KEEP35 only for this subfeature. |
+| 108 | Reopen automatically finished workout (24-hour recovery) | Remove only the special automatic-finish recovery path if 107 approved. Preserve normal resume of an unfinished session, ordinary correction/Undo, factual history and current sync recovery. |
+| 109 | Manual history edits/deletion during a live workout | Block until Finish/Discard; retain viewing and ordinary factual correction outside the session. Already approved in Personal, proposed as Lite baseline to avoid concurrent history changes affecting ADP/Forecast/Finish. No restriction on legitimate inbound synchronization. |
+| 110 | Manual whole-profile import/restore/merge/reset during a live workout | Require Finish/Discard before these operations, recheck at confirmation and mutation. Preserve export, automatic backups, ordinary sync and valid restore outside live session. Personal D03 already approves this; implement once in Lite if accepted. |
+| 111 | Weight step: Apply to all exercises | Remove destructive-to-configuration bulk clearing of per-slot increments, including active targets. Preserve global default for new slots, individual step and legal weight inventory/stack controls. Assess whether remaining dynamic default should be frozen at slot creation/session start, without altering approved legal load semantics. |
+| 112 | Live conversion between warm-up and working rows | Remove manual phase switching in a live workout; freeze row phase when created, preserve normal warm-up authoring, automatic ramps, lawful native/ADP changes and actual corrections/Undo. Avoid changing first ADP anchor, Forecast ordinal and rest classification mid-session. Historical factual correction remains subject to agreed safeguards. |
+| 113 | Live per-row Rest after this set override | Remove this distinct live row-level prescription override (60 concerns special planned set overrides); retain existing normal per-exercise, warm-up, side, superset and transition rest settings and timer +/-/skip. Preserve original planned rest provenance and actual Rest Time Tracking. |
+| 114 | Live Keep these warm-ups write into saved routine | Reconcile earlier KEEP63 with mandatory active-routine protection 106. Propose remove live write-back only, keep custom warm-up prescription editor and automatic ramps. No new deferred-write queue. Owner decision required because previous KEEP was explicit. |
+
+Evidence: PoC forgotten-workout.js 4367b040 and ForgottenRows.jsx 6e344b78 (auto-finish/24h reopen), weight-step.js 847ac57d (applyStepToAll clears routine/subCfg and active target inc), Workout.jsx 63f72760 (set phase conversion, per-set rest and keepWarmupsFor), supersetFlow.js b8498c0c (rest hierarchy), Personal contract febb96fb (reminder-only, live history lock and D03). These are actual source paths and plausible complexity reductions, not demonstrated current defects. Existing Personal ADP/Forecast/Rest Time Tracking requirements, F01/F02, actual data and native sync safety remain authoritative.
 
 ## Compatibility review — decisions and migration boundary
 
