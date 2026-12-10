@@ -71,7 +71,7 @@ describe('the Modules page', () => {
     mount()
     expect(sw('Seasonal themes').getAttribute('aria-checked')).toBe('false')
     expect(row('Start from').querySelector('.lrow-v').textContent).toBe('Custom')
-    expect(host.textContent).toContain('8 of 9 modules on.')
+    expect(host.textContent).toContain('7 of 8 modules on.')
     act(() => sw('Seasonal themes').click())
     expect(isOn(mocks.S, 'seasonal')).toBe(true)
   })
@@ -88,7 +88,7 @@ describe('the Modules page', () => {
     act(() => r2.unmount()); box.remove()
     expect(presetOf(mocks.S)).toBe('training')
     expect(isOn(mocks.S, 'body')).toBe(false)
-    expect(isOn(mocks.S, 'effort')).toBe(true)
+    expect(row('Effort')).toBeUndefined()
   })
 
   it('asks once before switching off connected Health, and pauses on yes', async () => {
@@ -135,7 +135,7 @@ describe('Settings follows the modules', () => {
   it('the search drops the rows and pages of a module that is off, and finds them when on', () => {
     const has = (q, ctx, title) => searchSettings(q, ctx).some(h => h.title === title && h.page !== 'modules')
     for (const [q, title, mod] of [
-      ['rir', 'Effort per set', 'effort'], ['weigh', 'Weigh in before workouts', 'body'], ['recap', 'Week and month recap', 'motivation'],
+      ['weigh', 'Weigh in before workouts', 'body'], ['recap', 'Week and month recap', 'motivation'],
       ['challenges', 'Monthly challenges', 'motivation'], ['halloween', 'Halloween', 'seasonal'], ['recovery', 'Recovery tips', 'health'],
       ['nfc', 'Set up an NFC sticker', 'checkin'], ['about you', 'About you', 'strength'],
       ['warm-up', 'Automatic warm-ups', 'plates'],
@@ -143,6 +143,10 @@ describe('Settings follows the modules', () => {
       expect(has(q, web, title), title).toBe(true)
       expect(has(q, off(mod), title), title).toBe(false)
     }
+  })
+
+  it('does not offer the retired effort logging row', () => {
+    expect(searchSettings('rir', web).some(h => h.title === 'Effort per set')).toBe(false)
   })
 
   it('every module is a hit of its own, on the Modules page', () => {

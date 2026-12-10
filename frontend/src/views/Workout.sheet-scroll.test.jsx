@@ -1,9 +1,6 @@
 // @vitest-environment happy-dom
-// The real pieces together: the real Workout view, the real Modals with its scroll restore, the
-// real useUI and the real effort picker. Rating a set in a superset closes the picker AND ticks
-// the set in one tap, so the sheet's restore and the card's "bring the partner's row into view"
-// are asked for in the same commit. Each half is tested alone elsewhere with the other mocked;
-// only both together show the order they land in, and the order is the bug.
+// Real Workout, Modals and useUI: a tick during a sheet's restore must scroll
+// to the partner row only after the modal has restored the page.
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -45,7 +42,6 @@ beforeEach(() => {
 
   const S = JSON.parse(JSON.stringify(DEF))
   S.workoutView = 'cards'
-  S.effort = 'rir'
   S.restSec = 90
   S.sound = false
   // Bench and squat as one superset card, then a row press on its own.
@@ -85,20 +81,20 @@ const runFrames = async () => {
   await act(async () => { queued.forEach(fn => fn()) })
 }
 
-describe('rating a superset set closes a sheet and moves the marker in one tap', () => {
+describe('superset scroll while a sheet restores the page', () => {
   it('scrolls to the partner row after the sheet has finished putting the page back', async () => {
     await mount()
     const partnerRow = () => host.querySelectorAll('.setrow')[2]
 
-    // The RIR cell of the first set of the first exercise.
-    await click(host.querySelector('.setrow .effcell.is-empty'))
+    // Open a real sheet, then close it and tick before the restore window ends.
+    await act(async () => { useUI.getState().openSheet(close => <button onClick={close}>Close test sheet</button>) })
     expect(useUI.getState().sheets.length).toBe(1)
     expect(document.body.style.position).toBe('fixed')       // the page is pinned behind the sheet
     await runFrames()
     scrolls.length = 0
 
-    // Pick a level: the sheet closes, the set is ticked and the marker moves to the partner.
-    await click(document.querySelector('.effpick .item.menu-item'))
+    await click([...document.querySelectorAll('button')].find(b => b.textContent === 'Close test sheet'))
+    await click(host.querySelector('[role="checkbox"]'))
     expect(useUI.getState().sheets.length).toBe(0)
     expect(useStore.getState().S.active.entries[0].sets[0].done).toBe(true)
     expect(useStore.getState().S.active.cur).toBe(1)

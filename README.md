@@ -67,7 +67,6 @@ if you want to try it before installing anything.
   session is.
 - A quiet workout screen: one menu per exercise, the set number as the set's own menu, card or
   list view. Switches in Settings bring the old button rows back if you liked them.
-- Optional effort column as RIR or RPE, colour-coded, with a plain-language line per level.
 - Plate math for barbell, EZ bar, trap bar and Smith machine, worked out from the plates you own.
   Train in more than one place? Each gym keeps its own plates, dumbbells, bars and machine stacks,
   and the phone can switch to the gym you just walked into.

@@ -3,18 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { parseHTML } from 'linkedom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Workout from './Workout.jsx'
-import { effortPickerSheet } from '../sheets.jsx'
 import { menuItemsOf } from '../lib/menu-items.js'
 
 // A menu's actions in order, whether it came as one list or in groups (menuSheet `sections`).
 
-// In the Cards layout a superset is one card, and a tick that moves the marker to the partner
-// centres the partner's next set row. Rating the set instead (RIR or RPE, one picker) closes the
-// picker and ticks the set in the same tap, and the sheet's un-pin puts the page back where it
-// stood, now and a frame later (components/Modals.jsx): a scroll asked for in that same commit
-// was undone a few ms later, every time, and the partner's row stayed below the fold. So the
-// card's scroll waits for the restore (afterScrollRestore), and reads the row when the wait is
-// over: the store clones the whole state on every write and the row refs are keyed by entry.
+// The card centres the partner's next set row after a tick, waiting for a pending
+// sheet restore and reading the live row when that wait ends.
 const mocks = vi.hoisted(() => {
   const state = {
     S: null, timer: null, work: null,
@@ -54,7 +48,7 @@ vi.mock('../sheets.jsx', () => ({
   finishWorkout: vi.fn(), finishWorkoutSheet: vi.fn(), exitWorkoutEdit: vi.fn(), workoutCompleteSheet: vi.fn(), confirmSheet: vi.fn(),
   swapActiveWorkoutExercise: vi.fn(), menuSheet: mocks.menuSheet, barWeightSheet: vi.fn(),
   exerciseNoteSheet: vi.fn(), sessionNoteSheet: vi.fn(), renameWorkoutSheet: vi.fn(),
-  effortPickerSheet: vi.fn(), exerciseHistorySheet: vi.fn(), addRoutineToSessionSheet: vi.fn(),
+  exerciseHistorySheet: vi.fn(), addRoutineToSessionSheet: vi.fn(),
 }))
 vi.mock('../components/Media.jsx', () => ({ default: () => null }))
 vi.mock('../components/Modals.jsx', () => ({ afterScrollRestore: mocks.afterScrollRestore, scrollRestorePending: mocks.scrollRestorePending }))
@@ -113,7 +107,6 @@ beforeEach(() => {
   mocks.scrollRestorePending.mockReset(); mocks.scrollRestorePending.mockImplementation(() => false)
   mocks.startRest.mockClear(); mocks.startWork.mockClear()
   mocks.stopRest.mockClear(); mocks.stopWork.mockClear(); mocks.menuSheet.mockClear()
-  effortPickerSheet.mockClear()
 })
 afterEach(async () => {
   if (root) await act(async () => { root.unmount() })
@@ -136,21 +129,15 @@ describe('the superset card after a rating', () => {
     })
   }
 
-  it.each(['rir', 'rpe'])('%s: the scroll waits for the sheet to hand the page back, then lands on the partner row', async kind => {
+  it('the scroll waits for the sheet to hand the page back, then lands on the partner row', async () => {
     await mount(superset(), 0)
-    mocks.S = { ...mocks.S, effort: kind }; await rerender()
     const seen = watchScrolls()
-    await press(container.querySelector('.setrow:not(.done) .effcell.is-empty'))
-    const [pickedKind, , pick] = effortPickerSheet.mock.calls.at(-1)
-    expect(pickedKind).toBe(kind)
-    // The picker closes in this same commit: Modals.jsx hands the page back later.
+    mocks.scrollRestorePending.mockImplementation(() => true)
     const queued = []
     mocks.afterScrollRestore.mockImplementationOnce(fn => { queued.push(fn); return () => {} })
-    const rating = kind === 'rpe' ? 8 : 2
-    await act(async () => { pick(rating) })
+    await press(container.querySelector('[role="checkbox"]'))
     await rerender()
     expect(mocks.S.active.entries[0].sets[0].done).toBe(true)
-    expect(mocks.S.active.entries[0].sets[0][kind]).toBe(rating)
     expect(mocks.S.active.cur).toBe(1)
     expect(queued).toHaveLength(1)
     expect(seen).toHaveLength(0)
@@ -172,13 +159,11 @@ describe('the superset card after a rating', () => {
 
   it('unpairing during the wait cancels the queued scroll', async () => {
     await mount(superset(), 0)
-    mocks.S = { ...mocks.S, effort: 'rir' }; await rerender()
     const seen = watchScrolls()
-    await press(container.querySelector('.setrow:not(.done) .effcell.is-empty'))
-    const [, , pick] = effortPickerSheet.mock.calls.at(-1)
+    mocks.scrollRestorePending.mockImplementation(() => true)
     const cancel = vi.fn(); const queued = []
     mocks.afterScrollRestore.mockImplementationOnce(fn => { queued.push(fn); return cancel })
-    await act(async () => { pick(2) })
+    await press(container.querySelector('[role="checkbox"]'))
     await rerender()
     expect(queued).toHaveLength(1)
     // The queued callback never re-checks the pairing: the effect's cleanup is what stops it.
@@ -274,18 +259,14 @@ describe('the superset card after a rating', () => {
     expect(seen).toEqual([container.querySelectorAll('.setrow')[3]])
   })
   // Two rows of the same exercise in one superset: the tick from one to the other is a move all
-  // the same (judged by index), so rating the first still centres the second, through the wait,
-  // with the picker's restore pending.
-  it('rating a set in a same-exercise superset still centres the partner row', async () => {
+  // the same (judged by index), even while a sheet's restore is pending.
+  it('ticking a set in a same-exercise superset still centres the partner row', async () => {
     await mount([lifted('0025', 'g'), lifted('0025', 'g'), lifted('0001')], 0, {}, () => rowsAt(400))
-    mocks.S = { ...mocks.S, effort: 'rir' }; await rerender()
     const seen = watchScrolls()
-    await press(container.querySelector('.setrow:not(.done) .effcell.is-empty'))
-    const [, , pick] = effortPickerSheet.mock.calls.at(-1)
     mocks.scrollRestorePending.mockImplementation(() => true)
     const queued = []
     mocks.afterScrollRestore.mockImplementationOnce(fn => { queued.push(fn); return () => {} })
-    await act(async () => { pick(2) })
+    await press(container.querySelector('[role="checkbox"]'))
     await rerender()
     expect(mocks.S.active.cur).toBe(1)
     expect(queued).toHaveLength(1)

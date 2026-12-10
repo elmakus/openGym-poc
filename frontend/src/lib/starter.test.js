@@ -192,7 +192,7 @@ describe('fitting a starter plan to equipment', () => {
 describe('starter programmes (#159)', () => {
   it('each builds routines and a programme over every one of them', () => {
     const opts = starterProgrammeOptions()
-    expect(opts.map(o => o.id)).toEqual(['strength-4', 'hypertrophy-6', 'linear-12'])
+    expect(opts.map(o => o.id)).toEqual(['strength-4', 'linear-12'])
     for (const { id, weeks } of opts) {
       const { routines, programme } = buildStarterProgramme(id, 'X', 5)
       const p = normalizeProgramme(programme)
@@ -201,6 +201,7 @@ describe('starter programmes (#159)', () => {
       expect(programmeRoutineIds({ routines }, p).sort()).toEqual(routines.map(r => r.id).sort())
       // Every week as written is a week the model keeps unchanged.
       expect(p.weeks).toEqual(programme.weeks)
+      expect(p.weeks.every(w => w.rpe == null)).toBe(true)
     }
     expect(buildStarterProgramme('nope', 'X')).toBeNull()
   })

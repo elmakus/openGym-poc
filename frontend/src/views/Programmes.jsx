@@ -25,11 +25,9 @@ import {
 // Names and blurbs as t() literals, for check-source-strings.mjs (see lib/starter.js).
 const STARTER_COPY = {
   'strength-4': () => ({ name: t('Strength block, 4 weeks'), about: t('Three days on the 5×5 routines, a little heavier every week, then a light week to bounce back.') }),
-  'hypertrophy-6': () => ({ name: t('Upper / lower by effort, 6 weeks'), about: t('Four days. Your progression picks the weights, the effort climbs to RPE 9, then a deload.') }),
   'linear-12': () => ({ name: t('Linear 5×5 style, 12 weeks'), about: t('Three days of plain linear progression, with a deload every fourth week.') }),
 }
 
-const RPES = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10]
 const rpeText = (rpe, S) => { const r = rpeAs(rpe, effortOf(S)); return `${r.k} ${fmtNum(r.v)}` }
 
 export function weekSummary(w, S) {
@@ -129,8 +127,7 @@ export default function Programmes() {
   return <div className="narrow">
     <div className="hdr">
       <button className="iconbtn" data-back="/plan" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, margin: '0 12px', minWidth: 0 }}><h1>{t('Programmes')}</h1>
-        <div className="sub">{t('Your routines as a block of weeks, each week with its own %1RM or RPE.')}</div></div>
+      <div style={{ flex: 1, margin: '0 12px', minWidth: 0 }}><h1>{t('Programmes')}</h1></div>
     </div>
     <RunningCard S={S} nav={nav} />
     <Section title={t('Your programmes')}>
@@ -188,11 +185,6 @@ function WeekSheet({ id, index, close }) {
       <Row icon="chartLineSlash" iconTint="var(--orange)" title={t('Deload week')} subtitle={t('Lighter weights, and its sessions do not count toward progression.')}>
         <Switch checked={w.deload === true} onChange={v => setWeek(x => ({ ...x, deload: v }))} />
       </Row>
-    </div>
-    <div className="small muted" style={{ margin: '0 2px 6px' }}>{t('Effort for the week')}</div>
-    <div className="chips" style={{ marginBottom: 14 }}>
-      <button className={'chip' + (w.rpe == null ? ' on' : '')} onClick={() => setWeek(x => ({ ...x, rpe: null }))}>{t('None')}</button>
-      {RPES.map(v => <button key={v} className={'chip' + (w.rpe === v ? ' on' : '')} onClick={() => setWeek(x => ({ ...x, rpe: v }))}>{rpeText(v, S)}</button>)}
     </div>
     <div className="small muted" style={{ margin: '0 2px 6px' }}>{t('%1RM per lift')}</div>
     <div className="sect-b prog-lifts" style={{ marginBottom: 6 }}>

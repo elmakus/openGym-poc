@@ -227,10 +227,10 @@ describe('Stats redesign: Muscles', () => {
   })
 })
 
-describe('Stats redesign: Lifts and Effort on the example profile', () => {
+describe('Stats redesign: Lifts on the example profile', () => {
   const demo = () => Object.assign(clone(DEF), buildDemoState())
 
-  it('picks the chart from a menu and lists one row a day: the top set, effort as a tag', () => {
+  it('picks the chart from a menu and lists one row a day: the top set, without effort tags', () => {
     mount(demo())
     const ex = [...host.querySelectorAll('.card')].find(c => c.querySelector('h2')?.textContent === 'Exercise progress')
     // one range control, no segmented control of metrics
@@ -243,7 +243,8 @@ describe('Stats redesign: Lifts and Effort on the example profile', () => {
       expect(d.querySelector('.ex-day-s').textContent).not.toMatch(/RIR|RPE/)
       expect(d.querySelector('.ex-day-s').textContent).not.toMatch(/ {2}/)   // one set, not the session
     }
-    expect(days.some(d => d.querySelector('.ex-eff'))).toBe(true)
+    expect(days.some(d => d.querySelector('.ex-eff'))).toBe(false)
+    expect(pickerOptions(ex, 'Chart')).not.toContain('Effort')
     click(days[0])
     expect(mocks.history).toHaveBeenCalledTimes(1)
   })
@@ -259,20 +260,7 @@ describe('Stats redesign: Lifts and Effort on the example profile', () => {
     expect(lv.querySelector('.slevel-bar')).toBeNull()
   })
 
-  it('effort: the average leads in ink, harder is up in words, the spread is one stacked bar', () => {
-    mount(demo())
-    const eff = card('.effort-card')
-    expect(eff).toBeTruthy()
-    expect(eff.querySelectorAll('.stat-v')).toHaveLength(1)
-    for (const el of eff.querySelectorAll('[style]')) expect(el.getAttribute('style')).not.toMatch(/gold-ink\)?;?\s*$/)
-    const chart = mocks.charts.find(c => c.h === 140)
-    expect(chart.yHint).toEqual({ hi: 'Harder' })
-    expect(chart.tickPrefix).toMatch(/^(RIR|RPE) $/)
-    const bar = eff.querySelector('.sstack-bar')
-    expect(bar.getAttribute('role')).toBe('img')
-    expect(eff.querySelectorAll('.sstack-legend li')).toHaveLength(5)
-    expect(eff.querySelector('.mrow')).toBeNull()
-  })
+
 })
 
 // Card dismiss pass (1.4.4): the redesigned Stats keeps every control a sibling, never inside

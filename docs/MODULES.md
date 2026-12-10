@@ -17,7 +17,6 @@ cannot be switched off.
 
 | Module | What it adds, and what disappears while it's off |
 |---|---|
-| **Effort** | The RIR or RPE column in a workout, the Effort part of Stats, effort on the exercise chart and in its day list, the Effort per set setting. Ratings you already logged stay in your history. |
 | **Plates and warm-ups** | The plate line under each set, and automatic warm-ups. Warm-ups you planned yourself stay. Your plates, bars and dumbbells in Equipment stay, as they also round weights. |
 | **Strength levels** | The Strength levels card in Stats, the level in an exercise's detail, the About you row. |
 | **Form videos** | Filming a set, the video badge on a set row, the form videos in an exercise's detail. Videos you filmed stay. |
@@ -35,7 +34,7 @@ would send.
 
 The row at the top picks a preset for every module at once:
 
-- **Just training**: Effort, Plates and warm-ups. Everything else off.
+- **Just training**: Plates and warm-ups. Everything else off.
 - **Training and body**: Just training plus Strength levels, Body and Health.
 - **Everything**: every module on.
 - **Custom** is what the row says once you flip a switch away from a preset.
@@ -66,8 +65,7 @@ module at a time: Body off on the phone and Seasonal themes off on the laptop bo
   are in `lib/modules-copy.js`, inside `t()` so the string checks see them.
 - `S.modules` is `{ [id]: boolean }` with only the choices made; a missing key is on. It is a
   per-key field in `lib/sync-merge.js` and `api/sync-stamps.js` (`PER_KEY`).
-- Central gates rather than checks in every view where a helper already decides: `effortOf`
-  (history.js), `warmupAutoOf` (warmup-ramp.js), `activeSeason` (seasonal.js), `challengesOn`,
+- Central gates rather than checks in every view where a helper already decides: `warmupAutoOf` (warmup-ramp.js), `activeSeason` (seasonal.js), `challengesOn`,
   `recapOn`, Wrapped `notifyOn`, `syncHealth` / `readHealth`, `directory()` in lib/integrations.js, and the settings index (`mod` on `PAGES` and
   `SEARCH` entries in views/settings-pages.js).
 - The server reads `S.modules` in the Wrapped push (`api/wrapped.js`).

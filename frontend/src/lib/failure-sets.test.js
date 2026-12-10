@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { isFailureSet, toggleFailure, makeSideSet } from './workout-model.js'
-import { rirOf, effortSummary, effortHistogram, isHardSet, hasEffort } from './effort.js'
+import { rirOf } from './effort.js'
 import { resolveSetRir, anchorsByWorkout } from './recovery.js'
 import { setLabel, workoutVolume, applyFailurePlan, applyIntensifierPlan, copyRowAt, makeWarmupAt } from './history.js'
 import { buildSessionEntries } from './session-start.js'
@@ -44,16 +44,6 @@ describe('effort reads a failure set as RIR 0', () => {
     expect(rirOf({ w: 60, r: 8 })).toBeNull()
     // A warm-up carrying the key is still not a failure set.
     expect(rirOf({ w: 40, r: 8, failure: true, phase: 'warmup' })).toBeNull()
-    expect(isHardSet({ w: 60, r: 8, failure: true })).toBe(true)
-  })
-
-  it('counts in the effort summary and histogram as rated sets at 0', () => {
-    const sets = [1, 2, 3, 4, 5].map(() => ({ w: 60, r: 8, done: true, failure: true }))
-    const S = { workouts: [{ d: '2026-10-01', start: Date.now(), entries: [{ id: '0025', sets: [{ w: 60, r: 8, done: true }, ...sets] }] }] }
-    expect(hasEffort(S)).toBe(true)
-    const sum = effortSummary(S, 0)
-    expect(sum).toMatchObject({ done: 6, rated: 5, est: 0, hard: 5, avg: 0 })
-    expect(effortHistogram(S, 0)[0].n).toBe(5)
   })
 
   it('feeds the fatigue model as a logged RIR 0, ahead of the load estimate', () => {
