@@ -1,10 +1,10 @@
 # OpenGym Lite — removal backlog
 
-Status: Owner-approved feature exclusions, pending implementation and verification. Numbered decisions 1–91 and assisted-tonnage rule approved; 92–101 pending. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
+Status: Owner-approved feature exclusions, pending implementation and verification. Numbered decisions 1–104 recorded; only 97–99 pending. Assisted-tonnage rule approved. Apply after the current v1.4.5 upgrade is accepted; do not disrupt the ongoing merge.
 
 ## Approved decisions (2026-12-10)
 
-IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88. Count: 73 DROP selections, 18 KEEP. Assisted tonnage rules under 81 fully approved. Overlapping or already removed functions are not separate implementation tasks.
+IDs are stable and independent of the earlier v1.4.5 upgrade register. The owner selected DROP 1–20, 23–25, 27–46, 51–61, 65–67, 70, 72–77, 79–82, 85–86, 89–91, 93–94, 96, 101–104; KEEP 21–22, 26, 47–50, 62–64, 68–69, 71, 78, 83–84, 87–88, 92, 95, 100. Count: 80 DROP selections, 21 KEEP, 3 pending (97–99). Assisted tonnage rules under 81 fully approved. Overlapping or already removed functions are not separate implementation tasks.
 
 | ID | Feature / scope | Decision |
 |---:|---|---|
@@ -102,7 +102,7 @@ DROP 61, 65–67, 70, 72–73; KEEP 62–64, 68–69, 71. Latest owner decision 
 
 ## Decisions (74–91)
 
-DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered feature decisions resolved; all assisted-tonnage rules under 81 approved. Preserve the Modules presets and toggles for future upstream additions. Fixed daily trend aggregation uses the first actual reading of the calendar day; preserve all measurements and independent workout-specific bodyweight. Ordinary bodyweight addition to tonnage always OFF. Approved fixed rules: kg display with up to two decimal places (e.g. 1.25 kg plates), no warm-ups in volume, Android portrait only, Cards as the only workout layout, always visible weight/reps steppers with direct numeric entry retained. Remove Triple and Greyskull progression but retain ordinary linear/double/time progression, Skill Ladders and automatic deload. One equipment inventory per profile. Preserve native Rotation and Fixed Week, not external planner queues. KEEP Best set/Last time choice and near-record hints. Remove custom recorded cue lines and audio-file import, keep built-in spoken cues and tones.
+DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered feature decisions resolved; all assisted-tonnage rules under 81 approved. Preserve the Modules presets and toggles for future upstream additions. Fixed daily trend aggregation uses the first actual reading of the calendar day; preserve all measurements and independent workout-specific bodyweight. Ordinary bodyweight addition to tonnage always OFF. Approved fixed rules: kg display with up to two decimal places (e.g. 1.25 kg plates), no warm-ups in volume, Android portrait only, Cards as the only workout layout, always visible weight/reps steppers with direct numeric entry retained. Remove Triple and Greyskull progression; later decisions 102–104 also remove Linear, Double and user-selectable Off. Retain Personal ADP, Add Time, Skill Ladder and performance-based deload. One equipment inventory per profile. Preserve native Rotation and Fixed Week, not external planner queues. KEEP Best set/Last time choice and near-record hints. Remove custom recorded cue lines and audio-file import, keep built-in spoken cues and tones.
 
 | ID | Candidate | Scope / reason |
 |---:|---|---|
@@ -125,22 +125,32 @@ DROP 74–77, 79–82, 85–86, 89–91; KEEP 78, 83–84, 87–88. All numbered
 | 90 | Import custom alarm audio files | Keep built-in tones, per-rest/reminder settings and vibration/flash. |
 | 91 | Weight/reps +/- visibility switch | Always show steppers (required for Personal Forecast reveal); retain direct numeric input and normal actual logging. |
 
-## Additional candidates (92–101) — pending owner decision
+## Decisions (92–104)
+
+DROP 93–94, 96, 101–104; KEEP 92, 95, 100. Pending 97–99. Retain native Skill Ladder for now. Do not change ADP or Skill Ladder to implement the future idea below in this phase.
 
 | ID | Candidate | Proposed boundary |
 |---:|---|---|
-| 92 | Skill ladder | Reconsider earlier KEEP from upgrade register. Remove the progression policy, built-in/custom exercise chains and suggested rung replacement if unused; preserve ordinary exercise choice, manual replacement and bodyweight training. Retain Off, Linear, Double, Add time and Personal ADP. |
-| 93 | Automatically add sets to unweighted bodyweight exercises when reaching rep ceiling | Keep fixed planned working-set count for ordinary unweighted bodyweight work; at ceiling hold or manual plan change. Distinct from Triple. Do not change approved Personal ADP minimum-assistance climb, timed holds or ordinary manual plan edits. |
-| 94 | Dynamic progression inheritance (profile → routine → exercise) | Consider explicit persisted policy for each exercise slot, with global default for new slots; routine-wide assignment remains possible as explicit bulk editing rather than live fallback. Independent days and slot overrides remain. Historical audit P27-13 is evidence of inheritance/context complexity. |
-| 95 | Per-slot Deload 1RM percentage selector (50–95%) | Consider fixed native 90% target for Linear/Double automatic stall deload. Preserve automatic deload, real legal weight grid, ADP behavior and whole-week deload independently. |
-| 96 | Scheduled deload weeks every N weeks | Optional reconsideration of previous KEEP; retain suggested deload based on performance, explicit accept/dismiss and exercise-level deload. Preserve current scheduled deload until approved; never discard active deload state silently. |
+| 92 | Skill ladder | KEEP native policy, built-in/custom chains and suggested rung replacement. |
+| 93 | Automatically add sets to unweighted bodyweight exercises when reaching rep ceiling | DROP automatic growth; fixed planned work-set count, hold at ceiling or manually edit plan. Keep approved ADP minimum-assistance climb (F01/F02). |
+| 94 | Dynamic progression inheritance (profile → routine → exercise) | DROP live inheritance; persist explicit policy per slot, default for new slots, routine-wide assignment as explicit bulk edit. Preserve per-slot independence and migration of current effective policies. |
+| 95 | Per-slot Deload 1RM percentage selector (50–95%) | KEEP per owner; dependency check required because original selector belongs to Linear/Double, now DROP 102–103. Do not introduce it into ADP or retain removed engines merely for this setting. Confirm meaningful supported use before implementation. |
+| 96 | Scheduled deload weeks every N weeks | DROP periodic schedule; KEEP performance-based suggestions, acceptance/dismissal, necessary exclusion state and manual deload behavior where retained. Reconcile existing active deload safely. |
 | 97 | Keep timing after target toggle | Fix one behavior for manual timed holds, retain automatic timed-hold chains and Add time. Recommend actual-duration logging for manual holds; distinguish automatic hold timer transitions. |
 | 98 | Start button mode selector (Today's plan / Let me pick) | Fix default tap to today's plan, retain long-press chooser, preview and routine selection. |
 | 99 | Skip completed exercises toggle in Cards | Fix navigation to include completed exercises, retain exercise chips, review, correction/Undo and automatic advance on rest expiry. |
-| 100 | Compare sets with last time toggle | Consider always-on set trend arrows; preserve compatible history and PR indicators. No deletion of comparison itself. |
-| 101 | Week starts on selector | Consider fixed Monday for both profiles, retain Fixed Week, Rotation, calendar, streaks and reminders. Verify day indexing and all current weekly calculations. |
+| 100 | Compare sets with last time toggle | KEEP the toggle and existing comparisons. |
+| 101 | Week starts on selector | DROP selector; fixed Monday, preserve Fixed Week, Rotation, weekly stats, streaks and reminders. |
 
-All candidates require owner confirmation. Do not reopen retained functionality silently. Current policy inventory: PoC off/linear/greyskull/double/triple/ladder/time; Personal also adp/steady/undulating/density. Already approved removal of greyskull/triple, previous upgrade removes steady/undulating/density. Proposed final five policies off/linear/double/adp/time if 92 approved. Off is manual progression choice, not manual noProg exclusion. Preserve approved F01/F02 assisted minimum progression and current known/unknown resistance rules.
+| 102 | Linear progression | DROP native selectable engine. |
+| 103 | Double progression | DROP native selectable engine. |
+| 104 | No automatic progression (Off) | DROP user-selectable policy; retain necessary internal safe no-op/unsupported-context behavior, actual manual load/reps logging, deload exclusions and validation. |
+
+Final selectable policies after Personal feature migration: ADP, Skill Ladder, Add Time. No additional slow-progression engine requested. Owner controls actual rep count to regulate progression speed. Before removing the legacy policies, reconcile current effective slot policies and migration/defaults, especially the interval before ADP is available in Lite; never silently apply a different progression to existing plans. The user explicitly wants 95 KEEP; resolve the dependency on removed engines without inventing new ADP behavior.
+
+### Future idea — ADP and Skill Ladder integration (not approved for implementation)
+
+After Lite reaches 1.4.6 and Personal features are migrated, investigate an optional exercise-transition mechanism working alongside ADP rather than competing for the same policy slot. Owner's example: Assisted Pullups at minimum available assistance and fulfilled progression requirements → Pullups; after required reps/sets → Lat Pulldown. The sequence is a user-chosen progression path, not necessarily ascending biomechanical difficulty. Reuse native Skill Ladder and approved F01/F02 assistance behavior where possible; keep exercise identities and separate actual histories, do not transfer incompatible load values, agree transition criteria, user confirmation and initialization during future requirements discovery. Preserve current native Skill Ladder unchanged for now. This is a deferred idea only, not part of the removal/migration implementation.
 
 ## Compatibility review — decisions and migration boundary
 
@@ -184,7 +194,7 @@ Use upstream v1.4.5 CHANGELOG.md (v1.0.0–v1.4.5) as a feature index; resolve i
 ## Boundaries and execution
 
 - Do not repeat earlier approved v1.4.5 DROP entries. Check each item against the final accepted exact tree; mark already absent, pending or retained shared compatibility explicitly.
-- Preserve normal Android training, valid actual records, kg meaning, both profile isolation and authorized access, ordinary warmups/supersets, timed exercises, normal rest timers, equipment inventory, manual actual weight/reps, Undo and supported factual corrections. Keep ordinary progression engines, automatic deload and its necessary exclusion state, and previously approved retained modules.
+- Preserve normal Android training, valid actual records, kg meaning, both profile isolation and authorized access, ordinary warmups/supersets, timed exercises, normal rest timers, equipment inventory, manual actual weight/reps, Undo and supported factual corrections. Keep approved remaining progression engines (ADP, Skill Ladder, Add Time after feature migration), necessary safe no-op/validation behavior, performance-based deload and its exclusion state, and previously approved retained modules.
 - Form videos are distinct from private exercise demonstration media. Removing plan-file sharing or external imports does not remove normal full backup/restore. Removing standalone/guest mode does not remove temporary offline recovery of connected sessions.
 - Preserve genuine new-workout defaults and core security/sync. Retire legacy readers after verified one-time migration or explicit unsupported-input rejection; preserve factual records and generic helpers required by retained features.
 - This is a decision backlog, not an implemented feature list. Resolve exact overlaps, dependencies, safe forward upgrade and regression criteria before changes. No production release or deployment authorized here.
