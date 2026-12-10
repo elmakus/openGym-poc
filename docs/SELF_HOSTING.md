@@ -868,7 +868,7 @@ Each signed-in profile may create scoped tokens for a program or script. Set `AP
 
 ### Admin data access
 
-By default, the admin dashboard reports operational summaries, not workout history or weigh-ins. `ADMIN_DATA_VIEW=on` opts in to audited training-data access for authorized administrators. Private details are available only when the required audit logs can be written.
+By default, the admin dashboard reports operational summaries, not workout history or weigh-ins. `ADMIN_DATA_VIEW=on` opts in to audited training-data access for authorized administrators. The polling list stays operational; explicit profile drill-down returns private details only when the required audit logs can be written.
 
 ## 8. Updating
 

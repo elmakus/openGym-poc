@@ -43,7 +43,7 @@ async function startServer(t) {
   }));
   const child = spawn(process.execPath, ['--import', './test/fake-clock.mjs', 'server.js'], {
     cwd: API, stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-    // The drill-down and the live row with their contents: ADMIN_DATA_VIEW on (off is server-trainers.test.js).
+    // Only the explicit drill-down can read private live-workout details.
     env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', ADMIN_DATA_VIEW: 'on' }
   });
   let log = '';
@@ -65,11 +65,16 @@ async function startServer(t) {
     }),
     beat: () => post({ active: true, name: 'Push Day', exIdx: 2, exTotal: 5, setsDone: 7, setsTotal: 16, startedAt: T0 - 600000 }),
     left: reason => post(reason === undefined ? { active: false } : { active: false, reason }),
-    // The athlete's row as the dashboard gets it: the presence object, or null.
+    // The athlete's row as the dashboard gets it: timing only, or null.
     live: async () => {
       const r = await fetch(`${api}/api/admin/users`, { headers: as(ADMIN) });
       assert.equal(r.status, 200, log);
       return (await r.json()).users.find(u => u.id === ATHLETE).live;
+    },
+    detail: async () => {
+      const r = await fetch(api + '/api/admin/user?id=' + ATHLETE, { headers: as(ADMIN) });
+      assert.equal(r.status, 200, log);
+      return await r.json();
     }
   };
 }
@@ -92,9 +97,11 @@ test('hidden keeps the athlete listed for 45 s after the mark, then drops them',
   await h.at(T0 + 5000);
   await h.left('hidden');
   const live = await h.live();
-  assert.equal(live.name, 'Push Day', 'still listed right after the mark');
-  assert.deepEqual(Object.keys(live).sort(), ['exIdx', 'exTotal', 'name', 'setsDone', 'setsTotal', 'startedAt', 'updatedAt'],
-    'the dashboard gets the row it always did, with no mark in it');
+  assert.deepEqual(live, { startedAt: T0 - 600000 }, 'the dashboard receives timing only');
+  const detail = await h.detail();
+  assert.equal(detail.data_view, true);
+  assert.equal(detail.live.name, 'Push Day');
+  assert.deepEqual(Object.keys(detail.live).sort(), ['exIdx', 'exTotal', 'name', 'setsDone', 'setsTotal', 'startedAt', 'updatedAt']);
   await h.at(T0 + 5000 + GRACE - 1);
   assert.ok(await h.live(), 'listed until the grace is up');
   await h.at(T0 + 5000 + GRACE);

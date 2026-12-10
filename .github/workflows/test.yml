@@ -255,6 +255,8 @@ jobs:
         run: node scripts/catalogue/validate.mjs
       - name: Generated files are up to date
         run: node scripts/catalogue/build.mjs --check
+      - name: Italian catalogue parity and fallback
+        run: node --test scripts/catalogue/i18n-parity.test.mjs
       - name: Media stay within 180 px (licence)
         run: node scripts/catalogue/check-media.mjs
 

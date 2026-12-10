@@ -638,11 +638,10 @@ const sessionVersion = user => user.sv || 0;
 // renewed (GET /api/me): a cookie value replayed as a bearer used to be traded for a fresh 90-day
 // token whenever it was past half its life, so a stolen cookie never had to expire. Tokens from
 // before the field have none and are renewed as before; the cookies among them expire on their own.
-// A fifth field, when present, is when the provider signed this session in (base 36 ms): a
-// sign-in there a few minutes ago counts as proof for a change to a way in (proveOwner).
-function makeSession(user, kind = 'b', at = null) {
+// Old signed sessions may have an unused trailing provider timestamp; it is ignored.
+function makeSession(user, kind = 'b') {
   const exp = Date.now() + SESSION_DAYS * 86400000;
-  return sign(user.id + ':' + exp + ':' + sessionVersion(user) + ':' + kind + (at ? ':' + Math.floor(at).toString(36) : ''));
+  return sign(user.id + ':' + exp + ':' + sessionVersion(user) + ':' + kind);
 }
 // With the __Host- prefix the *browser* guarantees the cookie is host-only (no Domain attribute
 // is even allowed) — which is what stops a sibling subdomain, e.g. anything-else.example.com
@@ -694,7 +693,7 @@ function sessionUser(tok) {
   if (!tok) return null;
   const payload = verifySig(tok);
   if (!payload) return null;
-  const [uid, exp, ver, kind, at] = payload.split(':');
+  const [uid, exp, ver, kind] = payload.split(':');
   if (!uid || +exp < Date.now()) return null;
   const user = db.users.find(u => u.id === uid) || null;
   if (!user) return null;
@@ -703,7 +702,7 @@ function sessionUser(tok) {
   // payload (it still had to pass the HMAC, so this is belt-and-braces) and is refused outright.
   const claimed = ver === undefined ? 0 : Number(ver);
   if (!Number.isInteger(claimed) || claimed !== sessionVersion(user)) return null;
-  return { user, exp: +exp, kind: kind || null, at: at ? parseInt(at, 36) || null : null };
+  return { user, exp: +exp, kind: kind || null };
 }
 function readSession(req) {
   return sessionOf(req)?.user || null;
@@ -727,8 +726,8 @@ function requireOwner(req, res) {
 // with either, since it only ever calls its own API from its own pages.
 const SAME_SITE = /^strict$/i.test(process.env.SESSION_SAMESITE || '') ? 'Strict' : 'Lax';
 const expireCookie = name => `${name}=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=${SAME_SITE}`;
-function sessionCookie(user, at = null) {
-  const fresh = `${COOKIE}=${makeSession(user, 'c', at)}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly;${SECURE} SameSite=${SAME_SITE}`;
+function sessionCookie(user) {
+  const fresh = `${COOKIE}=${makeSession(user, 'c')}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly;${SECURE} SameSite=${SAME_SITE}`;
   // Signing in also retires any pre-upgrade cookie, so nobody is left carrying an unprefixed one
   // (or a shadowing copy of it) alongside the new session.
   return COOKIE === LEGACY_COOKIE ? [fresh] : [fresh, expireCookie(LEGACY_COOKIE)];
@@ -2840,32 +2839,28 @@ const routes = {
 
   /* ---------- admin dashboard ---------- */
   // One row per user, cheap enough for a personal instance (stateSummary reads a file only when it
-  // changed). Operational numbers only: how much is there, when it last synced, whether pushes
-  // work. With ADMIN_DATA_VIEW on it also says when each person last trained and what they are
-  // training right now, as it did before 1.4.5, and that look is in the activity log.
+  // changed). Always operational counts, sync, pushes and presence timing. Private details
+  // belong to an explicit, audited profile drill-down, not the dashboard's polling loop.
   'GET /api/admin/users': async (req, res) => {
     const admin = requireAdmin(req, res); if (!admin) return;
-    const view = ADMIN_DATA_VIEW && audit(req, 'admin.data-view', { user: admin, msg: 'user list' }, true);
     const users = db.users.map(u => {
       const S = readState(u.id) || {};
       const workouts = records(S.workouts);
-      const last = workouts[workouts.length - 1];
       const live = livePresence(u.id);
       return {
         id: u.id, name: u.name, created: u.created || null,
         disabled: !!u.disabled, admin: isAdmin(u), owner: isOwner(u), invitedBy: u.invitedBy || null,
         workouts: workouts.length,
-        ...(view ? { lastWorkout: last ? last.d : null } : {}),
         lastSync: lastSyncOf(u, S),
         hasPush: db.subs.some(s => s.userId === u.id),
         // Training right now is a fact about the server's load; which routine and how far along is theirs.
-        live: live ? (view ? live : { startedAt: live.startedAt }) : null,
+        live: live ? { startedAt: live.startedAt } : null,
         // The sign-in e-mail is an admin's to see (to hand out a reset code, to tell two
         // profiles apart), and only while the instance takes passwords at all.
         ...(PASSWORD_LOGIN ? { password: hasPassword(u), email: u.email || null } : {})
       };
     });
-    json(res, 200, { users, invite_only: INVITE_ONLY, data_view: view, ...(PASSWORD_LOGIN ? { password_login: true } : {}), now: Date.now() });
+    json(res, 200, { users, invite_only: INVITE_ONLY, data_view: false, ...(PASSWORD_LOGIN ? { password_login: true } : {}), now: Date.now() });
   },
 
   // Drill-down for one user. Without ADMIN_DATA_VIEW: counts, storage and roles, never a workout
@@ -2910,6 +2905,7 @@ const routes = {
     json(res, 200, {
       ...base,
       data_view: true,
+      live: livePresence(u.id),
       routines: records(S.routines).map(r => ({ id: r.id, name: r.name, emoji: r.emoji, count: records(r.ex).length })),
       bodyweight: records(S.bodyweight),
       // records() already copied, so this reverse is ours: newest first for display.

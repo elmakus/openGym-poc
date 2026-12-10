@@ -2496,8 +2496,9 @@ paths:
       description: >-
         One row per user with workout counts, last sync, push status and live
         presence. `workouts` counts only the entries the drill-down can show.
-        Admin only. Without `ADMIN_DATA_VIEW` and a successful activity-log write there is no `lastWorkout` and `live` carries only
-        `startedAt` (no routine, no progress); `data_view` says which.
+        Admin only. The polling list always returns operational summaries, not private workout
+        details. `data_view` is false; `live` contains only `startedAt`. Explicit audited profile
+        drill-down is available separately.
       responses:
         '200':
           description: All users.
@@ -2510,6 +2511,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/AdminUserRow' }
                   invite_only: { type: boolean }
+                  data_view: { type: boolean, const: false }
                   password_login: { type: boolean, description: Present (true) with PASSWORD_LOGIN=1. }
                   now:
                     type: number
@@ -2526,7 +2528,7 @@ paths:
         Drill-down for one user. Admin only. Since 1.4.5 it answers operational numbers only
         (`counts`, `bytes`, `lastSync`, `hasPush`) and `data_view: false`.
         Only with `ADMIN_DATA_VIEW=on` does it add the full workout history (newest first), the
-        body-weight log and the routines, with `data_view: true`; every such look is written to
+        body-weight log, routines and live-workout snapshot, with `data_view: true`; every such look is written to
         the activity log (`admin.data-view`) and, for another member, to their own sharing log. If a required audit write fails or auditing is disabled, only operational numbers are returned. Anything in `routines`, `bodyweight` or `workouts` that is not
         an object is left out, and a list that is not an array reads as empty: PUT
         /api/data drops those entries now, but a state file written before it did still
@@ -3568,16 +3570,17 @@ components:
           oneOf: [{ type: string }, { type: 'null' }]
           description: The invite code this account was created with.
         workouts: { type: integer, description: Total logged workouts. }
-        lastWorkout:
-          oneOf: [{ type: string }, { type: 'null' }]
-          description: ISO day of the newest workout.
         lastSync:
           oneOf: [{ type: number }, { type: 'null' }]
           description: The state's `_ts` (ms).
         hasPush: { type: boolean, description: Has at least one push subscription. }
         live:
-          oneOf: [{ $ref: '#/components/schemas/Presence' }, { type: 'null' }]
-          description: Currently training, or null.
+          oneOf:
+            - type: object
+              properties:
+                startedAt: { type: number }
+            - type: 'null'
+          description: Operational session timing, or null.
         password:
           type: boolean
           description: PASSWORD_LOGIN instances only. The profile has a password.
@@ -3622,7 +3625,10 @@ components:
               description: Expiry (ms) of an unused recovery code (POST /api/admin/user/recovery, recover.js).
         unit: { type: string, enum: [kg, lb] }
         lastSync: { oneOf: [{ type: number }, { type: 'null' }] }
-        data_view: { type: boolean, description: 'true only with ADMIN_DATA_VIEW on and successful required audit writes: then routines, bodyweight and workouts are present.' }
+        data_view: { type: boolean, description: 'true only with ADMIN_DATA_VIEW on and successful required audit writes: then routines, bodyweight, workouts and live are present.' }
+        live:
+          oneOf: [{ $ref: '#/components/schemas/Presence' }, { type: 'null' }]
+          description: Private live-workout snapshot, only after audited detail access.
         hasPush: { type: boolean }
         bytes: { type: integer, description: Size of the state file on disk. }
         counts:

@@ -50,7 +50,7 @@ export const KEY_CATEGORY = {
   dayNotes: ['notes'], exNotes: ['notes'],
   // Body facts the Tools page and the strength levels read (v1.4.5): personal, so not a setting
   // that rides along with a plans-only token.
-  heightCm: ['bodyweight', 'measurements'], birthYear: ['bodyweight', 'measurements'], sex: ['bodyweight', 'measurements'],
+  heightCm: ['bodyweight', 'measurements'], birthYear: ['bodyweight', 'measurements'], sex: ['bodyweight', 'measurements'], body: ['bodyweight', 'measurements'],
 };
 // Never in a token's read, whatever it holds: pictures and videos (their own category, not
 // offered), the Coach's conversation, the live workout, linked services, and the server's notes.
@@ -174,7 +174,8 @@ const readable = (k, scopes) => {
 };
 const writable = (k, scopes) => {
   const c = keyClass(k);
-  return Array.isArray(c) && c.some(id => allows(scopes, id, 'apply'));
+  // The body diagram preference is private and read-only, even with a body-data scope.
+  return k !== 'body' && Array.isArray(c) && c.some(id => allows(scopes, id, 'apply'));
 };
 
 /** The categories a key belongs to (for the sharing log), or []. */

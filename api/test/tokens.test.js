@@ -111,12 +111,17 @@ test('scopedState: a category reads its keys, settings ride along, the never lis
 });
 
 test('scopedState: own sounds never, body facts only with body weight or measurements (v1.4.5)', () => {
-  const S = { ...doc(), sounds: [{ id: 's1', name: 'mine', m: { hash: 'a'.repeat(64) } }], heightCm: 181, birthYear: 1990, sex: 'female' };
-  const plans = scopedState(S, { plans: 'view' });
-  for (const k of ['sounds', 'heightCm', 'birthYear', 'sex']) assert.equal(k in plans, false, k);
+  const S = { ...doc(), sounds: [{ id: 's1', name: 'mine', m: { hash: 'a'.repeat(64) } }], heightCm: 181, birthYear: 1990, sex: 'female', body: 'female' };
+  for (const scope of [{ plans: 'view' }, { workouts: 'view' }]) {
+    const scoped = scopedState(S, scope);
+    for (const k of ['sounds', 'heightCm', 'birthYear', 'sex', 'body']) assert.equal(k in scoped, false, k);
+  }
   const bw = scopedState(S, { bodyweight: 'view' });
-  assert.equal(bw.heightCm, 181); assert.equal(bw.sex, 'female'); assert.equal('sounds' in bw, false);
+  assert.equal(bw.heightCm, 181); assert.equal(bw.sex, 'female'); assert.equal(bw.body, 'female'); assert.equal('sounds' in bw, false);
   assert.equal(scopedState(S, { measurements: 'view' }).birthYear, 1990);
+  assert.equal(scopedState(S, { measurements: 'view' }).body, 'female');
+  assert.throws(() => mergeScoped(S, { body: 'male' }, { bodyweight: 'apply' }), e => e.code === 'scope');
+  assert.deepEqual(mergeScoped(S, { body: 'female' }, { bodyweight: 'apply' }).next, S);
   assert.throws(() => mergeScoped(S, { sounds: [] }, { workouts: 'apply' }), e => e.code === 'scope');
 });
 

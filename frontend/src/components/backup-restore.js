@@ -1,5 +1,5 @@
 // What happens to a backup once it is read (Settings → Data & backup → Import backup, and Restore
-// from WebDAV, #582): the server is asked first whether the profile has workouts the backup does
+// from a file): the server is asked first whether the profile has workouts the backup does
 // not, and the person chooses to replace or to merge; with nothing at stake, one confirm. Kept in
 // one place so both ways in ask the very same questions.
 import { useStore } from '../store/useStore.js'

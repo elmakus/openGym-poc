@@ -64,7 +64,7 @@ describe('Admin without ADMIN_DATA_VIEW', () => {
   it('says why there is no training data, and a running session shows no routine', async () => {
     const page = render(<Admin />)
     await settle()
-    expect(page.textContent).toContain('readable on disk, not in the app')
+    expect(page.textContent).toContain('counts and session timing, not private workouts')
     expect(page.textContent).toContain('training now')
     expect(page.textContent).not.toContain('undefined')
   })
@@ -83,5 +83,21 @@ describe('Admin without ADMIN_DATA_VIEW', () => {
     expect([...sheet.querySelectorAll('button')].map(b => b.textContent)).not.toContain('Download their data')
     expect(text).toContain('readable on disk, not in the app')
     expect(text).not.toContain('Allow as free trainer')
+  })
+})
+
+describe('Admin with audited profile details', () => {
+  it('keeps the list private and shows live details only in the opened profile', async () => {
+    mocks.answers['/api/admin/users'].data_view = true
+    Object.assign(mocks.answers['/api/admin/users'].users[0].live, { name: 'Private routine', exIdx: 2, exTotal: 5, setsDone: 3, setsTotal: 10 })
+    Object.assign(mocks.answers['/api/admin/user'], { data_view: true, live: { name: 'Private routine', exIdx: 2, exTotal: 5, setsDone: 3, setsTotal: 10 } })
+    const page = render(<Admin />)
+    await settle()
+    expect(page.textContent).not.toContain('Private routine')
+    act(() => [...page.querySelectorAll('.item')].find(el => el.textContent.includes('Lea')).click())
+    const sheet = render(mocks.sheets[0](() => {}))
+    await settle()
+    expect(sheet.textContent).toContain('Training now: Private routine')
+    expect(sheet.textContent).toContain('3/10 sets')
   })
 })

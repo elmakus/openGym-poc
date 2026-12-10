@@ -126,7 +126,7 @@ if you want to try it before installing anything.
 - [Integrations](docs/INTEGRATIONS.md) in one place: Health Connect, imports (including Apple
   Health weight exports) and CSV export.
 
-The full list of what changed release by release is in the [changelog](CHANGELOG.md).
+The historical [upstream changelog](CHANGELOG.md) describes upstream releases, not this personal Lite POC's feature set or releases.
 
 ## Quick start
 
@@ -329,16 +329,6 @@ What that does and doesn't mean:
 
 Community pull requests are written by their authors, with whatever tools they like, and reviewed
 the same way.
-
-## Sponsors
-
-**[ElfHosted](https://store.elfhosted.com/product/opengym/?utm_source=opengym&utm_medium=github&utm_campaign=opengym-sponsor)** sponsors openGym and runs it for you if you'd rather not
-self-host: a managed openGym instance, built from our tagged releases with no code changes, with a
-7-day trial. Your own server stays the first-class way to run openGym, and other hosts are welcome
-to offer it too (it's AGPL).
-
-Sponsoring keeps the lights on. It buys no say in what openGym does: nothing is held back for
-sponsors, and nothing ever will be.
 
 ## Support
 

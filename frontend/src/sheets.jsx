@@ -48,7 +48,6 @@ import GymHiddenLine from './components/GymHiddenLine.jsx'
 import ExerciseViewToggle from './components/ExerciseViewToggle.jsx'
 import { sameMuscleFirst, swapMuscleOf } from './lib/similar-exercises.js'
 import { suggestedSubstitutes, relatedSubstitutes } from './lib/exercise-substitutes.js'
-import { backupSuggestions } from './lib/backup-suggestions.js'
 import { retiredIntensifier } from './lib/history.js'
 import { exerciseMuscleSnapshot, loadOfWorkouts, MUSCLES, MUSCLE_NAME, muscleWeightsOf, muscleGroupsOf, hasExplicitMuscleMetadata, inMuscleOrder, canonicalMuscle, MUSCLE_MODEL } from './lib/muscles.js'
 import { mergeImport, importHasWeighIn } from './lib/import-csv.js'
@@ -2425,9 +2424,6 @@ function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfig
       set(cleanBackups([...latest.current.subs, pick.id], ex.id, id => !!EXIDX[id]))
     }, { title: t('Add a backup'), like: ex.id })
   }
-  const suggestions = subs.length < MAX_BACKUPS
-    ? backupSuggestions(allExercises(live), ex, { taken: subs, available: e => exAvailable(live, e), n: Math.min(3, MAX_BACKUPS - subs.length) })
-    : []
   const configure = b => {
     const own = latest.current.configs[b.id]
     // Opened on what it would do today: its own plan, else the slot's carried over as a swap would.
@@ -2451,20 +2447,6 @@ function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfig
         <button type="button" className="iconbtn" aria-label={t('Remove “{0}”', exerciseNameText(b))} onClick={() => set(latest.current.subs.filter(x => x !== b.id))}><Icon name="xmark" /></button>
       </div>)}
     </div>}
-    {/* A few to add in one tap (#1003): no Coach needed, from what this gym has. */}
-    {suggestions.length > 0 && <>
-      <h4 className="sec">{t('Suggested')}</h4>
-      <div className="sect-b" style={{ marginBottom: 12 }}>
-        {suggestions.map(b => <div key={b.id} className="lrow backup-row backup-suggest">
-          <span className="lrow-m">
-            <span className="lrow-t">{exerciseNameText(b)}</span>
-            <span className="lrow-s">{[b.eq ? t(b.eq) : '', b.tg ? t(MUSCLE_NAME[b.tg] || b.tg) : ''].filter(Boolean).join(' · ')}</span>
-          </span>
-          <button type="button" className="iconbtn" aria-label={t('Add “{0}” as a backup', exerciseNameText(b))}
-            onClick={() => set(cleanBackups([...latest.current.subs, b.id], ex.id, id => !!EXIDX[id]))}><Icon name="plus" /></button>
-        </div>)}
-      </div>
-    </>}
     {subs.length < MAX_BACKUPS
       ? <Button icon="plus" onClick={add}>{t('Add a backup')}</Button>
       : <div className="small dim">{t('That’s plenty of backups.')}</div>}

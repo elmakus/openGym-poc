@@ -40615,7 +40615,15 @@
     ]
   },
   "6033": {
-    "name": "ab tuck"
+    "name": "ab tuck",
+    "description": "Un sollevamento delle ginocchia su una stazione verticale: gli avambracci appoggiati sui cuscinetti, la schiena contro lo schienale e le ginocchia portate verso il petto. Allena gli addominali e i flessori dell’anca.",
+    "instructions": [
+      "Appoggia gli avambracci sui cuscinetti e premi la schiena contro lo schienale, lasciando le gambe distese verso il basso.",
+      "Contrai gli addominali e mantieni fermo il busto.",
+      "Solleva le ginocchia verso il petto, ruotando leggermente il bacino verso l’alto alla fine del movimento.",
+      "Fermati brevemente, poi abbassa lentamente le gambe senza oscillare.",
+      "Ripeti per il numero di ripetizioni previsto."
+    ]
   },
   "6034": {
     "name": "stacco da terra da blocchi con bilanciere",

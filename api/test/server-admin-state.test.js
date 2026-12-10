@@ -36,7 +36,7 @@ async function startServer(t, env = {}) {
   }));
   const child = spawn(process.execPath, ['server.js'], {
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
-    // The drill-down and the live row with their contents: ADMIN_DATA_VIEW on unless a test explicitly turns it off.
+    // The explicit drill-down: ADMIN_DATA_VIEW on unless a test turns it off.
     env: { ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN: 'http://localhost:8080', RP_ID: 'localhost', ADMIN_DATA_VIEW: 'on', ...env }
   });
   const h = { api: '', log: '', dataDir };
@@ -237,4 +237,23 @@ test('required member audit failure prevents disclosure without deleting histori
   assert.equal(after.log.length, 1, 'failed audit did not leak into the cached log');
   assert.equal(after.log[0].ev, 'data.admin-view');
   assert.deepEqual({ ...after, log: [] }, original);
+});
+
+test('polling the admin list stays operational and does not consume the private-data audit log', async t => {
+  const h = await startServer(t);
+  h.plant({ workouts: [okW], routines: [okR], bodyweight: [okB] });
+  const detail = await h.get('/api/admin/user?id=' + VICTIM);
+  assert.equal(detail.body.data_view, true);
+  const file = path.join(h.dataDir, 'audit.log');
+  const before = fs.readFileSync(file, 'utf8');
+  for (let i = 0; i < 12; i++) {
+    const list = await h.get('/api/admin/users');
+    assert.equal(list.status, 200);
+    assert.equal(list.body.data_view, false);
+    const row = list.body.users.find(u => u.id === VICTIM);
+    assert.equal(row.workouts, 1);
+    assert.equal('lastWorkout' in row, false);
+    assert.equal(JSON.stringify(row).includes(okW.name), false);
+  }
+  assert.equal(fs.readFileSync(file, 'utf8'), before);
 });

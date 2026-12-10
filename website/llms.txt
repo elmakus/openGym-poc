@@ -1,4 +1,4 @@
-# openGym
+# openGym — personal Lite proof of concept
 
 > Free, open-source gym & body-weight tracker (AGPL-3.0). Runs as a standalone
 > Android app (sideloaded APK) or self-hosted with Docker (passkey profiles,
@@ -10,15 +10,16 @@
 - [README](https://raw.githubusercontent.com/DuarteSantos8/openGym/main/README.md): project overview in Markdown
 - [Documentation index](https://github.com/DuarteSantos8/openGym/blob/main/docs/README.md): every guide by audience, plus an [FAQ](https://raw.githubusercontent.com/DuarteSantos8/openGym/main/docs/FAQ.md)
 
-## Try & get it
-- [Live demo](https://opengym.ch/demo/): the real app with example data, in the browser
-- [Android APK](https://github.com/DuarteSantos8/openGym/releases/latest): signed, sideloadable, in three sizes (Standard with 180 px animations, Plus with 240 px, HD with 360 px), plus openGym Offline (no internet permission) and the Wear OS watch APK, with SHA-256 checksums on the GitHub release
-- [iPhone and Apple Watch](https://apps.apple.com/app/id6822275400): the App Store app
-- [Garmin watch app](https://apps.garmin.com/apps/62e66310-66de-4bdd-8e40-5d2c0d853a08): in the Connect IQ Store, needs openGym 1.4.5 or later on the phone
-- [About](https://opengym.ch/about.html): the story and every release
+## Upstream resources
+The links below refer to the upstream project, not builds or releases of this personal Lite POC.
+- [Live demo](https://opengym.ch/demo/): the upstream app with example data
+- [Android releases](https://github.com/DuarteSantos8/openGym/releases/latest): upstream signed APKs
+- [About](https://opengym.ch/about.html): upstream history and releases
+
+This personal POC is Android and web source only; it does not publish releases or include native Apple apps, watch apps, AI Coach or a separate Offline APK.
 
 ## How it is built
-- Developed with Claude Code (Anthropic's coding agent); changes are reviewed, tested and released by the maintainer. The personal POC does not include the upstream AI Coach.
+- The upstream project is developed with Claude Code. The personal POC is a separately reviewed subset of its source.
 
 ## Source & community
 - [GitHub repository](https://github.com/DuarteSantos8/openGym): code, issues, pull requests, releases
