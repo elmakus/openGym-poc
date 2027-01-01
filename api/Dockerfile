@@ -1,4 +1,4 @@
-FROM node:26.14.0-alpine AS default
+FROM node:26.15.1-alpine AS default
 RUN node -e 'const a = require("node:assert/strict"); console.log(process.execPath, process.version, process.versions.icu); a.equal(process.version, "v26.14.0"); a.equal(new Intl.NumberFormat("de-DE").format(1234.5), "1.234,5"); new TextDecoder("shift_jis")'
 
 ARG VERSION=dev
